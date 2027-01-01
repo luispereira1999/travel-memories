@@ -63,13 +63,13 @@
     <string name="sign_in_forgot">I forgot my password</string>
     <string name="sign_in_no_account">No account yet?</string>
     <string name="sign_up_title">Create account</string>
-    <string name="sign_up_body">It keeps your journal and expenses, so you can see everything on another phone.</string>
+    <string name="sign_up_body">Your account keeps your journal and expenses, so you can see everything on another phone.</string>
     <string name="sign_up_name">What is your name?</string>
     <string name="sign_up_password_hint">8 characters or more.</string>
     <string name="sign_up_sending">Creating account…</string>
     <string name="sign_up_legal">By creating an account, you accept the %1$s and the %2$s.</string>
     <string name="sign_up_has_account">Already have an account?</string>
-    <string name="recover_title">Recover access</string>
+    <string name="recover_title">Reset your password</string>
     <string name="recover_body">We will email you a link to choose a new password.</string>
     <string name="recover_email">Your account email</string>
     <string name="recover_submit">Send email</string>

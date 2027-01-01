@@ -16,11 +16,8 @@ A **versão antiga** (Android, Fragments e XML, Firebase) está na tag `v1.0` e 
 
 **Por fazer:**
 
-- Ver num telemóvel os ecrãs de entrar, criar conta e recuperar o acesso, e sentir a vibração quando há um erro. Até agora só foram vistos no emulador.
-- Ver no emulador o aviso de sem internet em "Criar conta" (`SignUpScreen.kt`) e em "Vê o teu email" (`RecoverSentScreen.kt`). Só foi visto em "Entrar com email" e "Recuperar acesso".
-- Ver em inglês os ecrãs de entrar, criar conta e recuperar o acesso (`values/strings.xml`). Só foram vistos em português.
-- Ver se o telemóvel sugere guardar a palavra-passe ao entrar e ao criar conta, e se a preenche depois. Nunca foi experimentado.
-- Abrir no design `Entrar-sem-internet` e `Criar-conta-erro`, em claro e escuro. Foram gravados sem se ver como ficaram.
+- Ver num telemóvel os ecrãs de entrar, criar conta e recuperar o acesso, e sentir a vibração quando há um erro. Ver também se, com a conta Google do telemóvel, a palavra-passe se guarda e se preenche: no emulador só se experimentou com um serviço de teste.
+- Acertar a letra dos títulos em `Type.kt`. O ficheiro da Bricolage Grotesque abre no tamanho ótico 96, mais estreito, e o design usa o 14. Os títulos ficam mais largos, por isso é preciso voltar a ver os ecrãs já feitos.
 - Dar o aspeto final e dados aos restantes ecrãs, um a um, a partir do design. Em `AppNavigation.kt`, os que usam `PlaceholderScreen` ainda só têm título e botões, e a viagem aberta é sempre a de exemplo.
 - Pôr a foto da entrada em `composeResources/drawable/` e usá-la no `WelcomeScreen.kt` e no `SignInScreen.kt`, onde está uma cor lisa à espera dela. A licença tem de dar para um repositório público.
 - Tirar o `SampleTrips.kt` quando houver dados: leva as viagens de exemplo e a fila de botões que serve para ver cada estado no telemóvel.

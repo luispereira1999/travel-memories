@@ -8,11 +8,14 @@ package com.ipca.travelmemories.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.LocalAutofillHighlightBrush
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 
 private val AppShapes = Shapes(
@@ -32,6 +35,9 @@ fun AppTheme(
         LocalAppGradient provides if (darkTheme) DarkGradient else LightGradient,
         LocalExpenseColors provides if (darkTheme) DarkExpenseColors else LightExpenseColors,
         LocalAppStateColors provides if (darkTheme) DarkStateColors else LightStateColors,
+        // De origem, um campo preenchido pelo telemóvel fica com um retângulo amarelo por cima do nome e
+        // dos cantos. O texto que aparece já mostra que foi preenchido.
+        LocalAutofillHighlightBrush provides SolidColor(Color.Transparent),
     ) {
         MaterialExpressiveTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
