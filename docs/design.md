@@ -1,12 +1,35 @@
-# Design: ícone, cores das despesas, estados e movimento
+# Design: ecrãs, ícone, cores das despesas, estados e movimento
 
-Ler ao fazer um ecrã, o ícone ou uma animação. Os ecrãs estão no link do `CLAUDE.md`, nas páginas "Ecrãs", "Ecrãs e estados em falta" e "Ícone e arranque". As cores de base, as letras e as regras gerais ficam no `CLAUDE.md`.
+Ler ao fazer um ecrã, o ícone ou uma animação. As cores de base, as letras e as regras gerais ficam no `CLAUDE.md`.
+
+## Ecrãs
+
+Estão no link do `CLAUDE.md`, com uma página por zona da app. Cada ecrã é o ficheiro `project/<nome>.dc.html`, e o modo escuro é `project/<nome>-escuro.dc.html`. Antes de fazer um ecrã, ler também os estados dele.
+
+| Página | Ecrã | Ficheiro | Estados e ecrãs ligados |
+| --- | --- | --- | --- |
+| Entrar e conta | Entrada | `Main` | |
+| | Entrar com email | `Entrar` | dados errados: `Entrar-erro` |
+| | Criar conta | `Criar-conta` | |
+| | Recuperar acesso | `Recuperar` | email enviado: `Recuperar-enviado` |
+| | Perfil | `Perfil` | apagar conta: `Apagar-conta` |
+| Viagens | As tuas viagens | `Viagens` | sem nenhuma a decorrer: `Viagens-proximas`; vazio: `Sem-viagens`; `A-carregar`; `Sem-internet` |
+| | Nova viagem | `Nova-viagem` | erros nos campos: `Nova-viagem-erro`; editar: `Editar-viagem` |
+| Dentro da viagem | Viagem, dia a dia | `Viagem` | dia vazio: `Viagem-dia-vazio`; menu: `Menu-viagem`; `Apagar-viagem` |
+| | Escrever no diário | `Diario` | editar: `Editar-texto` |
+| | Despesas | `Despesas` | |
+| | Nova despesa | `Nova-despesa` | editar: `Editar-despesa` |
+| Fotos | Juntar fotos | `Fotos` | aviso depois de guardar: `Aviso-copia` |
+| | Fotos da viagem | `Fotos-viagem` | removida, com "Anular": `Foto-removida`; telemóvel novo: `Fotos-em-falta` |
+| | Ver foto | `Foto` | |
+| Ícone e arranque | Ícone | `Icone`, só um | |
+| | Arranque | `Arranque` | |
 
 ## Ícone e arranque
 
-- O desenho está em [`icone.svg`](icone.svg), já nas medidas do ícone adaptável (108 x 108, dentro da zona segura). É um só caminho com a regra `evenodd`: o avião é um buraco no carimbo.
+- O desenho está em [`icone.svg`](icone.svg), já nas medidas do ícone adaptável (108 x 108, dentro da zona segura). É um só caminho com a regra `evenodd`: o avião é um buraco no carimbo. Está centrado pelo peso do desenho, não pela caixa à volta: não o voltar a centrar.
 - Android: fundo `#0B6B66` e carimbo branco. O mesmo carimbo, sem o fundo, serve de `monochrome`.
-- iOS: a imagem completa, quadrada e sem cantos redondos, porque o sistema corta-os.
+- iOS: só os 72 x 72 do centro, para o carimbo não ficar pequeno, em quadrado e sem cantos redondos, porque o sistema corta-os.
 - Notificações: só o avião. Nesse tamanho, o carimbo não se percebe.
 - Arranque: carimbo parado, na cor principal, sobre o fundo da app. Sem animação, para não atrasar a entrada.
 

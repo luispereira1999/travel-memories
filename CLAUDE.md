@@ -20,7 +20,6 @@ A **versão antiga** (Android, Fragments e XML, Firebase) está na tag `v1.0` e 
 - Ligar o Firebase (login e Firestore). O `README.md` diz que o projeto antigo já não está ativo: confirmar na consola e, se for verdade, criar um novo. O `google-services.json` vai ficar no repositório público, por isso são as regras de acesso do Firestore que protegem os dados.
 - Trocar o ícone provisório e juntar o ecrã de arranque, a partir de `docs/icone.svg` e `docs/design.md`.
 - Encurtar as transições do `NavDisplay` em `AppNavigation.kt`: a de origem no Android demora 700 ms e a app parece lenta. Valores em `docs/design.md`.
-- Experimentar cada ecrã final com fotos reais (escuras, claras e ao alto), letra grande e um telemóvel estreito: o design só foi visto com ilustrações.
 - Criar a pasta `iosApp/`, num Mac com o Xcode. O `shared/` já tem o ponto de entrada (`MainViewController.kt`).
 
 ## Comandos
@@ -82,7 +81,9 @@ Ecrãs (link privado): https://claude.ai/artifact/1JcqybRjvsu7hjPwuzroiJ
 
 A prioridade é ser fácil e agradável de usar. Base: Material 3 Expressive.
 
-Antes de fazer um ecrã, o ícone ou uma animação, ler [`docs/design.md`](docs/design.md): cores das despesas, estados, movimento e vibração.
+Antes de fazer um ecrã, o ícone ou uma animação, ler [`docs/design.md`](docs/design.md): índice dos ecrãs, cores das despesas, estados, movimento e vibração.
+
+**Manter o design arrumado:** um só link, com uma página por zona da app e cada estado (erro, vazio, sem internet) ao lado do seu ecrã, para se ver tudo o que um ecrã precisa antes de o fazer. As alternativas ficam numa página à parte só até se escolher: depois, a escolha escreve-se aqui ou em `docs/design.md` e a página apaga-se.
 
 | Uso | Claro | Escuro |
 | --- | --- | --- |
@@ -103,6 +104,7 @@ Antes de fazer um ecrã, o ícone ou uma animação, ler [`docs/design.md`](docs
 - Tipos de letra: Bricolage Grotesque nos títulos, Figtree no texto e Satisfy só no nome da app.
 - Áreas de toque com 48 dp ou mais. Contraste mínimo de 4,5:1 no texto e 3:1 nas bordas dos campos.
 - Textos curtos e claros, e uma ação principal por ecrã.
+- Um ecrã só está feito depois de visto a correr, primeiro no emulador e depois num telemóvel: letra normal, letra aumentada com negrito, 360 dp de largura, claro e escuro, e fotos reais (escuras, claras e ao alto). O design só mostra a letra normal, uma largura e ilustrações, por isso as alturas não são fixas: o texto pode ocupar mais linhas e o ecrã desliza, sem cortar nada.
 
 ## Manter este ficheiro em dia
 
