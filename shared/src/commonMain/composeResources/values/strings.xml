@@ -15,7 +15,6 @@
     <string name="trips_empty_title">Which trip do you never want to forget?</string>
     <string name="trips_empty_body">Start with one you have already taken, or with the next one. All you need is the destination and the dates.</string>
     <string name="trips_empty_create">Create your first trip</string>
-    <string name="trips_open_sample">Open sample trip</string>
     <string name="new_trip_title">New trip</string>
     <string name="new_trip_save">Create trip</string>
     <string name="trip_title_sample">Sample trip</string>
@@ -35,4 +34,19 @@
     <string name="expense_save">Save expense</string>
     <string name="profile_title">Profile</string>
     <string name="profile_sign_out">Sign out</string>
+    <string name="welcome_photos_note">Your photos stay with you: on the phone and, if you want, in your own Google Drive.</string>
+    <string name="welcome_legal">By continuing, you accept the %1$s and the %2$s.</string>
+    <string name="welcome_terms">Terms</string>
+    <string name="welcome_privacy">Privacy Policy</string>
+    <string name="trips_in_progress">Under way</string>
+    <string name="trips_next">Next trip</string>
+    <string name="trips_day_of">Day %1$d of %2$d</string>
+    <string name="trips_past">Past trips</string>
+    <string name="trips_new">New trip</string>
+    <string name="trips_loading">Fetching your trips</string>
+    <string name="trips_offline">No internet. We will send everything later.</string>
+    <plurals name="trips_days_away">
+        <item quantity="one">%1$d day to go</item>
+        <item quantity="other">%1$d days to go</item>
+    </plurals>
 </resources>

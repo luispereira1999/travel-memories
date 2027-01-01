@@ -1,0 +1,13 @@
+<!-- O avião do ícone, à parte do carimbo. Pinta-se com a cor de quem o usa. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="501dp"
+    android:height="332dp"
+    android:viewportWidth="501"
+    android:viewportHeight="332">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M0 110C0 100 10 102 25 101C55 100 75 137 95 137C98 137 102 135 105 134L385 10C430 -8 485 0 500 38C500 60 440 85 356 128L283 285C268 316 250 325 232 331C222 331 217 320 218 305L239 183C190 205 120 228 80 230C60 231 48 222 35 200C18 170 2 130 0 110Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M247 48L156 89L97 50C88 42 100 22 135 22C175 22 210 35 247 48Z" />
+</vector>

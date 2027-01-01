@@ -28,7 +28,7 @@ import com.ipca.travelmemories.ui.components.ButtonKind
 import com.ipca.travelmemories.ui.components.HeaderExit
 import com.ipca.travelmemories.ui.screens.PlaceholderScreen
 import com.ipca.travelmemories.ui.screens.TripScreen
-import com.ipca.travelmemories.ui.screens.TripsScreen
+import com.ipca.travelmemories.ui.screens.SampleTripsScreen
 import com.ipca.travelmemories.ui.screens.WelcomeScreen
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
@@ -54,6 +54,8 @@ fun AppNavigation() {
     NavDisplay(
         backStack = backStack,
         onBack = navigator::back,
+        transitionSpec = appTransitionSpec(),
+        popTransitionSpec = appPopTransitionSpec(),
         entryProvider = { key -> NavEntry(key) { Screen(key as AppRoute, navigator) } },
     )
 }
@@ -74,10 +76,10 @@ private fun Screen(route: AppRoute, navigator: Navigator) {
             onAction = { navigator.restartAt(AppRoute.Trips) },
         )
 
-        AppRoute.Trips -> TripsScreen(
+        AppRoute.Trips -> SampleTripsScreen(
             onOpenProfile = { navigator.open(AppRoute.Profile) },
             onCreateTrip = { navigator.open(AppRoute.NewTrip) },
-            onOpenTrip = { navigator.open(AppRoute.Trip(SAMPLE_TRIP_ID)) },
+            onOpenTrip = { tripId -> navigator.open(AppRoute.Trip(tripId)) },
         )
 
         AppRoute.NewTrip -> PlaceholderScreen(

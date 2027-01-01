@@ -1,7 +1,10 @@
 package com.ipca.travelmemories.ui.components
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +31,8 @@ fun AppButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     kind: ButtonKind = ButtonKind.Primary,
+    /** Desenho à esquerda do texto, como o "G" da Google ou o envelope do email. */
+    leading: @Composable (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val (container, content) = when (kind) {
@@ -38,9 +43,14 @@ fun AppButton(
     Button(
         onClick = onClick,
         modifier = modifier.heightIn(min = 58.dp),
+        shape = CircleShape,
         colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
     ) {
+        if (leading != null) {
+            leading()
+            Spacer(Modifier.width(10.dp))
+        }
         Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }

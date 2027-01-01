@@ -14,7 +14,6 @@
     <string name="trips_empty_title">Que viagem não queres esquecer?</string>
     <string name="trips_empty_body">Começa por uma que já fizeste ou pela próxima. Só precisas do destino e das datas.</string>
     <string name="trips_empty_create">Criar a primeira viagem</string>
-    <string name="trips_open_sample">Abrir viagem de exemplo</string>
     <string name="new_trip_title">Nova viagem</string>
     <string name="new_trip_save">Criar viagem</string>
     <string name="trip_title_sample">Viagem de exemplo</string>
@@ -34,4 +33,19 @@
     <string name="expense_save">Guardar despesa</string>
     <string name="profile_title">Perfil</string>
     <string name="profile_sign_out">Terminar sessão</string>
+    <string name="welcome_photos_note">As fotos ficam contigo: no telemóvel e, se quiseres, no teu Google Drive.</string>
+    <string name="welcome_legal">Ao continuares, aceitas os %1$s e a %2$s.</string>
+    <string name="welcome_terms">Termos</string>
+    <string name="welcome_privacy">Privacidade</string>
+    <string name="trips_in_progress">A decorrer</string>
+    <string name="trips_next">Próxima viagem</string>
+    <string name="trips_day_of">Dia %1$d de %2$d</string>
+    <string name="trips_past">Viagens anteriores</string>
+    <string name="trips_new">Nova viagem</string>
+    <string name="trips_loading">A trazer as tuas viagens</string>
+    <string name="trips_offline">Sem internet. Enviamos tudo depois.</string>
+    <plurals name="trips_days_away">
+        <item quantity="one">Falta %1$d dia</item>
+        <item quantity="other">Faltam %1$d dias</item>
+    </plurals>
 </resources>

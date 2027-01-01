@@ -49,6 +49,18 @@ Dez cores não se distinguem entre si, sobretudo para quem é daltónico. Por is
 - A barra mantém sempre a ordem da tabela, com um espaço entre partes. O nome e o valor de cada grupo estão sempre à vista, e as partes a zero não aparecem.
 - O coral fica só para criar e para o que é de agora: o dia de hoje e a viagem a decorrer.
 
+## Outras cores
+
+O que os ecrãs precisam e a tabela do `CLAUDE.md` não tem. Estão todas em `Color.kt`.
+
+| Uso | Claro | Escuro |
+| --- | --- | --- |
+| Texto e desenhos sobre o gradiente | `#08343F` | `#EAF8F8` |
+| Texto e desenhos sobre a foto da entrada | `#0E3B42` | `#FFFFFF` |
+| Aviso de sem internet: fundo e texto | `#C3E6F7` e `#0B4258` | `#184B5E` e `#CDEBF7` |
+| Blocos a carregar | `#BFE2DA` | `#235055` |
+| Barras dentro de um bloco a carregar | `#F4FBF9` | `#15393D` |
+
 ## Estados
 
 - **Remover uma foto, uma despesa ou um texto:** sai logo, sem perguntar, e aparece "Anular" durante 8 segundos, ou mais se o sistema pedir mais tempo para ler. Só depois se apagam as cópias da app e do Drive.
@@ -58,6 +70,7 @@ Dez cores não se distinguem entre si, sobretudo para quem é daltónico. Por is
 - **Sem internet:** só o aviso discreto. Nada fica bloqueado, exceto entrar, criar conta e apagar a conta.
 - **A carregar:** só na primeira entrada num telemóvel novo, e só se demorar mais de 300 ms.
 - **Ordem das viagens:** a decorrer, próximas, anteriores. Sem nenhuma a decorrer, a próxima ocupa o lugar grande.
+- **Só com viagens anteriores:** o design não tem este caso. Por agora mostra-se só a grelha, sem o lugar grande.
 - **Fotos só neste telemóvel:** o aviso aparece uma vez, depois de guardar as primeiras fotos. Se o Google Drive ainda não existir nessa versão, fica só o aviso, com "Percebi".
 
 ## Movimento
