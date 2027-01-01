@@ -18,7 +18,9 @@ A **versão antiga** (Android, Fragments e XML, Firebase) está na tag `v1.0` e 
 
 - Dar o aspeto final e dados aos ecrãs, um a um, a partir do design. Em `AppNavigation.kt`, os que usam `PlaceholderScreen` ainda só têm título e botões, e a viagem aberta é sempre a de exemplo.
 - Ligar o Firebase (login e Firestore). O `README.md` diz que o projeto antigo já não está ativo: confirmar na consola e, se for verdade, criar um novo. O `google-services.json` vai ficar no repositório público, por isso são as regras de acesso do Firestore que protegem os dados.
-- Desenhar o que falta: criar conta, mensagens de erro e o "Anular" depois de remover. Seguem o estilo dos 14 ecrãs.
+- Trocar o ícone provisório e juntar o ecrã de arranque, a partir de `docs/icone.svg` e `docs/design.md`.
+- Encurtar as transições do `NavDisplay` em `AppNavigation.kt`: a de origem no Android demora 700 ms e a app parece lenta. Valores em `docs/design.md`.
+- Experimentar cada ecrã final com fotos reais (escuras, claras e ao alto), letra grande e um telemóvel estreito: o design só foi visto com ilustrações.
 - Criar a pasta `iosApp/`, num Mac com o Xcode. O `shared/` já tem o ponto de entrada (`MainViewController.kt`).
 
 ## Comandos
@@ -79,6 +81,8 @@ Mais tarde: mapa, localização nas fotos, lembretes, exportar para PDF e viagen
 Ecrãs (link privado): https://claude.ai/artifact/1JcqybRjvsu7hjPwuzroiJ
 
 A prioridade é ser fácil e agradável de usar. Base: Material 3 Expressive.
+
+Antes de fazer um ecrã, o ícone ou uma animação, ler [`docs/design.md`](docs/design.md): cores das despesas, estados, movimento e vibração.
 
 | Uso | Claro | Escuro |
 | --- | --- | --- |

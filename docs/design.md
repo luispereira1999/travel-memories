@@ -1,0 +1,75 @@
+# Design: ícone, cores das despesas, estados e movimento
+
+Ler ao fazer um ecrã, o ícone ou uma animação. Os ecrãs estão no link do `CLAUDE.md`, nas páginas "Ecrãs", "Ecrãs e estados em falta" e "Ícone e arranque". As cores de base, as letras e as regras gerais ficam no `CLAUDE.md`.
+
+## Ícone e arranque
+
+- O desenho está em [`icone.svg`](icone.svg), já nas medidas do ícone adaptável (108 x 108, dentro da zona segura). É um só caminho com a regra `evenodd`: o avião é um buraco no carimbo.
+- Android: fundo `#0B6B66` e carimbo branco. O mesmo carimbo, sem o fundo, serve de `monochrome`.
+- iOS: a imagem completa, quadrada e sem cantos redondos, porque o sistema corta-os.
+- Notificações: só o avião. Nesse tamanho, o carimbo não se percebe.
+- Arranque: carimbo parado, na cor principal, sobre o fundo da app. Sem animação, para não atrasar a entrada.
+
+## Cores das despesas
+
+Dez cores não se distinguem entre si, sobretudo para quem é daltónico. Por isso há cinco grupos com cor fixa, e o ícone e o nome distinguem a categoria.
+
+| Grupo | Categorias | Claro | Escuro |
+| --- | --- | --- | --- |
+| Alojamento | Alojamento | `#007E62` | `#12B3A2` |
+| Alimentação | Alimentação | `#B8730A` | `#C98F24` |
+| Transporte | Transporte | `#2C84D4` | `#4E8FDD` |
+| Atividades | Arte, Lazer, Desporto, Educação | `#B5489F` | `#B0529E` |
+| Outras | Saúde, Presentes, Outro | `#5E7370` | `#8FA5A1` |
+
+- Ícone sobre a cor: `#FFFFFF` no claro, `#06201E` no escuro.
+- A barra mantém sempre a ordem da tabela, com um espaço entre partes. O nome e o valor de cada grupo estão sempre à vista, e as partes a zero não aparecem.
+- O coral fica só para criar e para o que é de agora: o dia de hoje e a viagem a decorrer.
+
+## Estados
+
+- **Remover uma foto, uma despesa ou um texto:** sai logo, sem perguntar, e aparece "Anular" durante 8 segundos, ou mais se o sistema pedir mais tempo para ler. Só depois se apagam as cópias da app e do Drive.
+- **Apagar uma viagem ou a conta:** pergunta sempre e diz o que desaparece. Quem entrou com Google confirma com o Google em vez da palavra-passe. Sem cópia no Drive, essa parte não aparece.
+- **Erros nos campos:** só ao carregar no botão, junto ao campo, a dizer como resolver. O erro sai quando a pessoa corrige.
+- **Entrar:** a mensagem nunca diz se o email existe, nem ao entrar nem ao recuperar o acesso.
+- **Sem internet:** só o aviso discreto. Nada fica bloqueado, exceto entrar, criar conta e apagar a conta.
+- **A carregar:** só na primeira entrada num telemóvel novo, e só se demorar mais de 300 ms.
+- **Ordem das viagens:** a decorrer, próximas, anteriores. Sem nenhuma a decorrer, a próxima ocupa o lugar grande.
+- **Fotos só neste telemóvel:** o aviso aparece uma vez, depois de guardar as primeiras fotos. Se o Google Drive ainda não existir nessa versão, fica só o aviso, com "Percebi".
+
+## Movimento
+
+Mostra de onde as coisas vêm e para onde vão. Nunca faz esperar: a pessoa pode tocar a meio. O ressalto do Material 3 Expressive fica só para coisas pequenas, nunca para ecrãs inteiros.
+
+| Quando | O que acontece | Duração |
+| --- | --- | --- |
+| Abrir um ecrã (Android) | O novo aparece e desliza 24 dp da direita; o antigo desvanece. Substitui os 700 ms de origem. | 300 ms |
+| Voltar (Android) | O contrário, mais rápido. O gesto de voltar do sistema continua a funcionar. | 220 ms |
+| Abrir e voltar (iOS) | Fica o deslize de origem, que é o habitual no iPhone. | 500 ms, já existe |
+| Ecrãs com X, de criar e editar | Sobem 48 dp a aparecer; ao fechar, descem. | 300 e 200 ms |
+| Abrir uma viagem | A capa do cartão cresce até ser o topo da viagem. O resto aparece a seguir. | 400 ms |
+| Abrir uma foto | A foto cresce a partir da grelha e volta ao mesmo lugar. Desliza-se para os lados para mudar de foto e para baixo para fechar. | 350 ms |
+| Mudar de separador | O fundo muda de forma e de cor; o conteúdo troca a desvanecer, sem deslizar. | 200 ms |
+| Remover uma foto | Encolhe um pouco e desvanece, as outras fecham o espaço e sobe o "Anular". | 150 + 250 ms |
+| Anular | A foto volta ao mesmo lugar. | 250 ms |
+| Guardar algo novo | O ecrã fecha e o item novo aparece no sítio dele. | 250 ms |
+| Barra das despesas | Ajusta-se quando um valor muda. Não se anima ao abrir o ecrã. | 300 ms |
+| A carregar | Os blocos pulsam devagar entre 100% e 60%. | 1000 ms |
+
+- Usar elementos partilhados (`SharedTransitionLayout`) na capa e na foto. Testar num iPhone antes de dar por feito.
+- Com o movimento reduzido no sistema, tudo troca logo, os blocos não pulsam e nenhuma informação depende da animação.
+
+### Vibração
+
+| Quando | Tipo no Compose |
+| --- | --- |
+| Guardar viagem, fotos, despesa ou texto | `Confirm` |
+| Remover | `ContextClick` |
+| Erro ao carregar no botão | `Reject` |
+
+Em mais lado nenhum: se tudo vibra, deixa de dizer alguma coisa.
+
+## Para depois
+
+- Avião a percorrer o tracejado ao criar uma viagem, uma só vez e em menos de 1 segundo.
+- Carimbo por país no perfil, resumo da viagem para partilhar e "Há um ano estavas em…".
