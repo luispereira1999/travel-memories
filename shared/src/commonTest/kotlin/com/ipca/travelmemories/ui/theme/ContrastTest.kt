@@ -8,6 +8,7 @@ package com.ipca.travelmemories.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import kotlin.math.max
 import kotlin.math.min
@@ -22,6 +23,13 @@ class ContrastTest {
 
     @Test
     fun darkThemeIsReadable() = check(DarkColors, DarkGradient, DarkExpenseColors, DarkStateColors)
+
+    /** O pior caso: uma foto toda branca, no topo do texto, onde o véu é mais fraco. */
+    @Test
+    fun textOnAWhitePhotoIsReadable() {
+        val photo = PhotoVeil.copy(alpha = VEIL_AT_TEXT).compositeOver(Color.White)
+        assertContrast("branco/foto branca com véu", Color.White to photo, 4.5f)
+    }
 
     private fun check(
         colors: ColorScheme,

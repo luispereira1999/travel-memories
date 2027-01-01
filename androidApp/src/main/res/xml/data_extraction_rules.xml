@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- As fotos ficam fora da cópia na nuvem, que tem um limite de 25 MB, mas passam de um telemóvel para outro. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="photos/" />
+    </cloud-backup>
+</data-extraction-rules>

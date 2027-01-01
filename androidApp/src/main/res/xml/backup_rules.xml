@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Até ao Android 11. As fotos ficam de fora: acima de 25 MB, o sistema deixa de copiar a app toda. -->
+<full-backup-content>
+    <exclude domain="file" path="photos/" />
+</full-backup-content>

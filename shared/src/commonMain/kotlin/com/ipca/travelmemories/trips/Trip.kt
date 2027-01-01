@@ -6,6 +6,7 @@
  */
 package com.ipca.travelmemories.trips
 
+import com.ipca.travelmemories.photos.Photo
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 
@@ -17,6 +18,8 @@ data class Trip(
     val end: LocalDate,
     /** Código da moeda, por exemplo "EUR". */
     val currency: String,
+    /** Foto de capa. Sem ela, a capa é o gradiente. */
+    val cover: Photo? = null,
 ) {
     /** Dias da viagem, a contar com o primeiro e o último. */
     val days: Int get() = tripDays(start, end)

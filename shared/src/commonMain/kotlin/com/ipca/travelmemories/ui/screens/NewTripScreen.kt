@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -78,9 +77,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.ipca.travelmemories.photos.CoverModel
+import com.ipca.travelmemories.photos.Photo
+import com.ipca.travelmemories.photos.rememberPhotoPicker
+import com.ipca.travelmemories.photos.rememberPhotoStore
 import com.ipca.travelmemories.resources.Res
 import com.ipca.travelmemories.resources.currency_change
 import com.ipca.travelmemories.resources.currency_chosen
@@ -105,6 +109,7 @@ import com.ipca.travelmemories.resources.new_trip_remove_city
 import com.ipca.travelmemories.resources.new_trip_save
 import com.ipca.travelmemories.resources.new_trip_start
 import com.ipca.travelmemories.resources.new_trip_title
+import com.ipca.travelmemories.resources.photo_preparing
 import com.ipca.travelmemories.resources.trip_days
 import com.ipca.travelmemories.trips.Trip
 import com.ipca.travelmemories.trips.TripDraft
@@ -119,24 +124,20 @@ import com.ipca.travelmemories.ui.components.ErrorText
 import com.ipca.travelmemories.ui.components.FieldLabel
 import com.ipca.travelmemories.ui.components.FullHeightLayout
 import com.ipca.travelmemories.ui.components.HeaderExit
-import com.ipca.travelmemories.ui.components.NEW_TRIP_COVER_HEIGHT
-import com.ipca.travelmemories.ui.components.NewTripArt
 import com.ipca.travelmemories.ui.components.ScreenHeader
-import com.ipca.travelmemories.ui.components.TripCover
 import com.ipca.travelmemories.ui.rememberToday
-import com.ipca.travelmemories.ui.theme.LocalAppGradient
 import com.ipca.travelmemories.ui.weekdayDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-private val CoverShape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp, bottomEnd = 36.dp, bottomStart = 12.dp)
 private val StartDateShape = RoundedCornerShape(topStart = 24.dp, topEnd = 8.dp, bottomEnd = 8.dp, bottomStart = 24.dp)
 private val EndDateShape = RoundedCornerShape(topStart = 8.dp, topEnd = 24.dp, bottomEnd = 24.dp, bottomStart = 8.dp)
 
@@ -150,6 +151,11 @@ private val DateSaver = listSaver<LocalDate?, Long>(
     restore = { saved -> saved.firstOrNull()?.let(LocalDate::fromEpochDays) },
 )
 
+private val CoverSaver = listSaver<Photo?, String>(
+    save = { listOfNotNull(it?.fileName, it?.takenAt?.toString()) },
+    restore = { saved -> saved.firstOrNull()?.let { Photo(it, saved.getOrNull(1)?.let(LocalDateTime::parse)) } },
+)
+
 @OptIn(ExperimentalUuidApi::class)
 @Composable
 fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
@@ -160,11 +166,21 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
     var start by rememberSaveable(stateSaver = DateSaver) { mutableStateOf(null) }
     var end by rememberSaveable(stateSaver = DateSaver) { mutableStateOf(null) }
     var chosenCurrency by rememberSaveable { mutableStateOf<String?>(null) }
+    var savedCover by rememberSaveable(stateSaver = CoverSaver) { mutableStateOf(null) }
+    val photos = rememberPhotoStore()
+    val cover = viewModel { CoverModel(photos, savedCover) }
+    LaunchedEffect(cover.photo) { savedCover = cover.photo }
+    val picker = rememberPhotoPicker(
+        onPicked = { sources -> sources.firstOrNull()?.let(cover::choose) },
+        onFailed = cover::pickerFailed,
+    )
     var openSheet by rememberSaveable { mutableStateOf<NewTripSheet?>(null) }
     /** Os erros só aparecem depois de se carregar em "Criar viagem". */
     var tried by rememberSaveable { mutableStateOf(false) }
     var rejections by remember { mutableIntStateOf(0) }
     var created by remember { mutableStateOf(false) }
+    /** Carregou-se em "Criar viagem" com a foto ainda a ser preparada. */
+    var waitingForPhoto by remember { mutableStateOf(false) }
 
     val today = rememberToday()
     val world = rememberWorld()
@@ -177,20 +193,26 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
         start = start,
         end = end,
         chosenCurrency = chosenCurrency,
+        cover = cover.photo,
     )
+    val untouched = draft.isUntouched && !cover.preparing
     val issues = if (tried) draft.issues else emptyList()
 
     val focusManager = LocalFocusManager.current
     val haptics = LocalHapticFeedback.current
     val destinationFocus = remember { FocusRequester() }
     val datesInView = remember { BringIntoViewRequester() }
+    val coverInView = remember { BringIntoViewRequester() }
 
     fun leave() {
+        // Quem quer sair, ou ainda muda alguma coisa, já não quer a viagem criada quando a foto acabar.
+        waitingForPhoto = false
         focusManager.clearFocus()
-        if (draft.isUntouched) onLeave() else openSheet = NewTripSheet.Leave
+        if (untouched) onLeave() else openSheet = NewTripSheet.Leave
     }
 
     fun open(sheet: NewTripSheet) {
+        waitingForPhoto = false
         focusManager.clearFocus()
         openSheet = sheet
     }
@@ -205,6 +227,14 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
             rejections++
             return
         }
+        if (cover.preparing) {
+            waitingForPhoto = true
+            return
+        }
+        if (!cover.keep()) {
+            rejections++
+            return
+        }
         created = true
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
         onCreate(trip)
@@ -216,12 +246,19 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
         when (draft.issues.firstOrNull()) {
             TripIssue.DestinationEmpty -> destinationFocus.requestFocus()
             TripIssue.DatesEmpty -> datesInView.bringIntoView()
-            null -> {}
+            // Sem nada por preencher, o que falhou foi a foto.
+            null -> coverInView.bringIntoView()
         }
+    }
+    LaunchedEffect(waitingForPhoto, cover.preparing) {
+        if (!waitingForPhoto || cover.preparing) return@LaunchedEffect
+        waitingForPhoto = false
+        // Se a foto falhou, fica-se aqui, para a viagem não aparecer sem ela e sem explicação.
+        if (cover.notice?.isError == true) rejections++ else create()
     }
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = !draft.isUntouched && !created,
+        isBackEnabled = !untouched && !created,
         onBackCompleted = ::leave,
     )
 
@@ -238,14 +275,7 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
                 title = stringResource(Res.string.new_trip_title),
                 body = stringResource(Res.string.new_trip_body),
             )
-            // Falta a foto de capa, com os botões "Galeria" e "Câmara" do design.
-            TripCover(shape = CoverShape, height = NEW_TRIP_COVER_HEIGHT.dp) {
-                // Num ecrã largo, o desenho não cresce: fica à direita e a capa mantém a altura.
-                NewTripArt(
-                    color = LocalAppGradient.current.onGradient,
-                    modifier = Modifier.align(Alignment.TopEnd).widthIn(max = 420.dp).fillMaxWidth(),
-                )
-            }
+            NewTripCover(cover, picker, Modifier.bringIntoViewRequester(coverInView))
             AppTextField(
                 state = destination,
                 label = stringResource(Res.string.new_trip_destination),
@@ -304,8 +334,9 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
             )
         }
         AppButton(
-            text = stringResource(Res.string.new_trip_save),
+            text = stringResource(if (waitingForPhoto) Res.string.photo_preparing else Res.string.new_trip_save),
             onClick = ::create,
+            busy = waitingForPhoto,
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
                 .fillMaxWidth()

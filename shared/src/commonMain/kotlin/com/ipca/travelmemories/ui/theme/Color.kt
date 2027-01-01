@@ -113,6 +113,13 @@ internal val DarkGradient = AppGradient(
 
 val LocalAppGradient = staticCompositionLocalOf { LightGradient }
 
+/** Véu entre uma foto de capa e o texto por cima dela, igual no claro e no escuro. O texto é branco. */
+internal val PhotoVeil = Color(0xFF082228)
+
+/** Opacidade do véu no topo do texto, que é onde ele é mais fraco, e no fundo da capa. */
+internal const val VEIL_AT_TEXT = 0.66f
+internal const val VEIL_AT_BOTTOM = 0.94f
+
 /**
  * Cores dos grupos de despesas, na ordem da tabela do docs/design.md. A barra de totais mantém esta
  * ordem e o coral fica de fora: esse é só para criar e para o que é de agora.

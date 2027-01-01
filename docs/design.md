@@ -13,7 +13,7 @@ Estão no link do `CLAUDE.md`, com uma página por zona da app. Cada ecrã é o 
 | | Criar conta | `Criar-conta` | erros nos campos: `Criar-conta-erro` |
 | | Recuperar acesso | `Recuperar` | email enviado: `Recuperar-enviado` |
 | | Perfil | `Perfil` | apagar conta: `Apagar-conta` |
-| Viagens | As tuas viagens | `Viagens` | sem nenhuma a decorrer: `Viagens-proximas`; vazio: `Sem-viagens`; `A-carregar`; `Sem-internet` |
+| Viagens | As tuas viagens | `Viagens` | sem nenhuma a decorrer: `Viagens-proximas`; mais viagens por fazer: `Viagens-varias-proximas`; vazio: `Sem-viagens`; `A-carregar`; `Sem-internet` |
 | | Nova viagem | `Nova-viagem` | acabada de abrir: `Nova-viagem-vazia`; erros nos campos: `Nova-viagem-erro`; juntar cidade: `Nova-viagem-cidade`; datas: `Nova-viagem-datas`; moeda: `Nova-viagem-moeda`; com foto: `Nova-viagem-capa`; sair: `Nova-viagem-sair`; editar: `Editar-viagem` |
 | Dentro da viagem | Viagem, dia a dia | `Viagem` | dia vazio: `Viagem-dia-vazio`; menu: `Menu-viagem`; `Apagar-viagem` |
 | | Escrever no diário | `Diario` | editar: `Editar-texto` |
@@ -60,6 +60,7 @@ O que os ecrãs precisam e a tabela do `CLAUDE.md` não tem. Estão todas em `Co
 | Aviso de sem internet: fundo e texto | `#C3E6F7` e `#0B4258` | `#184B5E` e `#CDEBF7` |
 | Blocos a carregar | `#BFE2DA` | `#235055` |
 | Barras dentro de um bloco a carregar | `#F4FBF9` | `#15393D` |
+| Véu entre uma foto de capa e o texto branco | `#082228`, de 66% no topo do texto a 94% no fundo | igual |
 
 ## Estados
 
@@ -70,7 +71,7 @@ O que os ecrãs precisam e a tabela do `CLAUDE.md` não tem. Estão todas em `Co
 - **Sem internet:** só o aviso discreto. Nada fica bloqueado, exceto entrar, criar conta, recuperar o acesso e apagar a conta. Ao entrar, criar conta e recuperar, o aviso diz "Sem internet. Liga-te para continuares." e o botão continua ativo, para se poder tentar outra vez.
 - **A carregar:** só na primeira entrada num telemóvel novo, e só se demorar mais de 300 ms.
 - **Ordem das viagens:** a decorrer, próximas, anteriores. Sem nenhuma a decorrer, a próxima ocupa o lugar grande.
-- **Mais viagens por fazer:** as que não cabem no lugar grande ficam em "Próximas viagens", por cima das anteriores, duas a duas e em capas pequenas. O desenho ainda não mostra esta secção.
+- **Mais viagens por fazer:** as que não cabem no lugar grande ficam em "Próximas viagens", por cima das anteriores, duas a duas e em capas pequenas.
 - **Só com viagens anteriores:** o design não tem este caso. Por agora mostra-se só a grelha, sem o lugar grande.
 - **Mais de três viagens anteriores:** as três mais recentes ficam como no design; as outras seguem por baixo, duas a duas, em capas pequenas.
 - **Letra grande e desenhos:** o texto nunca fica por cima de um desenho. O cartão cresce; na app sem viagens, o desenho encolhe e, se não couber, desaparece.
@@ -102,6 +103,10 @@ Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo fica
 - **Destino:** texto livre. O visto só aparece quando é um país conhecido, e é daí que vem a moeda sugerida. Nos outros casos sugere-se a moeda do telemóvel.
 - **Datas:** um só calendário para o início e o fim, para o fim nunca ficar antes do início. Uma viagem de um dia é válida, e basta tocar nesse dia. O lápis deixa escrever as datas, que é mais rápido numa viagem antiga. Com o telemóvel deitado o calendário não cabe, e ficam só os campos para escrever.
 - **Mensagens:** "Escreve o destino, por exemplo Japão." e "Escolhe as datas da viagem."
+- **Capa:** opcional. Trocar ou retirar é logo e sem "Anular", porque ainda nada se guardou e a original está na galeria. Se a foto nova falhar, fica a anterior. Uma foto já conta como alguma coisa preenchida.
+- **Capa a preparar:** passados 300 ms aparece "A preparar a foto…". Quem carregar logo em "Criar viagem" espera por ela no botão, e se falhar a viagem não se cria sem a pessoa saber.
+- **Mensagens da capa**, por baixo dela: "Não foi possível usar esta foto. Escolhe outra.", "Não foi possível abrir a câmara. Escolhe uma foto da galeria." e, sem ser um erro, "A foto fica na viagem, mas não foi possível guardá-la na galeria."
+- **Aviso "Fotos só neste telemóvel":** não aparece com a capa, só em "Juntar fotos".
 - **Cidades:** o "+" abre um campo por baixo das que já lá estão. Depois de juntar uma, fica aberto para a seguinte e fecha-se ao sair dele vazio. Uma cidade escrita e por juntar também entra na viagem.
 - **Moeda:** quem escolhe outra fica com ela, mesmo que mude o destino. Escolher a sugerida volta a seguir o destino.
 - **Sair:** só pergunta se houver alguma coisa preenchida. O gesto de voltar faz o mesmo que o X.

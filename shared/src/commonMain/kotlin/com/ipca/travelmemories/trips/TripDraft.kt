@@ -6,6 +6,7 @@
  */
 package com.ipca.travelmemories.trips
 
+import com.ipca.travelmemories.photos.Photo
 import kotlinx.datetime.LocalDate
 
 enum class TripIssue { DestinationEmpty, DatesEmpty }
@@ -20,6 +21,7 @@ data class TripDraft(
     val end: LocalDate? = null,
     /** Só quando a pessoa escolheu uma moeda diferente da sugerida. */
     val chosenCurrency: String? = null,
+    val cover: Photo? = null,
 ) {
     /** De cima para baixo, como no ecrã. */
     val issues: List<TripIssue>
@@ -31,7 +33,7 @@ data class TripDraft(
     /** Sem nada preenchido, sai-se do ecrã sem perguntar. */
     val isUntouched: Boolean
         get() = destination.isBlank() && cities.isEmpty() && pendingCity.isBlank() &&
-            start == null && end == null && chosenCurrency == null
+            start == null && end == null && chosenCurrency == null && cover == null
 
     /** A viagem pronta a guardar, ou nada se faltar alguma coisa. */
     fun toTrip(id: String, suggestedCurrency: String): Trip? {
@@ -44,6 +46,7 @@ data class TripDraft(
             start = start,
             end = end,
             currency = chosenCurrency ?: suggestedCurrency,
+            cover = cover,
         )
     }
 }

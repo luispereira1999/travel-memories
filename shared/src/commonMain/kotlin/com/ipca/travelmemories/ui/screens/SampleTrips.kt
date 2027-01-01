@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,10 +27,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.ipca.travelmemories.photos.rememberPhotoStore
 import com.ipca.travelmemories.trips.MemoryTripStore
 import com.ipca.travelmemories.trips.Trip
 import com.ipca.travelmemories.trips.TripStore
 import com.ipca.travelmemories.ui.rememberToday
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
@@ -40,6 +44,15 @@ private const val SHOW_STATE_SWITCH = true
 
 /** As viagens criadas na app. Perdem-se ao fechá-la. */
 val SampleTripStore: TripStore = MemoryTripStore()
+
+/** Ao abrir a app, as viagens criadas antes já se perderam. As capas delas estão em ficheiros e têm de sair. */
+@Composable
+fun ForgetLostCovers() {
+    val photos = rememberPhotoStore()
+    LaunchedEffect(Unit) {
+        if (SampleTripStore.trips.value.isEmpty()) withContext(Dispatchers.Default) { photos.deleteAllKept() }
+    }
+}
 
 private fun past(destination: String, year: Int, month: Int) =
     Trip(destination, destination, emptyList(), LocalDate(year, month, 10), LocalDate(year, month, 17), "EUR")

@@ -99,6 +99,7 @@ import com.ipca.travelmemories.ui.components.ScreenTitle
 import com.ipca.travelmemories.ui.components.TripChip
 import com.ipca.travelmemories.ui.components.TripCover
 import com.ipca.travelmemories.ui.components.UpcomingTripArt
+import com.ipca.travelmemories.ui.components.photoVeil
 import com.ipca.travelmemories.ui.dateRange
 import com.ipca.travelmemories.ui.joinedNames
 import com.ipca.travelmemories.ui.monthAndYear
@@ -391,7 +392,7 @@ private fun HighlightCard(trip: Trip, offline: Boolean, cards: TripCards) {
             .clickable { cards.onOpen(trip.id) }
             .semantics(mergeDescendants = true) { role = Role.Button },
     ) {
-        TripCover(shape = HighlightShape, height = height) {
+        TripCover(shape = HighlightShape, height = height, photo = trip.cover) {
             // Etiqueta e desenho em cima, texto em baixo. Se não couberem, é o cartão que cresce.
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(min = height),
@@ -407,7 +408,7 @@ private fun HighlightCard(trip: Trip, offline: Boolean, cards: TripCards) {
                         )
 
                         false -> {
-                            UpcomingTripArt(gradient.onGradient, Modifier.fillMaxWidth())
+                            if (trip.cover == null) UpcomingTripArt(gradient.onGradient, Modifier.fillMaxWidth())
                             TripChip(
                                 text = stringResource(Res.string.trips_next),
                                 containerColor = colors.background,
@@ -417,7 +418,12 @@ private fun HighlightCard(trip: Trip, offline: Boolean, cards: TripCards) {
                         }
                     }
                 }
-                Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 18.dp)) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .then(if (trip.cover == null) Modifier else Modifier.photoVeil())
+                        .padding(start = 20.dp, end = 20.dp, bottom = 18.dp),
+                ) {
                     if (!inProgress) {
                         val daysAway = cards.today.daysUntil(trip.start)
                         Text(
@@ -548,6 +554,7 @@ private fun TripItem(trip: Trip, height: Dp, shape: Shape, cards: TripCards) {
             shape = shape,
             height = height,
             modifier = Modifier.clip(shape).indication(interactions, LocalIndication.current),
+            photo = trip.cover,
         ) {}
         Column(Modifier.padding(horizontal = 4.dp)) {
             Text(trip.destination, style = MaterialTheme.typography.titleMedium)

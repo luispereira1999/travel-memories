@@ -79,6 +79,14 @@
     <string name="recover_sent_again">Enviar outra vez</string>
     <string name="recover_sent_done">Email enviado</string>
     <string name="new_trip_body">Só precisas do destino e das datas.</string>
+    <string name="new_trip_cover">Foto de capa</string>
+    <string name="new_trip_cover_gallery">Galeria</string>
+    <string name="new_trip_cover_camera">Câmara</string>
+    <string name="new_trip_cover_remove">Retirar foto de capa</string>
+    <string name="photo_preparing">A preparar a foto…</string>
+    <string name="photo_unusable">Não foi possível usar esta foto. Escolhe outra.</string>
+    <string name="photo_camera_failed">Não foi possível abrir a câmara. Escolhe uma foto da galeria.</string>
+    <string name="photo_not_in_gallery">A foto fica na viagem, mas não foi possível guardá-la na galeria.</string>
     <string name="new_trip_destination">Destino</string>
     <string name="new_trip_destination_empty">Escreve o destino, por exemplo Japão.</string>
     <string name="new_trip_cities">Cidades</string>

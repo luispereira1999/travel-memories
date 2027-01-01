@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -111,12 +112,17 @@ fun ExitButton(exit: HeaderExit, onClick: () -> Unit) {
 }
 
 @Composable
-fun RoundIconButton(icon: DrawableResource, label: StringResource, onClick: () -> Unit) {
+fun RoundIconButton(
+    icon: DrawableResource,
+    label: StringResource,
+    onClick: () -> Unit,
+    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+) {
     FilledIconButton(
         onClick = onClick,
         modifier = Modifier.size(48.dp),
         colors = IconButtonDefaults.filledIconButtonColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            containerColor = containerColor,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         ),
     ) {

@@ -80,6 +80,14 @@
     <string name="recover_sent_again">Send again</string>
     <string name="recover_sent_done">Email sent</string>
     <string name="new_trip_body">All you need is the destination and the dates.</string>
+    <string name="new_trip_cover">Cover photo</string>
+    <string name="new_trip_cover_gallery">Gallery</string>
+    <string name="new_trip_cover_camera">Camera</string>
+    <string name="new_trip_cover_remove">Remove cover photo</string>
+    <string name="photo_preparing">Preparing the photo…</string>
+    <string name="photo_unusable">This photo could not be used. Choose another one.</string>
+    <string name="photo_camera_failed">The camera could not be opened. Choose a photo from the gallery.</string>
+    <string name="photo_not_in_gallery">The photo stays in the trip, but could not be saved to the gallery.</string>
     <string name="new_trip_destination">Destination</string>
     <string name="new_trip_destination_empty">Enter the destination, for example Japan.</string>
     <string name="new_trip_cities">Cities</string>

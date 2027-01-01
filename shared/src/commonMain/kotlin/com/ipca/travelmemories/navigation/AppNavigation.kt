@@ -36,6 +36,7 @@ import com.ipca.travelmemories.resources.profile_sign_out
 import com.ipca.travelmemories.resources.profile_title
 import com.ipca.travelmemories.ui.components.ButtonKind
 import com.ipca.travelmemories.ui.components.HeaderExit
+import com.ipca.travelmemories.ui.screens.ForgetLostCovers
 import com.ipca.travelmemories.ui.screens.NewTripScreen
 import com.ipca.travelmemories.ui.screens.PlaceholderScreen
 import com.ipca.travelmemories.ui.screens.RecoverScreen
@@ -68,6 +69,7 @@ fun AppNavigation() {
     val navigator = remember(backStack) { Navigator(backStack) }
     // A viagem acabada de criar, até a lista a mostrar.
     var newTripId by remember { mutableStateOf<String?>(null) }
+    ForgetLostCovers()
 
     NavDisplay(
         backStack = backStack,

@@ -6,6 +6,7 @@
  */
 package com.ipca.travelmemories.trips
 
+import com.ipca.travelmemories.photos.Photo
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,6 +35,7 @@ class TripRulesTest {
             TripDraft(pendingCity = "Ro"),
             TripDraft(start = start, end = end),
             TripDraft(chosenCurrency = "USD"),
+            TripDraft(cover = Photo("capa.jpg")),
         ).forEach { assertFalse(it.isUntouched) }
     }
 
@@ -59,6 +61,12 @@ class TripRulesTest {
     fun aOneDayTripIsValid() {
         assertEquals(1, filled.copy(end = start).toTrip("1", "EUR")?.days)
         assertEquals(14, filled.toTrip("1", "EUR")?.days)
+    }
+
+    @Test
+    fun theCoverGoesIntoTheTrip() {
+        assertEquals(Photo("capa.jpg"), filled.copy(cover = Photo("capa.jpg")).toTrip("1", "EUR")?.cover)
+        assertNull(filled.toTrip("1", "EUR")?.cover)
     }
 
     private fun trip(id: String, from: LocalDate, to: LocalDate) = Trip(id, id, emptyList(), from, to, "EUR")
