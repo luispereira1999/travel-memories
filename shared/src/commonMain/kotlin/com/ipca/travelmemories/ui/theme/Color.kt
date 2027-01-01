@@ -90,11 +90,84 @@ internal val DarkColors = darkColorScheme(
 
 /** Gradiente da app sem viagens e da capa de uma viagem sem foto. Não se usa noutros sítios. */
 @Immutable
-data class AppGradient(val start: Color, val end: Color) {
+data class AppGradient(val start: Color, val end: Color, val onGradient: Color) {
     val brush: Brush get() = Brush.linearGradient(listOf(start, end))
 }
 
-internal val LightGradient = AppGradient(start = Color(0xFF9FE3D3), end = Color(0xFF9ED6F2))
-internal val DarkGradient = AppGradient(start = Color(0xFF166A62), end = Color(0xFF1B5A80))
+internal val LightGradient = AppGradient(
+    start = Color(0xFF9FE3D3),
+    end = Color(0xFF9ED6F2),
+    onGradient = Color(0xFF08343F),
+)
+internal val DarkGradient = AppGradient(
+    start = Color(0xFF166A62),
+    end = Color(0xFF1B5A80),
+    onGradient = Color(0xFFEAF8F8),
+)
 
 val LocalAppGradient = staticCompositionLocalOf { LightGradient }
+
+/**
+ * Cores dos grupos de despesas, na ordem da tabela do docs/design.md. A barra de totais mantém esta
+ * ordem e o coral fica de fora: esse é só para criar e para o que é de agora.
+ */
+@Immutable
+data class ExpenseColors(
+    val accommodation: Color,
+    val food: Color,
+    val transport: Color,
+    val activities: Color,
+    val other: Color,
+    /** Ícone por cima da cor do grupo. */
+    val onGroup: Color,
+)
+
+internal val LightExpenseColors = ExpenseColors(
+    accommodation = Color(0xFF007E62),
+    food = Color(0xFFB8730A),
+    transport = Color(0xFF2C84D4),
+    activities = Color(0xFFB5489F),
+    other = Color(0xFF5E7370),
+    onGroup = Color(0xFFFFFFFF),
+)
+
+internal val DarkExpenseColors = ExpenseColors(
+    accommodation = Color(0xFF12B3A2),
+    food = Color(0xFFC98F24),
+    transport = Color(0xFF4E8FDD),
+    activities = Color(0xFFB0529E),
+    other = Color(0xFF8FA5A1),
+    onGroup = Color(0xFF06201E),
+)
+
+val LocalExpenseColors = staticCompositionLocalOf { LightExpenseColors }
+
+/** Cores que o Material não tem: blocos a carregar, aviso de sem internet e a foto da entrada. */
+@Immutable
+data class AppStateColors(
+    val skeleton: Color,
+    /** Barras desenhadas dentro de um bloco a carregar. */
+    val skeletonBar: Color,
+    val offlineContainer: Color,
+    val onOfflineContainer: Color,
+    /** Texto e desenhos por cima da foto da entrada, que é sempre escura ou clara o suficiente. */
+    val onHero: Color,
+)
+
+internal val LightStateColors = AppStateColors(
+    skeleton = Color(0xFFBFE2DA),
+    skeletonBar = Color(0xFFF4FBF9),
+    offlineContainer = Color(0xFFC3E6F7),
+    onOfflineContainer = Color(0xFF0B4258),
+    onHero = Color(0xFF0E3B42),
+)
+
+internal val DarkStateColors = AppStateColors(
+    skeleton = Color(0xFF235055),
+    skeletonBar = Color(0xFF15393D),
+    offlineContainer = Color(0xFF184B5E),
+    onOfflineContainer = Color(0xFFCDEBF7),
+    onHero = Color(0xFFFFFFFF),
+)
+
+val LocalAppStateColors = staticCompositionLocalOf { LightStateColors }

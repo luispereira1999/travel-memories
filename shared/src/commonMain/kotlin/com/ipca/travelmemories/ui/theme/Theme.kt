@@ -22,7 +22,11 @@ fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalAppGradient provides if (darkTheme) DarkGradient else LightGradient) {
+    CompositionLocalProvider(
+        LocalAppGradient provides if (darkTheme) DarkGradient else LightGradient,
+        LocalExpenseColors provides if (darkTheme) DarkExpenseColors else LightExpenseColors,
+        LocalAppStateColors provides if (darkTheme) DarkStateColors else LightStateColors,
+    ) {
         MaterialExpressiveTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
             motionScheme = MotionScheme.expressive(),

@@ -12,12 +12,17 @@ import kotlin.test.assertTrue
 class ContrastTest {
 
     @Test
-    fun lightThemeIsReadable() = check(LightColors, LightGradient)
+    fun lightThemeIsReadable() = check(LightColors, LightGradient, LightExpenseColors, LightStateColors)
 
     @Test
-    fun darkThemeIsReadable() = check(DarkColors, DarkGradient)
+    fun darkThemeIsReadable() = check(DarkColors, DarkGradient, DarkExpenseColors, DarkStateColors)
 
-    private fun check(colors: ColorScheme, gradient: AppGradient) = with(colors) {
+    private fun check(
+        colors: ColorScheme,
+        gradient: AppGradient,
+        expenses: ExpenseColors,
+        states: AppStateColors,
+    ) = with(colors) {
         val text = mapOf(
             "onBackground/background" to (onBackground to background),
             "onSurfaceVariant/background" to (onSurfaceVariant to background),
@@ -35,15 +40,27 @@ class ContrastTest {
             "onError/error" to (onError to error),
             "onErrorContainer/errorContainer" to (onErrorContainer to errorContainer),
             "inverseOnSurface/inverseSurface" to (inverseOnSurface to inverseSurface),
-            "onSurface/gradient start" to (onSurface to gradient.start),
-            "onSurface/gradient end" to (onSurface to gradient.end),
+            "onGradient/gradient start" to (gradient.onGradient to gradient.start),
+            "onGradient/gradient end" to (gradient.onGradient to gradient.end),
+            "onOfflineContainer/offlineContainer" to (states.onOfflineContainer to states.offlineContainer),
+            // Enquanto não há foto, a entrada mostra o primaryContainer nesse lugar.
+            "onHero/primaryContainer" to (states.onHero to primaryContainer),
         )
         val borders = mapOf(
             "outline/background" to (outline to background),
             "outline/surfaceContainerLowest" to (outline to surfaceContainerLowest),
         )
+        // Os ícones das despesas são desenhos, não texto: o mínimo é 3:1.
+        val icons = mapOf(
+            "onGroup/alojamento" to (expenses.onGroup to expenses.accommodation),
+            "onGroup/alimentação" to (expenses.onGroup to expenses.food),
+            "onGroup/transporte" to (expenses.onGroup to expenses.transport),
+            "onGroup/atividades" to (expenses.onGroup to expenses.activities),
+            "onGroup/outras" to (expenses.onGroup to expenses.other),
+        )
         text.forEach { (name, pair) -> assertContrast(name, pair, 4.5f) }
         borders.forEach { (name, pair) -> assertContrast(name, pair, 3f) }
+        icons.forEach { (name, pair) -> assertContrast(name, pair, 3f) }
     }
 
     private fun assertContrast(name: String, pair: Pair<Color, Color>, minimum: Float) {
