@@ -1,5 +1,5 @@
 /**
- * Abrir, trocar e fechar ecrãs.
+ * Abrir e fechar ecrãs.
  *
  * @author Luís Pereira
  * @updatedAt 01-01-2027
@@ -19,11 +19,6 @@ class Navigator(private val backStack: MutableList<NavKey>) {
     /** Volta ao ecrã anterior. No primeiro ecrã não faz nada, porque a pilha nunca pode ficar vazia. */
     fun back() {
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
-    }
-
-    /** Troca o ecrã visível, para que "voltar" não regresse a ele. */
-    fun replaceCurrent(route: AppRoute) {
-        backStack[backStack.lastIndex] = route
     }
 
     /** Volta a um ecrã que já está na pilha e fecha os que estão por cima. Se não estiver, não faz nada. */

@@ -79,6 +79,85 @@
     <string name="recover_sent_back">Back to sign in</string>
     <string name="recover_sent_again">Send again</string>
     <string name="recover_sent_done">Email sent</string>
+    <string name="new_trip_body">All you need is the destination and the dates.</string>
+    <string name="new_trip_destination">Destination</string>
+    <string name="new_trip_destination_empty">Enter the destination, for example Japan.</string>
+    <string name="new_trip_cities">Cities</string>
+    <string name="new_trip_optional">(optional)</string>
+    <string name="new_trip_add_city">Add city</string>
+    <string name="new_trip_remove_city">Remove %1$s</string>
+    <string name="new_trip_city_name">City name</string>
+    <string name="new_trip_dates">Dates</string>
+    <string name="new_trip_start">Start</string>
+    <string name="new_trip_end">End</string>
+    <string name="new_trip_choose">Choose</string>
+    <string name="new_trip_dates_empty">Choose the dates of the trip.</string>
+    <string name="currency_from_destination">Suggested by the destination</string>
+    <string name="currency_from_phone">Your phone’s currency</string>
+    <string name="currency_chosen">Chosen by you</string>
+    <string name="currency_change">Change the currency</string>
+    <string name="dates_title">When is the trip?</string>
+    <string name="dates_body">Tap the first day, then the last.</string>
+    <string name="dates_body_typing">Enter the first day and the last.</string>
+    <string name="dates_none">No dates yet</string>
+    <string name="dates_use">Use these dates</string>
+    <string name="currency_title">Trip currency</string>
+    <string name="currency_body">Each expense can have a different one.</string>
+    <string name="currency_search">Search currency or country</string>
+    <string name="currency_option_destination">%1$s · suggested by the destination</string>
+    <string name="currency_option_phone">%1$s · your phone’s currency</string>
+    <string name="currency_not_found">No currency found. Try the name of the country.</string>
+    <string name="leave_title">Leave without saving?</string>
+    <string name="leave_body">You will lose what you filled in for this trip.</string>
+    <string name="leave_stay">Keep editing</string>
+    <string name="leave_confirm">Leave without saving</string>
+    <string name="trips_upcoming">Upcoming trips</string>
+    <string name="date_weekday">%1$s, %2$s</string>
+    <string name="date_range">%1$s to %2$s</string>
+    <string name="date_range_same_month">%1$d to %2$s</string>
+    <string name="date_month_year">%1$s %2$d</string>
+    <string name="list_and">%1$s and %2$s</string>
+    <plurals name="trip_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string-array name="months_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
+    <string-array name="months_long">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
     <plurals name="trips_days_away">
         <item quantity="one">%1$d day to go</item>
         <item quantity="other">%1$d days to go</item>

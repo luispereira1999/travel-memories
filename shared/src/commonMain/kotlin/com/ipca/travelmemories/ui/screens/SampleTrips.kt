@@ -19,56 +19,70 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.ipca.travelmemories.trips.MemoryTripStore
+import com.ipca.travelmemories.trips.Trip
+import com.ipca.travelmemories.trips.TripStore
+import com.ipca.travelmemories.ui.rememberToday
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 
 /** Mostra a fila de botões dos estados. */
 private const val SHOW_STATE_SWITCH = true
 
-private const val SAMPLE_TRIP_ID = "exemplo"
+/** As viagens criadas na app. Perdem-se ao fechá-la. */
+val SampleTripStore: TripStore = MemoryTripStore()
 
-private val SampleItaly = TripHighlight(
-    id = SAMPLE_TRIP_ID,
+private fun past(destination: String, year: Int, month: Int) =
+    Trip(destination, destination, emptyList(), LocalDate(year, month, 10), LocalDate(year, month, 17), "EUR")
+
+private fun italy(today: LocalDate) = Trip(
+    id = "Itália",
     destination = "Itália",
-    subtitle = "Roma, Nápoles e Amalfi",
-    stage = TripStage.InProgress(day = 4, days = 9),
+    cities = listOf("Roma", "Nápoles", "Amalfi"),
+    start = today.minus(3, DateTimeUnit.DAY),
+    end = today.plus(5, DateTimeUnit.DAY),
+    currency = "EUR",
 )
 
-private val SampleJapan = TripHighlight(
-    id = SAMPLE_TRIP_ID,
+private fun japan(today: LocalDate) = Trip(
+    id = "Japão",
     destination = "Japão",
-    subtitle = "Tóquio e Quioto · 3 a 16 abr",
-    stage = TripStage.Upcoming(daysAway = 12),
+    cities = listOf("Tóquio", "Quioto"),
+    start = today.plus(12, DateTimeUnit.DAY),
+    end = today.plus(25, DateTimeUnit.DAY),
+    currency = "JPY",
 )
 
-private val SamplePast = listOf(
-    PastTrip(SAMPLE_TRIP_ID, "Islândia", "fevereiro de 2026"),
-    PastTrip(SAMPLE_TRIP_ID, "Marrocos", "maio de 2025"),
-    PastTrip(SAMPLE_TRIP_ID, "Açores", "julho de 2024"),
-)
+private val SamplePast = listOf(past("Islândia", 2026, 2), past("Marrocos", 2025, 5), past("Açores", 2024, 7))
 
 /** Dez viagens, para ver a grelha comprida. */
 private val SampleManyPast = SamplePast + listOf(
-    PastTrip(SAMPLE_TRIP_ID, "Noruega", "março de 2024"),
-    PastTrip(SAMPLE_TRIP_ID, "Peru", "setembro de 2023"),
-    PastTrip(SAMPLE_TRIP_ID, "Grécia", "junho de 2023"),
-    PastTrip(SAMPLE_TRIP_ID, "Escócia", "outubro de 2022"),
-    PastTrip(SAMPLE_TRIP_ID, "Vietname", "abril de 2022"),
-    PastTrip(SAMPLE_TRIP_ID, "Madeira", "agosto de 2021"),
-    PastTrip(SAMPLE_TRIP_ID, "Cabo Verde", "dezembro de 2019"),
+    past("Noruega", 2024, 3),
+    past("Peru", 2023, 9),
+    past("Grécia", 2023, 6),
+    past("Escócia", 2022, 10),
+    past("Vietname", 2022, 4),
+    past("Madeira", 2021, 8),
+    past("Cabo Verde", 2019, 12),
 )
 
-private enum class SampleCase(val label: String, val state: TripsState, val offline: Boolean = false) {
-    InProgress("A decorrer", TripsState.Ready(SampleItaly, SamplePast)),
-    Upcoming("Próxima", TripsState.Ready(SampleJapan, SamplePast)),
-    Many("Muitas", TripsState.Ready(highlight = null, past = SampleManyPast)),
-    NoTrips("Sem viagens", TripsState.Empty),
-    Loading("A carregar", TripsState.Loading),
-    Offline("Sem internet", TripsState.Ready(SampleItaly, SamplePast), offline = true),
+/** As viagens criadas juntam-se às de exemplo de cada caso. */
+private enum class SampleCase(val label: String, val trips: (today: LocalDate) -> List<Trip>) {
+    InProgress("A decorrer", { SamplePast + italy(it) }),
+    Upcoming("Próxima", { SamplePast + japan(it) }),
+    Many("Muitas", { SampleManyPast }),
+    NoTrips("Sem viagens", { emptyList() }),
+    Loading("A carregar", { emptyList() }),
+    Offline("Sem internet", { SamplePast + italy(it) }),
 }
 
 @Composable
@@ -76,8 +90,12 @@ fun SampleTripsScreen(
     onOpenProfile: () -> Unit,
     onCreateTrip: () -> Unit,
     onOpenTrip: (String) -> Unit,
+    newTripId: String?,
+    onNewTripShown: () -> Unit,
 ) {
-    var case by remember { mutableStateOf(SampleCase.InProgress) }
+    val created by SampleTripStore.trips.collectAsState()
+    val today = rememberToday()
+    var case by rememberSaveable { mutableStateOf(SampleCase.InProgress) }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         if (SHOW_STATE_SWITCH) {
             Row(
@@ -97,13 +115,16 @@ fun SampleTripsScreen(
             }
         }
         TripsScreen(
-            state = case.state,
+            state = if (case == SampleCase.Loading) TripsState.Loading else tripsState(case.trips(today) + created, today),
             profileInitial = "L",
             onOpenProfile = onOpenProfile,
             onCreateTrip = onCreateTrip,
             onOpenTrip = onOpenTrip,
             modifier = Modifier.weight(1f),
-            offline = case.offline,
+            offline = case == SampleCase.Offline,
+            today = today,
+            newTripId = newTripId,
+            onNewTripShown = onNewTripShown,
         )
     }
 }

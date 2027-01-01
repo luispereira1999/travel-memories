@@ -48,14 +48,6 @@ class NavigatorTest {
     }
 
     @Test
-    fun afterCreatingATripBackSkipsTheForm() {
-        navigator.open(AppRoute.NewTrip)
-        navigator.replaceCurrent(AppRoute.Trip("a"))
-        navigator.back()
-        assertEquals(listOf<NavKey>(AppRoute.Trips), stack)
-    }
-
-    @Test
     fun backToClosesTheScreensAbove() {
         navigator.restartAt(AppRoute.Welcome)
         navigator.open(AppRoute.SignIn)

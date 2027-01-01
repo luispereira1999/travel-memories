@@ -24,6 +24,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // As datas do kotlinx-datetime assentam no java.time, que só existe a partir do Android 8.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     buildFeatures {
@@ -41,4 +43,5 @@ dependencies {
     implementation(projects.shared)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
 }

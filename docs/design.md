@@ -70,6 +70,7 @@ O que os ecrãs precisam e a tabela do `CLAUDE.md` não tem. Estão todas em `Co
 - **Sem internet:** só o aviso discreto. Nada fica bloqueado, exceto entrar, criar conta, recuperar o acesso e apagar a conta. Ao entrar, criar conta e recuperar, o aviso diz "Sem internet. Liga-te para continuares." e o botão continua ativo, para se poder tentar outra vez.
 - **A carregar:** só na primeira entrada num telemóvel novo, e só se demorar mais de 300 ms.
 - **Ordem das viagens:** a decorrer, próximas, anteriores. Sem nenhuma a decorrer, a próxima ocupa o lugar grande.
+- **Mais viagens por fazer:** as que não cabem no lugar grande ficam em "Próximas viagens", por cima das anteriores, duas a duas e em capas pequenas. O desenho ainda não mostra esta secção.
 - **Só com viagens anteriores:** o design não tem este caso. Por agora mostra-se só a grelha, sem o lugar grande.
 - **Mais de três viagens anteriores:** as três mais recentes ficam como no design; as outras seguem por baixo, duas a duas, em capas pequenas.
 - **Letra grande e desenhos:** o texto nunca fica por cima de um desenho. O cartão cresce; na app sem viagens, o desenho encolhe e, se não couber, desaparece.
@@ -99,9 +100,10 @@ Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo fica
 ### Nova viagem
 
 - **Destino:** texto livre. O visto só aparece quando é um país conhecido, e é daí que vem a moeda sugerida. Nos outros casos sugere-se a moeda do telemóvel.
-- **Datas:** um só calendário para o início e o fim, para o fim nunca ficar antes do início. Uma viagem de um dia é válida.
+- **Datas:** um só calendário para o início e o fim, para o fim nunca ficar antes do início. Uma viagem de um dia é válida, e basta tocar nesse dia. O lápis deixa escrever as datas, que é mais rápido numa viagem antiga. Com o telemóvel deitado o calendário não cabe, e ficam só os campos para escrever.
 - **Mensagens:** "Escreve o destino, por exemplo Japão." e "Escolhe as datas da viagem."
-- **Cidades:** o "+" abre um campo por baixo das que já lá estão.
+- **Cidades:** o "+" abre um campo por baixo das que já lá estão. Depois de juntar uma, fica aberto para a seguinte e fecha-se ao sair dele vazio. Uma cidade escrita e por juntar também entra na viagem.
+- **Moeda:** quem escolhe outra fica com ela, mesmo que mude o destino. Escolher a sugerida volta a seguir o destino.
 - **Sair:** só pergunta se houver alguma coisa preenchida. O gesto de voltar faz o mesmo que o X.
 - **Botão "Criar viagem":** na cor principal. O coral fica no botão que abre o ecrã.
 - **Ao criar:** volta a "As tuas viagens", onde a viagem nova aparece no sítio dela.

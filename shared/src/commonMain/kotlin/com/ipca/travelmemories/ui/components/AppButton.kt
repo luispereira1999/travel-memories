@@ -30,6 +30,9 @@ enum class ButtonKind {
     /** Alternativa à ação principal. */
     Secondary,
 
+    /** Alternativa que faz perder alguma coisa: texto a vermelho. */
+    SecondaryDanger,
+
     /** Criar uma viagem ou juntar algo a ela: coral. */
     Create,
 }
@@ -51,6 +54,7 @@ fun AppButton(
     val (container, content) = when (kind) {
         ButtonKind.Primary -> colors.primary to colors.onPrimary
         ButtonKind.Secondary -> colors.secondaryContainer to colors.onSecondaryContainer
+        ButtonKind.SecondaryDanger -> colors.secondaryContainer to colors.error
         ButtonKind.Create -> colors.tertiary to colors.onTertiary
     }
     Button(

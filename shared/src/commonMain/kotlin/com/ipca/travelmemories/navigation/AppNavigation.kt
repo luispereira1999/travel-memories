@@ -10,7 +10,10 @@
 package com.ipca.travelmemories.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
@@ -28,17 +31,17 @@ import com.ipca.travelmemories.resources.diary_save
 import com.ipca.travelmemories.resources.diary_title
 import com.ipca.travelmemories.resources.expense_save
 import com.ipca.travelmemories.resources.expense_title
-import com.ipca.travelmemories.resources.new_trip_save
-import com.ipca.travelmemories.resources.new_trip_title
 import com.ipca.travelmemories.resources.photo_title
 import com.ipca.travelmemories.resources.profile_sign_out
 import com.ipca.travelmemories.resources.profile_title
 import com.ipca.travelmemories.ui.components.ButtonKind
 import com.ipca.travelmemories.ui.components.HeaderExit
+import com.ipca.travelmemories.ui.screens.NewTripScreen
 import com.ipca.travelmemories.ui.screens.PlaceholderScreen
 import com.ipca.travelmemories.ui.screens.RecoverScreen
 import com.ipca.travelmemories.ui.screens.RecoverSentScreen
 import com.ipca.travelmemories.ui.screens.SampleAccess
+import com.ipca.travelmemories.ui.screens.SampleTripStore
 import com.ipca.travelmemories.ui.screens.SampleTripsScreen
 import com.ipca.travelmemories.ui.screens.SignInScreen
 import com.ipca.travelmemories.ui.screens.SignUpScreen
@@ -56,14 +59,15 @@ private val savedStateConfiguration = SavedStateConfiguration {
     }
 }
 
-// Provisório: enquanto não há dados, todas as viagens abertas são esta.
-private const val SAMPLE_TRIP_ID = "exemplo"
+// Provisório: enquanto não há dados, todas as fotos abertas são esta.
 private const val SAMPLE_PHOTO_ID = "exemplo"
 
 @Composable
 fun AppNavigation() {
     val backStack = rememberNavBackStack(savedStateConfiguration, AppRoute.Welcome)
     val navigator = remember(backStack) { Navigator(backStack) }
+    // A viagem acabada de criar, até a lista a mostrar.
+    var newTripId by remember { mutableStateOf<String?>(null) }
 
     NavDisplay(
         backStack = backStack,
@@ -76,12 +80,12 @@ fun AppNavigation() {
         onBack = navigator::back,
         transitionSpec = appTransitionSpec(),
         popTransitionSpec = appPopTransitionSpec(),
-        entryProvider = { key -> NavEntry(key) { Screen(key as AppRoute, navigator) } },
+        entryProvider = { key -> NavEntry(key) { Screen(key as AppRoute, navigator, newTripId) { newTripId = it } } },
     )
 }
 
 @Composable
-private fun Screen(route: AppRoute, navigator: Navigator) {
+private fun Screen(route: AppRoute, navigator: Navigator, newTripId: String?, onNewTrip: (String?) -> Unit) {
     when (route) {
         AppRoute.Welcome -> WelcomeScreen(
             onContinueWithGoogle = { navigator.restartAt(AppRoute.Trips) },
@@ -128,15 +132,17 @@ private fun Screen(route: AppRoute, navigator: Navigator) {
             onOpenProfile = { navigator.open(AppRoute.Profile) },
             onCreateTrip = { navigator.open(AppRoute.NewTrip) },
             onOpenTrip = { tripId -> navigator.open(AppRoute.Trip(tripId)) },
+            newTripId = newTripId,
+            onNewTripShown = { onNewTrip(null) },
         )
 
-        AppRoute.NewTrip -> PlaceholderScreen(
-            title = Res.string.new_trip_title,
-            exit = HeaderExit.Cancel,
-            onExit = navigator::back,
-            action = Res.string.new_trip_save,
-            actionKind = ButtonKind.Create,
-            onAction = { navigator.replaceCurrent(AppRoute.Trip(SAMPLE_TRIP_ID)) },
+        AppRoute.NewTrip -> NewTripScreen(
+            onLeave = navigator::back,
+            onCreate = { trip ->
+                SampleTripStore.add(trip)
+                onNewTrip(trip.id)
+                navigator.back()
+            },
         )
 
         is AppRoute.Trip -> TripScreen(

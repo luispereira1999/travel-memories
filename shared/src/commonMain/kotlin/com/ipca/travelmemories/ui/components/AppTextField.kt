@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -39,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -67,19 +69,46 @@ fun AppTextField(
     contentType: ContentType? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onKeyboardAction: KeyboardActionHandler? = null,
+    inputTransformation: InputTransformation? = null,
+    /** Sem o nome à vista, só o leitor de ecrã o diz. É para quando o que está à volta já o explica. */
+    labelVisible: Boolean = true,
+    placeholder: String? = null,
+    leading: @Composable (() -> Unit)? = null,
+    trailing: @Composable (() -> Unit)? = null,
 ) {
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
     BasicTextField(
         state = state,
-        modifier = modifier.fieldSemantics(error, contentType),
+        modifier = modifier
+            .fieldSemantics(error, contentType)
+            .then(if (labelVisible) Modifier else Modifier.semantics { contentDescription = label }),
+        inputTransformation = inputTransformation,
         textStyle = fieldTextStyle(),
         keyboardOptions = keyboardOptions,
         onKeyboardAction = onKeyboardAction,
         lineLimits = TextFieldLineLimits.SingleLine,
         interactionSource = interactions,
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-        decorator = { innerField -> FieldFrame(label, focused, hint = null, error, innerField = innerField) },
+        decorator = { innerField ->
+            FieldFrame(
+                label = label.takeIf { labelVisible },
+                focused = focused,
+                hint = null,
+                error = error,
+                leading = leading,
+                trailing = trailing,
+            ) {
+                if (placeholder != null && state.text.isEmpty()) {
+                    Text(
+                        text = placeholder,
+                        modifier = Modifier.clearAndSetSemantics {},
+                        style = fieldTextStyle().copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
+                    )
+                }
+                innerField()
+            }
+        },
     )
 }
 
@@ -147,6 +176,17 @@ fun ErrorText(text: String, modifier: Modifier = Modifier) {
     }
 }
 
+/** Nome de um campo, por cima dele. */
+@Composable
+fun FieldLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        modifier = modifier.padding(horizontal = 4.dp),
+        color = MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.typography.labelMedium,
+    )
+}
+
 @Composable
 private fun fieldTextStyle(): TextStyle = MaterialTheme.typography.bodyLarge.copy(
     color = MaterialTheme.colorScheme.onSurface,
@@ -163,10 +203,11 @@ private fun Modifier.fieldSemantics(error: String?, type: ContentType?) =
 /** O nome e o erro estão dentro do campo, para quem usa leitor de ecrã os ouvir ao chegar a ele. */
 @Composable
 private fun FieldFrame(
-    label: String,
+    label: String?,
     focused: Boolean,
     hint: String?,
     error: String?,
+    leading: @Composable (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
     innerField: @Composable () -> Unit,
 ) {
@@ -177,21 +218,17 @@ private fun FieldFrame(
         else -> colors.outline
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = label,
-            modifier = Modifier.padding(horizontal = 4.dp),
-            color = colors.onSurface,
-            style = MaterialTheme.typography.labelMedium,
-        )
+        if (label != null) FieldLabel(label)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 58.dp)
                 .background(colors.surfaceContainerLowest, MaterialTheme.shapes.medium)
                 .border(2.dp, border, MaterialTheme.shapes.medium)
-                .padding(start = 18.dp, end = if (trailing == null) 18.dp else 6.dp),
+                .padding(start = if (leading == null) 18.dp else 14.dp, end = if (trailing == null) 18.dp else 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            leading?.invoke()
             Box(Modifier.weight(1f).padding(vertical = 12.dp)) { innerField() }
             trailing?.invoke()
         }

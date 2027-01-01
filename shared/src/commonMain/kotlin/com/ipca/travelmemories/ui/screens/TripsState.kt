@@ -6,6 +6,11 @@
  */
 package com.ipca.travelmemories.ui.screens
 
+import com.ipca.travelmemories.trips.Trip
+import com.ipca.travelmemories.trips.TripsOverview
+import com.ipca.travelmemories.trips.tripsOverview
+import kotlinx.datetime.LocalDate
+
 /** O que o ecrã das viagens tem para mostrar. */
 sealed interface TripsState {
     /** Só na primeira abertura num telemóvel novo, e só se demorar mais de 300 ms. */
@@ -14,24 +19,9 @@ sealed interface TripsState {
     /** Ainda não há nenhuma viagem. */
     data object Empty : TripsState
 
-    /**
-     * Há viagens. No lugar grande fica a que está a decorrer; sem nenhuma a decorrer, fica a
-     * próxima. O design não trata do caso de só haver viagens passadas: aí mostra-se só a grelha.
-     */
-    data class Ready(val highlight: TripHighlight?, val past: List<PastTrip>) : TripsState
+    /** Há viagens. O design não trata do caso de só haver viagens passadas: aí mostra-se só a grelha. */
+    data class Ready(val trips: TripsOverview) : TripsState
 }
 
-/** A viagem do lugar grande. */
-data class TripHighlight(
-    val id: String,
-    val destination: String,
-    val subtitle: String,
-    val stage: TripStage,
-)
-
-sealed interface TripStage {
-    data class InProgress(val day: Int, val days: Int) : TripStage
-    data class Upcoming(val daysAway: Int) : TripStage
-}
-
-data class PastTrip(val id: String, val name: String, val period: String)
+fun tripsState(trips: List<Trip>, today: LocalDate): TripsState =
+    if (trips.isEmpty()) TripsState.Empty else TripsState.Ready(tripsOverview(trips, today))

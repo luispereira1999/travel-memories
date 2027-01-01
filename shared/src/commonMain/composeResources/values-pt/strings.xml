@@ -78,6 +78,85 @@
     <string name="recover_sent_back">Voltar a entrar</string>
     <string name="recover_sent_again">Enviar outra vez</string>
     <string name="recover_sent_done">Email enviado</string>
+    <string name="new_trip_body">Só precisas do destino e das datas.</string>
+    <string name="new_trip_destination">Destino</string>
+    <string name="new_trip_destination_empty">Escreve o destino, por exemplo Japão.</string>
+    <string name="new_trip_cities">Cidades</string>
+    <string name="new_trip_optional">(opcional)</string>
+    <string name="new_trip_add_city">Juntar cidade</string>
+    <string name="new_trip_remove_city">Retirar %1$s</string>
+    <string name="new_trip_city_name">Nome da cidade</string>
+    <string name="new_trip_dates">Datas</string>
+    <string name="new_trip_start">Início</string>
+    <string name="new_trip_end">Fim</string>
+    <string name="new_trip_choose">Escolher</string>
+    <string name="new_trip_dates_empty">Escolhe as datas da viagem.</string>
+    <string name="currency_from_destination">Moeda sugerida pelo destino</string>
+    <string name="currency_from_phone">Moeda do teu telemóvel</string>
+    <string name="currency_chosen">Moeda escolhida por ti</string>
+    <string name="currency_change">Mudar a moeda</string>
+    <string name="dates_title">Quando é a viagem?</string>
+    <string name="dates_body">Toca no primeiro dia e depois no último.</string>
+    <string name="dates_body_typing">Escreve o primeiro dia e o último.</string>
+    <string name="dates_none">Ainda sem datas</string>
+    <string name="dates_use">Usar estas datas</string>
+    <string name="currency_title">Moeda da viagem</string>
+    <string name="currency_body">Cada despesa pode ter outra.</string>
+    <string name="currency_search">Procurar moeda ou país</string>
+    <string name="currency_option_destination">%1$s · sugerida pelo destino</string>
+    <string name="currency_option_phone">%1$s · moeda do teu telemóvel</string>
+    <string name="currency_not_found">Nenhuma moeda encontrada. Experimenta o nome do país.</string>
+    <string name="leave_title">Sair sem guardar?</string>
+    <string name="leave_body">O que preencheste nesta viagem perde-se.</string>
+    <string name="leave_stay">Continuar a preencher</string>
+    <string name="leave_confirm">Sair sem guardar</string>
+    <string name="trips_upcoming">Próximas viagens</string>
+    <string name="date_weekday">%1$s, %2$s</string>
+    <string name="date_range">%1$s a %2$s</string>
+    <string name="date_range_same_month">%1$d a %2$s</string>
+    <string name="date_month_year">%1$s de %2$d</string>
+    <string name="list_and">%1$s e %2$s</string>
+    <plurals name="trip_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+    <string-array name="months_short">
+        <item>jan</item>
+        <item>fev</item>
+        <item>mar</item>
+        <item>abr</item>
+        <item>mai</item>
+        <item>jun</item>
+        <item>jul</item>
+        <item>ago</item>
+        <item>set</item>
+        <item>out</item>
+        <item>nov</item>
+        <item>dez</item>
+    </string-array>
+    <string-array name="months_long">
+        <item>janeiro</item>
+        <item>fevereiro</item>
+        <item>março</item>
+        <item>abril</item>
+        <item>maio</item>
+        <item>junho</item>
+        <item>julho</item>
+        <item>agosto</item>
+        <item>setembro</item>
+        <item>outubro</item>
+        <item>novembro</item>
+        <item>dezembro</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>seg</item>
+        <item>ter</item>
+        <item>qua</item>
+        <item>qui</item>
+        <item>sex</item>
+        <item>sáb</item>
+        <item>dom</item>
+    </string-array>
     <plurals name="trips_days_away">
         <item quantity="one">Falta %1$d dia</item>
         <item quantity="other">Faltam %1$d dias</item>

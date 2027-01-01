@@ -6,6 +6,7 @@
  */
 package com.ipca.travelmemories.ui.screens
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -33,6 +34,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,6 +46,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,10 +56,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -80,6 +85,10 @@ import com.ipca.travelmemories.resources.trips_next
 import com.ipca.travelmemories.resources.trips_open_profile
 import com.ipca.travelmemories.resources.trips_past
 import com.ipca.travelmemories.resources.trips_title
+import com.ipca.travelmemories.resources.trips_upcoming
+import com.ipca.travelmemories.trips.Trip
+import com.ipca.travelmemories.trips.TripsOverview
+import com.ipca.travelmemories.trips.tripDays
 import com.ipca.travelmemories.ui.animationsEnabled
 import com.ipca.travelmemories.ui.components.AppButton
 import com.ipca.travelmemories.ui.components.ButtonKind
@@ -90,8 +99,14 @@ import com.ipca.travelmemories.ui.components.ScreenTitle
 import com.ipca.travelmemories.ui.components.TripChip
 import com.ipca.travelmemories.ui.components.TripCover
 import com.ipca.travelmemories.ui.components.UpcomingTripArt
+import com.ipca.travelmemories.ui.dateRange
+import com.ipca.travelmemories.ui.joinedNames
+import com.ipca.travelmemories.ui.monthAndYear
+import com.ipca.travelmemories.ui.rememberToday
 import com.ipca.travelmemories.ui.theme.LocalAppGradient
 import com.ipca.travelmemories.ui.theme.LocalAppStateColors
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -106,6 +121,9 @@ private val SmallPastShape = RoundedCornerShape(30.dp)
 /** Espaço que o botão de criar ocupa em baixo, para não tapar o fim da lista. */
 private val FabRoom = 106.dp
 
+/** Tempo que a viagem nova demora a aparecer. */
+private const val NEW_TRIP_MILLIS = 250
+
 /** Larguras das duas colunas das viagens anteriores, iguais no bloco do topo e nas linhas seguintes. */
 private const val LEFT_COLUMN = 1.12f
 private const val RIGHT_COLUMN = 1f
@@ -119,12 +137,19 @@ fun TripsScreen(
     onOpenTrip: (String) -> Unit,
     modifier: Modifier = Modifier,
     offline: Boolean = false,
+    today: LocalDate = rememberToday(),
+    /** A viagem acabada de criar: aparece no sítio dela, com o ecrã a deslizar até lá se for preciso. */
+    newTripId: String? = null,
+    onNewTripShown: () -> Unit = {},
 ) {
     Box(modifier.fillMaxSize()) {
         when (state) {
             TripsState.Loading -> LoadingTrips(profileInitial, offline, onOpenProfile)
             TripsState.Empty -> NoTrips(profileInitial, offline, onOpenProfile, onCreateTrip)
-            is TripsState.Ready -> ReadyTrips(state, profileInitial, offline, onOpenProfile, onOpenTrip)
+            is TripsState.Ready -> {
+                val cards = TripCards(today, newTripId, onNewTripShown, onOpenTrip)
+                ReadyTrips(state.trips, cards, profileInitial, offline, onOpenProfile)
+            }
         }
         if (state is TripsState.Ready) {
             NewTripButton(
@@ -138,26 +163,63 @@ fun TripsScreen(
     }
 }
 
+/** O que todos os cartões de viagem precisam de saber. */
+private class TripCards(
+    val today: LocalDate,
+    val newTripId: String?,
+    val onNewTripShown: () -> Unit,
+    val onOpen: (String) -> Unit,
+)
+
 @Composable
 private fun ReadyTrips(
-    state: TripsState.Ready,
+    trips: TripsOverview,
+    cards: TripCards,
     profileInitial: String,
     offline: Boolean,
     onOpenProfile: () -> Unit,
-    onOpenTrip: (String) -> Unit,
 ) {
     TripsColumn(Modifier.padding(bottom = FabRoom)) {
         TripsHeader(profileInitial, onOpenProfile)
         if (offline) OfflineBanner()
-        state.highlight?.let { HighlightCard(it, offline, onOpenTrip) }
-        if (state.past.isNotEmpty()) {
-            Text(
-                text = stringResource(Res.string.trips_past),
-                modifier = Modifier.padding(start = 4.dp, top = 6.dp).semantics { heading() },
-                style = MaterialTheme.typography.titleLarge,
-            )
-            PastTripsGrid(state.past, onOpenTrip)
+        trips.highlight?.let { HighlightCard(it, offline, cards) }
+        if (trips.upcoming.isNotEmpty()) {
+            SectionTitle(stringResource(Res.string.trips_upcoming))
+            SmallTripRows(trips.upcoming, cards)
         }
+        if (trips.past.isNotEmpty()) {
+            SectionTitle(stringResource(Res.string.trips_past))
+            PastTripsGrid(trips.past, cards)
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(start = 4.dp, top = 6.dp).semantics { heading() },
+        style = MaterialTheme.typography.titleLarge,
+    )
+}
+
+/** A viagem nova cresce um pouco a aparecer. As outras, e com o movimento reduzido, já lá estão. */
+@Composable
+private fun Modifier.appearing(trip: Trip, cards: TripCards): Modifier {
+    val isNew = remember(trip.id) { trip.id == cards.newTripId }
+    if (!isNew) return this
+    val animated = animationsEnabled()
+    val shown = remember(trip.id) { Animatable(if (animated) 0f else 1f) }
+    val inView = remember(trip.id) { BringIntoViewRequester() }
+    LaunchedEffect(trip.id) {
+        inView.bringIntoView()
+        shown.animateTo(1f, tween(NEW_TRIP_MILLIS))
+        cards.onNewTripShown()
+    }
+    return bringIntoViewRequester(inView).graphicsLayer {
+        alpha = shown.value
+        scaleX = 0.92f + 0.08f * shown.value
+        scaleY = scaleX
     }
 }
 
@@ -316,15 +378,17 @@ private fun ProfileButton(initial: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun HighlightCard(trip: TripHighlight, offline: Boolean, onOpenTrip: (String) -> Unit) {
+private fun HighlightCard(trip: Trip, offline: Boolean, cards: TripCards) {
+    val inProgress = trip.start <= cards.today
     val colors = MaterialTheme.colorScheme
     val gradient = LocalAppGradient.current
     // Com o aviso de sem internet em cima, o cartão encolhe para o resto continuar a caber.
     val height = if (offline) 248.dp else 304.dp
     Box(
         modifier = Modifier
+            .appearing(trip, cards)
             .clip(HighlightShape)
-            .clickable { onOpenTrip(trip.id) }
+            .clickable { cards.onOpen(trip.id) }
             .semantics(mergeDescendants = true) { role = Role.Button },
     ) {
         TripCover(shape = HighlightShape, height = height) {
@@ -334,15 +398,15 @@ private fun HighlightCard(trip: TripHighlight, offline: Boolean, onOpenTrip: (St
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 Box {
-                    when (trip.stage) {
-                        is TripStage.InProgress -> TripChip(
+                    when (inProgress) {
+                        true -> TripChip(
                             text = stringResource(Res.string.trips_in_progress),
                             containerColor = colors.tertiary,
                             contentColor = colors.onTertiary,
                             modifier = Modifier.padding(16.dp),
                         )
 
-                        is TripStage.Upcoming -> {
+                        false -> {
                             UpcomingTripArt(gradient.onGradient, Modifier.fillMaxWidth())
                             TripChip(
                                 text = stringResource(Res.string.trips_next),
@@ -354,24 +418,33 @@ private fun HighlightCard(trip: TripHighlight, offline: Boolean, onOpenTrip: (St
                     }
                 }
                 Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 18.dp)) {
-                    if (trip.stage is TripStage.Upcoming) {
+                    if (!inProgress) {
+                        val daysAway = cards.today.daysUntil(trip.start)
                         Text(
-                            text = pluralStringResource(
-                                Res.plurals.trips_days_away,
-                                trip.stage.daysAway,
-                                trip.stage.daysAway,
-                            ),
+                            text = pluralStringResource(Res.plurals.trips_days_away, daysAway, daysAway),
                             style = MaterialTheme.typography.titleMedium,
                         )
                     }
                     Text(trip.destination, style = MaterialTheme.typography.displaySmall)
-                    Text(trip.subtitle, style = MaterialTheme.typography.bodyMedium)
-                    if (trip.stage is TripStage.InProgress) {
-                        TripProgress(trip.stage.day, trip.stage.days, Modifier.padding(top = 4.dp))
+                    Text(highlightDetail(trip, inProgress, cards.today), style = MaterialTheme.typography.bodyMedium)
+                    if (inProgress) {
+                        TripProgress(tripDays(trip.start, cards.today), trip.days, Modifier.padding(top = 4.dp))
                     }
                 }
             }
         }
+    }
+}
+
+/** As cidades e, antes de a viagem começar, também as datas. Sem cidades, só as datas. */
+@Composable
+private fun highlightDetail(trip: Trip, inProgress: Boolean, today: LocalDate): String {
+    val dates = dateRange(trip.start, trip.end, today)
+    val cities = joinedNames(trip.cities)
+    return when {
+        cities.isEmpty() -> dates
+        inProgress -> cities
+        else -> "$cities · $dates"
     }
 }
 
@@ -423,29 +496,35 @@ private fun TripProgress(day: Int, days: Int, modifier: Modifier = Modifier) {
  * duas a duas, para se lerem por ordem e nenhuma coluna ficar vazia.
  */
 @Composable
-private fun PastTripsGrid(past: List<PastTrip>, onOpenTrip: (String) -> Unit) {
-    PastTripsRow {
+private fun PastTripsGrid(past: List<Trip>, cards: TripCards) {
+    TripsRow {
         Column(Modifier.weight(LEFT_COLUMN)) {
-            PastTripItem(past.first(), 252.dp, BigPastShape, onOpenTrip)
+            TripItem(past.first(), 252.dp, BigPastShape, cards)
         }
         Column(Modifier.weight(RIGHT_COLUMN), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             past.drop(1).take(2).forEachIndexed { index, trip ->
-                PastTripItem(trip, 96.dp, if (index == 0) FirstSmallPastShape else SmallPastShape, onOpenTrip)
+                TripItem(trip, 96.dp, if (index == 0) FirstSmallPastShape else SmallPastShape, cards)
             }
         }
     }
-    past.drop(3).chunked(2).forEach { pair ->
-        PastTripsRow {
-            Box(Modifier.weight(LEFT_COLUMN)) { PastTripItem(pair[0], 96.dp, SmallPastShape, onOpenTrip) }
+    SmallTripRows(past.drop(3), cards)
+}
+
+/** Capas pequenas, duas a duas. */
+@Composable
+private fun SmallTripRows(trips: List<Trip>, cards: TripCards) {
+    trips.chunked(2).forEach { pair ->
+        TripsRow {
+            Box(Modifier.weight(LEFT_COLUMN)) { TripItem(pair[0], 96.dp, SmallPastShape, cards) }
             Box(Modifier.weight(RIGHT_COLUMN)) {
-                pair.getOrNull(1)?.let { PastTripItem(it, 96.dp, SmallPastShape, onOpenTrip) }
+                pair.getOrNull(1)?.let { TripItem(it, 96.dp, SmallPastShape, cards) }
             }
         }
     }
 }
 
 @Composable
-private fun PastTripsRow(content: @Composable RowScope.() -> Unit) {
+private fun TripsRow(content: @Composable RowScope.() -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -454,13 +533,14 @@ private fun PastTripsRow(content: @Composable RowScope.() -> Unit) {
 }
 
 @Composable
-private fun PastTripItem(trip: PastTrip, height: Dp, shape: Shape, onOpenTrip: (String) -> Unit) {
+private fun TripItem(trip: Trip, height: Dp, shape: Shape, cards: TripCards) {
     // Toca-se na capa e no texto, mas o efeito aparece só na capa, para seguir os cantos dela.
     val interactions = remember { MutableInteractionSource() }
     Column(
         modifier = Modifier
+            .appearing(trip, cards)
             .fillMaxWidth()
-            .clickable(interactions, indication = null) { onOpenTrip(trip.id) }
+            .clickable(interactions, indication = null) { cards.onOpen(trip.id) }
             .semantics(mergeDescendants = true) { role = Role.Button },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -470,9 +550,10 @@ private fun PastTripItem(trip: PastTrip, height: Dp, shape: Shape, onOpenTrip: (
             modifier = Modifier.clip(shape).indication(interactions, LocalIndication.current),
         ) {}
         Column(Modifier.padding(horizontal = 4.dp)) {
-            Text(trip.name, style = MaterialTheme.typography.titleMedium)
+            Text(trip.destination, style = MaterialTheme.typography.titleMedium)
             Text(
-                text = trip.period,
+                // Numa viagem por fazer importa o dia; numa já feita, a altura do ano.
+                text = if (trip.end < cards.today) monthAndYear(trip.start) else dateRange(trip.start, trip.end, cards.today),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

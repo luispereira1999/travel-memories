@@ -106,6 +106,25 @@ fun EmptyTripsArt(color: Color, startDotColor: Color, modifier: Modifier = Modif
     }
 }
 
+/** Altura da capa de uma viagem nova, ainda sem foto. */
+const val NEW_TRIP_COVER_HEIGHT = 150
+
+/** Rota e avião da capa de uma viagem nova, encostados ao topo. */
+@Composable
+fun NewTripArt(color: Color, modifier: Modifier = Modifier) {
+    val painter = painterResource(Res.drawable.ic_plane)
+    Canvas(modifier.aspectRatio(380f / NEW_TRIP_COVER_HEIGHT)) {
+        val s = size.width / 380f
+        val route = Path().apply {
+            moveTo(-6f * s, 62f * s)
+            cubicTo(60f * s, 84f * s, 150f * s, 84f * s, 214f * s, 58f * s)
+            cubicTo(242f * s, 46f * s, 262f * s, 40f * s, 286f * s, 34f * s)
+        }
+        drawDashedRoute(color, s, strokeWidth = 3f, gap = 10f, route = route)
+        drawPlane(painter, color, x = 292f, y = 12f, width = 52f, scale = s)
+    }
+}
+
 /** Altura do desenho da próxima viagem, do topo do cartão até à parte mais baixa da rota. */
 private const val UPCOMING_TRIP_HEIGHT = 138f
 

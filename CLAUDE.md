@@ -12,15 +12,17 @@ A **versão antiga** (Android, Fragments e XML, Firebase) está na tag `v1.0` e 
 
 > Escreve o estado, não o histórico. Ao acabar uma tarefa, atualiza a data, tira o que ficou feito e acrescenta o que se descobriu, no mesmo commit. Uma linha por pendente, com o ficheiro e o porquê.
 
-**Em curso:** nada. Estão feitos o ícone, o arranque, as cores das despesas no tema, as transições e os ecrãs "Entrada", "Entrar com email", "Criar conta", "Recuperar acesso" e "As tuas viagens", com os estados deles e respostas ou dados de exemplo.
+**Em curso:** nada. Estão feitos o ícone, o arranque, as cores das despesas no tema, as transições e os ecrãs "Entrada", "Entrar com email", "Criar conta", "Recuperar acesso" e "As tuas viagens", com os estados deles e respostas ou dados de exemplo. Está também o formulário de "Nova viagem", que só guarda as viagens em memória.
 
 **Por fazer:**
 
 - Ver num telemóvel os ecrãs de entrar, criar conta e recuperar o acesso, e sentir a vibração quando há um erro. Ver também se, com a conta Google do telemóvel, a palavra-passe se guarda e se preenche: no emulador só se experimentou com um serviço de teste.
-- Fazer o ecrã "Nova viagem", com os estados que já estão no design e as regras em `docs/design.md`. Primeiro o formulário, com as viagens só em memória até haver Firebase. Depois a foto de capa, da galeria e da câmara, feita de forma a servir também para "Juntar fotos". As datas pedem o `kotlinx-datetime`, que no Android 7 precisa do "core library desugaring".
+- Ver num telemóvel o formulário de "Nova viagem", com a vibração ao criar e ao errar, e experimentá-lo num Android 7, onde as datas dependem do "core library desugaring": só se viu no emulador com a versão mais recente.
+- Desenhar a secção "Próximas viagens" no design, em claro e escuro: a app já a mostra quando há mais do que uma viagem por fazer (`TripsScreen.kt`).
+- Acabar o ecrã "Nova viagem" com a foto de capa, da galeria e da câmara, feita de forma a servir também para "Juntar fotos". O estado está no design (`Nova-viagem-capa`) e o sítio dela em `NewTripScreen.kt`. Só depois o ecrã está feito.
 - Dar o aspeto final e dados aos restantes ecrãs, um a um, a partir do design. Em `AppNavigation.kt`, os que usam `PlaceholderScreen` ainda só têm título e botões, e a viagem aberta é sempre a de exemplo.
 - Pôr a foto da entrada em `composeResources/drawable/` e usá-la no `WelcomeScreen.kt` e no `SignInScreen.kt`, onde está uma cor lisa à espera dela. A licença tem de dar para um repositório público.
-- Tirar o `SampleTrips.kt` quando houver dados: leva as viagens de exemplo e a fila de botões que serve para ver cada estado no telemóvel.
+- Tirar o `SampleTrips.kt` quando houver dados: leva as viagens de exemplo, a fila de botões que serve para ver cada estado no telemóvel e o sítio onde ficam as viagens criadas. Os dados entram pelo `TripStore.kt`.
 - Ligar o Firebase (login e Firestore). O login entra pelo `AccessService.kt`, e com ele sai o `SampleAccess.kt`. Na consola, pôr o mínimo da palavra-passe em 8 caracteres, como na app: por omissão aceita 6. O `README.md` diz que o projeto antigo já não está ativo: confirmar na consola e, se for verdade, criar um novo. O `google-services.json` vai ficar no repositório público, por isso são as regras de acesso do Firestore que protegem os dados.
 - Criar a pasta `iosApp/`, num Mac com o Xcode. O `shared/` já tem o ponto de entrada (`MainViewController.kt`). Só aí se fazem o ícone do iOS e o das notificações, que `docs/design.md` descreve.
 
