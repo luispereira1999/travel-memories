@@ -2,16 +2,42 @@
 
 App para guardar viagens: fotos, diário e despesas de cada dia. É um projeto de portefólio que está a ser **refeito de raiz**, com novo design e mais funcionalidades.
 
-## Estado
+Android primeiro, iOS depois. Publicar na Play Store não está nos planos para já.
 
-- O código em `app/` é a **versão antiga** (Android, Fragments e XML, Firebase). Serve de referência para as funcionalidades, não para a arquitetura nem para o aspeto.
-- O design novo está desenhado (14 ecrãs, claro e escuro) e aguarda aprovação final. Confirmar com o Luís antes de começar o código novo.
-- Android primeiro, iOS depois. Publicar na Play Store não está nos planos para já.
+A **versão antiga** (Android, Fragments e XML, Firebase) está na tag `v1.0` e lê-se com `git show v1.0:app/<ficheiro>`. Serve de referência para as funcionalidades, não para a arquitetura nem para o aspeto.
+
+## Estado atual
+
+**Última atualização:** 2027-01-01
+
+> Escreve o estado, não o histórico. Ao acabar uma tarefa, atualiza a data, tira o que ficou feito e acrescenta o que se descobriu, no mesmo commit. Uma linha por pendente, com o ficheiro e o porquê.
+
+**Em curso:** nada. A base da app nova está feita: tema, navegação e 10 ecrãs provisórios, sem dados nem login.
+
+**Por fazer:**
+
+- Dar o aspeto final e dados aos ecrãs, um a um, a partir do design. Em `AppNavigation.kt`, os que usam `PlaceholderScreen` ainda só têm título e botões, e a viagem aberta é sempre a de exemplo.
+- Ligar o Firebase (login e Firestore). O `README.md` diz que o projeto antigo já não está ativo: confirmar na consola e, se for verdade, criar um novo. O `google-services.json` vai ficar no repositório público, por isso são as regras de acesso do Firestore que protegem os dados.
+- Desenhar o que falta: criar conta, mensagens de erro e o "Anular" depois de remover. Seguem o estilo dos 14 ecrãs.
+- Criar a pasta `iosApp/`, num Mac com o Xcode. O `shared/` já tem o ponto de entrada (`MainViewController.kt`).
+
+## Comandos
+
+Em PowerShell, na raiz do projeto. Se o Gradle não encontrar o SDK, abrir o projeto uma vez no Android Studio cria o `local.properties`.
+
+| Para | Comando |
+| --- | --- |
+| Compilar | `.\gradlew :androidApp:assembleDebug` |
+| Instalar no emulador ou telemóvel ligado | `.\gradlew :androidApp:installDebug` |
+| Testar | `.\gradlew :shared:testAndroidHostTest` |
+| Procurar problemas no Android | `.\gradlew :androidApp:lintDebug` |
+| Confirmar que o código partilhado compila para iOS | `.\gradlew :shared:compileKotlinIosArm64` |
 
 ## Regras de trabalho
 
 - Falar e escrever em **português europeu**, tratando por "tu".
 - **Nunca fazer commit nem push.** Quem os faz é o Luís: enviar os comandos no chat, em PowerShell, um por bloco.
+- Trabalha-se na branch `dev`. A `main` fica com a versão estável.
 - As mensagens de commit e os pull requests não levam `Co-Authored-By` nem outra assinatura automática.
 - Nos comandos, indicar os ficheiros (`git add <ficheiro>`), nunca `git add .`: a pasta `Trabalho/` é só local e não vai para o GitHub.
 - O repositório é público: não pôr dados pessoais, chaves nem palavras-passe em nenhum ficheiro.
@@ -74,6 +100,17 @@ A prioridade é ser fácil e agradável de usar. Base: Material 3 Expressive.
 - Áreas de toque com 48 dp ou mais. Contraste mínimo de 4,5:1 no texto e 3:1 nas bordas dos campos.
 - Textos curtos e claros, e uma ação principal por ecrã.
 
-## Comandos
+## Manter este ficheiro em dia
 
-Por preencher quando existir a base da app nova.
+É lido inteiro em cada chat: uma linha a mais distrai, e uma linha antiga engana. Não há limite de tamanho: conta se cada linha faz falta e ainda é verdade.
+
+- **Uma linha só fica se mudar o que se faz e se não se perceber ao ler o código.** O porquê de um só ficheiro é um comentário nesse ficheiro.
+- **Cada coisa num sítio só.** O que já se fez está no `git log`. Um assunto comprido, que só interessa a algumas tarefas, vai para um ficheiro em `docs/`, e aqui fica o link e quando o ler.
+- **Diz-se a regra e a razão numa frase**, sem contar como se descobriu. Quem muda uma regra apaga a antiga.
+- **Quem mexe num assunto relê a secção dele** e, no mesmo commit, corrige ou tira o que deixou de ser verdade.
+- **Ao lançar uma versão, confirmam-se no código as secções do que mudou** desde a anterior (`git diff --stat <versão anterior>...HEAD`), porque uma mudança pode desatualizar uma linha de outro assunto. Saem também os pendentes resolvidos. Um pendente parado há duas versões leva-se ao utilizador: faz-se ou sai.
+- Cortar uma regra ou uma decisão do utilizador pede o sim dele. Encurtar sem mudar o sentido, não.
+
+## Mudar de chat
+
+O Claude avisa quando for altura de passar para um chat novo e vazio: ao fechar uma tarefa, nunca a meio, quando a conversa já vai longa ou a tarefa seguinte não precisa dela. Antes de avisar, grava no Estado atual o que o chat novo precisa de saber, e deixa a primeira mensagem pronta a colar.

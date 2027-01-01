@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_back">Voltar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="placeholder_body">Este ecrã está a ser construído.</string>
+    <string name="welcome_title">As tuas viagens, guardadas num só sítio</string>
+    <string name="welcome_body">Fotos, diário e despesas de cada dia.</string>
+    <string name="welcome_google">Continuar com Google</string>
+    <string name="welcome_email">Continuar com email</string>
+    <string name="sign_in_title">Entrar com email</string>
+    <string name="sign_in_submit">Entrar</string>
+    <string name="trips_title">As tuas viagens</string>
+    <string name="trips_open_profile">Perfil e definições</string>
+    <string name="trips_empty_title">Que viagem não queres esquecer?</string>
+    <string name="trips_empty_body">Começa por uma que já fizeste ou pela próxima. Só precisas do destino e das datas.</string>
+    <string name="trips_empty_create">Criar a primeira viagem</string>
+    <string name="trips_open_sample">Abrir viagem de exemplo</string>
+    <string name="new_trip_title">Nova viagem</string>
+    <string name="new_trip_save">Criar viagem</string>
+    <string name="trip_title_sample">Viagem de exemplo</string>
+    <string name="trip_section_days">Dias</string>
+    <string name="trip_section_photos">Fotos</string>
+    <string name="trip_section_expenses">Despesas</string>
+    <string name="trip_add_photos">Juntar fotos</string>
+    <string name="trip_open_photo">Ver foto</string>
+    <string name="trip_write_diary">Escrever no diário</string>
+    <string name="trip_add_expense">Nova despesa</string>
+    <string name="add_photos_title">Juntar fotos</string>
+    <string name="add_photos_save">Guardar fotos</string>
+    <string name="photo_title">Foto</string>
+    <string name="diary_title">Como foi o dia?</string>
+    <string name="diary_save">Guardar</string>
+    <string name="expense_title">Nova despesa</string>
+    <string name="expense_save">Guardar despesa</string>
+    <string name="profile_title">Perfil</string>
+    <string name="profile_sign_out">Terminar sessão</string>
+</resources>

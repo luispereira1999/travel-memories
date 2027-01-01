@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name_two_lines">Travel\nMemories</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="placeholder_body">This screen is being built.</string>
+    <string name="welcome_title">Your trips, all in one place</string>
+    <string name="welcome_body">Photos, journal and expenses for every day.</string>
+    <string name="welcome_google">Continue with Google</string>
+    <string name="welcome_email">Continue with email</string>
+    <string name="sign_in_title">Sign in with email</string>
+    <string name="sign_in_submit">Sign in</string>
+    <string name="trips_title">Your trips</string>
+    <string name="trips_open_profile">Profile and settings</string>
+    <string name="trips_empty_title">Which trip do you never want to forget?</string>
+    <string name="trips_empty_body">Start with one you have already taken, or with the next one. All you need is the destination and the dates.</string>
+    <string name="trips_empty_create">Create your first trip</string>
+    <string name="trips_open_sample">Open sample trip</string>
+    <string name="new_trip_title">New trip</string>
+    <string name="new_trip_save">Create trip</string>
+    <string name="trip_title_sample">Sample trip</string>
+    <string name="trip_section_days">Days</string>
+    <string name="trip_section_photos">Photos</string>
+    <string name="trip_section_expenses">Expenses</string>
+    <string name="trip_add_photos">Add photos</string>
+    <string name="trip_open_photo">View photo</string>
+    <string name="trip_write_diary">Write in the journal</string>
+    <string name="trip_add_expense">New expense</string>
+    <string name="add_photos_title">Add photos</string>
+    <string name="add_photos_save">Save photos</string>
+    <string name="photo_title">Photo</string>
+    <string name="diary_title">How was the day?</string>
+    <string name="diary_save">Save</string>
+    <string name="expense_title">New expense</string>
+    <string name="expense_save">Save expense</string>
+    <string name="profile_title">Profile</string>
+    <string name="profile_sign_out">Sign out</string>
+</resources>

@@ -26,6 +26,8 @@ Travel Memories é uma aplicação móvel para registares as tuas viagens. Guard
 | **Contexto** | Projeto universitário de Desenvolvimento de Jogos para Plataformas Móveis, Licenciatura em Engenharia em Desenvolvimento de Jogos Digitais, Instituto Politécnico do Cávado e do Ave |
 | **Equipa** | Henrique Azevedo, Luís Pereira, Vânia Pereira |
 
+> **Em reconstrução:** a app está a ser refeita de raiz em Compose Multiplatform, com novo design. Por agora tem só a base: tema, navegação e ecrãs provisórios. O que se segue descreve a versão de 2023, guardada na tag [`v1.0`](https://github.com/luispereira1999/travel-memories/tree/v1.0).
+
 ## O que faz
 
 - **Viagens:** país, cidades, datas e uma foto de capa.
@@ -45,31 +47,27 @@ Travel Memories é uma aplicação móvel para registares as tuas viagens. Guard
 
 ## Como executar
 
-Precisas do [Android Studio](https://developer.android.com/studio) e de um projeto no [Firebase](https://firebase.google.com).
+Precisas do [Android Studio](https://developer.android.com/studio) e de um emulador ou telemóvel com Android 7.0 ou superior.
 
-> **Importante:** o projeto Firebase original já não está ativo. Para a app funcionar, tens de usar o teu.
-
-1. Clona o repositório:
+1. Clona o repositório e muda para a branch da versão nova:
 
    ```sh
-   git clone https://github.com/luispereira1999/travel-memories.git
+   git clone -b dev https://github.com/luispereira1999/travel-memories.git
    ```
 
-2. No Firebase, cria uma app Android com o identificador `com.ipca.travelmemories` e ativa o Authentication, o Firestore e o Storage.
-3. Descarrega o teu `google-services.json` e substitui o que está na pasta `app/`.
-4. Abre o projeto no Android Studio e corre-o num emulador ou num telemóvel.
+2. Abre o projeto no Android Studio e corre a configuração `androidApp`.
+
+### Versão de 2023
+
+Muda para a tag `v1.0` (`git checkout v1.0`). O projeto Firebase original já não está ativo, por isso tens de usar o teu: cria uma app Android com o identificador `com.ipca.travelmemories`, ativa o Authentication, o Firestore e o Storage, e substitui o `google-services.json` da pasta `app/`.
 
 ## Estrutura
 
-O código está em `app/src/main/java/com/ipca/travelmemories/`:
-
 | Pasta | O que tem |
 | :-- | :-- |
-| `views/` | Um ecrã por pasta, com a interface e o ViewModel |
-| `models/` | Dados das viagens, dias, despesas, fotos e utilizadores |
-| `repositories/` | Leitura e escrita dos dados no Firebase |
-| `services/` | Notificações |
-| `utils/` | Funções auxiliares |
+| `androidApp/` | Arranque da app no Android e ícone |
+| `shared/` | Ecrãs, tema, navegação e textos, partilhados entre Android e iOS |
+| `licenses/` | Licenças dos tipos de letra |
 
 ## Licença
 
