@@ -1,3 +1,9 @@
+/**
+ * Lê no Android se as animações do sistema estão ligadas.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui
 
 import android.provider.Settings

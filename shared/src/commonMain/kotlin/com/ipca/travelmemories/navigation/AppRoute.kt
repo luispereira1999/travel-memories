@@ -1,3 +1,9 @@
+/**
+ * Lista dos ecrãs da app.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.navigation
 
 import androidx.navigation3.runtime.NavKey
@@ -11,6 +17,11 @@ import kotlinx.serialization.Serializable
 sealed interface AppRoute : NavKey {
     @Serializable data object Welcome : AppRoute
     @Serializable data object SignIn : AppRoute
+    @Serializable data object SignUp : AppRoute
+
+    /** Leva o email que já estava escrito ao entrar, para não o pedir outra vez. */
+    @Serializable data class Recover(val email: String) : AppRoute
+    @Serializable data class RecoverSent(val email: String) : AppRoute
     @Serializable data object Trips : AppRoute
     @Serializable data object NewTrip : AppRoute
     @Serializable data object Profile : AppRoute

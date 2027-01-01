@@ -1,3 +1,9 @@
+/**
+ * Abrir, trocar e fechar ecrãs.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.navigation
 
 import androidx.navigation3.runtime.NavKey
@@ -18,6 +24,12 @@ class Navigator(private val backStack: MutableList<NavKey>) {
     /** Troca o ecrã visível, para que "voltar" não regresse a ele. */
     fun replaceCurrent(route: AppRoute) {
         backStack[backStack.lastIndex] = route
+    }
+
+    /** Volta a um ecrã que já está na pilha e fecha os que estão por cima. Se não estiver, não faz nada. */
+    fun backTo(route: AppRoute) {
+        if (route !in backStack) return
+        while (backStack.last() != route) backStack.removeAt(backStack.lastIndex)
     }
 
     /** Recomeça num ecrã, sem caminho de volta: ao entrar e ao terminar a sessão. */

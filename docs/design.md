@@ -9,8 +9,8 @@ Estão no link do `CLAUDE.md`, com uma página por zona da app. Cada ecrã é o 
 | Página | Ecrã | Ficheiro | Estados e ecrãs ligados |
 | --- | --- | --- | --- |
 | Entrar e conta | Entrada | `Main` | |
-| | Entrar com email | `Entrar` | dados errados: `Entrar-erro` |
-| | Criar conta | `Criar-conta` | |
+| | Entrar com email | `Entrar` | dados errados: `Entrar-erro`; sem internet, igual em criar conta e recuperar: `Entrar-sem-internet` |
+| | Criar conta | `Criar-conta` | erros nos campos: `Criar-conta-erro` |
 | | Recuperar acesso | `Recuperar` | email enviado: `Recuperar-enviado` |
 | | Perfil | `Perfil` | apagar conta: `Apagar-conta` |
 | Viagens | As tuas viagens | `Viagens` | sem nenhuma a decorrer: `Viagens-proximas`; vazio: `Sem-viagens`; `A-carregar`; `Sem-internet` |
@@ -27,7 +27,7 @@ Estão no link do `CLAUDE.md`, com uma página por zona da app. Cada ecrã é o 
 
 ## Ícone e arranque
 
-- O desenho está em [`icone.svg`](icone.svg), já nas medidas do ícone adaptável (108 x 108, dentro da zona segura). É um só caminho com a regra `evenodd`: o avião é um buraco no carimbo. Está centrado pelo peso do desenho, não pela caixa à volta: não o voltar a centrar.
+- O desenho está em [`icon.svg`](icon.svg), já nas medidas do ícone adaptável (108 x 108, dentro da zona segura). É um só caminho com a regra `evenodd`: o avião é um buraco no carimbo. Está centrado pelo peso do desenho, não pela caixa à volta: não o voltar a centrar.
 - Android: fundo `#0B6B66` e carimbo branco. O mesmo carimbo, sem o fundo, serve de `monochrome`.
 - iOS: só os 72 x 72 do centro, para o carimbo não ficar pequeno, em quadrado e sem cantos redondos, porque o sistema corta-os.
 - Notificações: só o avião. Nesse tamanho, o carimbo não se percebe.
@@ -67,13 +67,34 @@ O que os ecrãs precisam e a tabela do `CLAUDE.md` não tem. Estão todas em `Co
 - **Apagar uma viagem ou a conta:** pergunta sempre e diz o que desaparece. Quem entrou com Google confirma com o Google em vez da palavra-passe. Sem cópia no Drive, essa parte não aparece.
 - **Erros nos campos:** só ao carregar no botão, junto ao campo, a dizer como resolver. O erro sai quando a pessoa corrige.
 - **Entrar:** a mensagem nunca diz se o email existe, nem ao entrar nem ao recuperar o acesso.
-- **Sem internet:** só o aviso discreto. Nada fica bloqueado, exceto entrar, criar conta e apagar a conta.
+- **Sem internet:** só o aviso discreto. Nada fica bloqueado, exceto entrar, criar conta, recuperar o acesso e apagar a conta. Ao entrar, criar conta e recuperar, o aviso diz "Sem internet. Liga-te para continuares." e o botão continua ativo, para se poder tentar outra vez.
 - **A carregar:** só na primeira entrada num telemóvel novo, e só se demorar mais de 300 ms.
 - **Ordem das viagens:** a decorrer, próximas, anteriores. Sem nenhuma a decorrer, a próxima ocupa o lugar grande.
 - **Só com viagens anteriores:** o design não tem este caso. Por agora mostra-se só a grelha, sem o lugar grande.
 - **Mais de três viagens anteriores:** as três mais recentes ficam como no design; as outras seguem por baixo, duas a duas, em capas pequenas.
 - **Letra grande e desenhos:** o texto nunca fica por cima de um desenho. O cartão cresce; na app sem viagens, o desenho encolhe e, se não couber, desaparece.
 - **Fotos só neste telemóvel:** o aviso aparece uma vez, depois de guardar as primeiras fotos. Se o Google Drive ainda não existir nessa versão, fica só o aviso, com "Percebi".
+
+### Mensagens ao entrar, criar conta e recuperar
+
+Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo ficam por cima do botão.
+
+| Caso | Onde | Mensagem |
+| --- | --- | --- |
+| Nome vazio | Criar conta, no nome | Escreve o teu nome. |
+| Email vazio | Os três, no email | Escreve o teu email. |
+| Email mal escrito | Os três, no email | Confirma o email, por exemplo nome@exemplo.pt. |
+| Palavra-passe vazia | Entrar, na palavra-passe | Escreve a palavra-passe. |
+| Palavra-passe vazia ou curta | Criar conta, na palavra-passe | Usa 8 caracteres ou mais. |
+| Dados errados | Entrar, na palavra-passe | O email ou a palavra-passe não estão certos. |
+| Email já usado | Criar conta, no email | Já há uma conta com este email. Entra ou usa outro. |
+| Falha do servidor | Os três, por cima do botão | Não foi possível ligar ao servidor. Tenta daqui a pouco. |
+| Demasiadas tentativas | Os três, por cima do botão | Demasiadas tentativas. Espera uns minutos e tenta outra vez. |
+
+- **Mínimo de 8 caracteres:** só ao criar conta. Ao entrar, basta estar preenchida.
+- **A enviar:** o botão mostra um indicador e diz "A entrar…", "A criar conta…" ou "A enviar…". Não aceita outro toque. Com o movimento reduzido fica só o texto.
+- **Enviar outra vez:** passa a "Email enviado" e fica parado 30 segundos.
+- **Foto de "Entrar":** fica com a altura que o formulário deixa livre. Se for pouca, com letra grande ou teclado aberto, desaparece.
 
 ## Movimento
 

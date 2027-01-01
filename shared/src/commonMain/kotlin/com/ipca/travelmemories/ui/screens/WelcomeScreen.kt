@@ -1,3 +1,10 @@
+/**
+ * Ecrã de entrada: continuar com Google ou com email.
+ * A foto ainda não existe. No lugar dela está uma cor lisa, que se troca sem mexer no resto.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui.screens
 
 import androidx.compose.foundation.Image
@@ -26,9 +33,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ipca.travelmemories.resources.Res
 import com.ipca.travelmemories.resources.app_name_two_lines
@@ -39,19 +43,15 @@ import com.ipca.travelmemories.resources.welcome_email
 import com.ipca.travelmemories.resources.welcome_google
 import com.ipca.travelmemories.resources.welcome_legal
 import com.ipca.travelmemories.resources.welcome_photos_note
-import com.ipca.travelmemories.resources.welcome_privacy
-import com.ipca.travelmemories.resources.welcome_terms
 import com.ipca.travelmemories.resources.welcome_title
 import com.ipca.travelmemories.ui.components.AppButton
 import com.ipca.travelmemories.ui.components.ButtonKind
+import com.ipca.travelmemories.ui.components.LegalLine
 import com.ipca.travelmemories.ui.components.WelcomeArt
 import com.ipca.travelmemories.ui.theme.LocalAppStateColors
 import com.ipca.travelmemories.ui.theme.appNameStyle
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-
-// A foto de cima ainda não existe: fica no lugar dela uma cor lisa, que se troca por uma imagem sem
-// mexer em mais nada. O nome da app, a rota e o avião leem-se bem por cima de qualquer uma das duas.
 
 /** Proporção da foto de entrada: 412 de largura por 534 de altura, já com os cantos do painel. */
 private const val HERO_RATIO = 412f / 534f
@@ -132,7 +132,7 @@ fun WelcomeScreen(onContinueWithGoogle: () -> Unit, onContinueWithEmail: () -> U
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
-            LegalLine()
+            LegalLine(Res.string.welcome_legal)
         }
     }
 }
@@ -148,24 +148,4 @@ private fun GoogleMark() {
     ) {
         Image(painterResource(Res.drawable.ic_google), contentDescription = null, Modifier.size(22.dp))
     }
-}
-
-/** Os Termos e a Privacidade ainda não têm página: por agora são só texto realçado. */
-@Composable
-private fun LegalLine() {
-    val terms = stringResource(Res.string.welcome_terms)
-    val privacy = stringResource(Res.string.welcome_privacy)
-    val sentence = stringResource(Res.string.welcome_legal, terms, privacy)
-    val strong = SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
-    Text(
-        text = buildAnnotatedString {
-            append(sentence)
-            listOf(terms, privacy).forEach { word ->
-                val start = sentence.indexOf(word)
-                if (start >= 0) addStyle(strong, start, start + word.length)
-            }
-        },
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }

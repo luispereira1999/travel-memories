@@ -44,6 +44,8 @@ kotlin {
             implementation(libs.compose.runtime)
             implementation(libs.compose.ui)
             implementation(libs.kotlinx.serialization.core)
+            implementation(libs.lifecycle.viewmodel.compose)
+            implementation(libs.lifecycle.viewmodel.navigation3)
             implementation(libs.navigation3.ui)
         }
         commonTest.dependencies {

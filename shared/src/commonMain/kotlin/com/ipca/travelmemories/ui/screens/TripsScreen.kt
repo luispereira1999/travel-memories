@@ -1,3 +1,9 @@
+/**
+ * Ecrã "As tuas viagens", com os estados dele.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui.screens
 
 import androidx.compose.animation.core.LinearEasing

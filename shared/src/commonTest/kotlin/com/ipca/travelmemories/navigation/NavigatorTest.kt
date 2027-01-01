@@ -1,3 +1,9 @@
+/**
+ * Testes de abrir, trocar e fechar ecrãs.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.navigation
 
 import androidx.navigation3.runtime.NavKey
@@ -47,6 +53,23 @@ class NavigatorTest {
         navigator.replaceCurrent(AppRoute.Trip("a"))
         navigator.back()
         assertEquals(listOf<NavKey>(AppRoute.Trips), stack)
+    }
+
+    @Test
+    fun backToClosesTheScreensAbove() {
+        navigator.restartAt(AppRoute.Welcome)
+        navigator.open(AppRoute.SignIn)
+        navigator.open(AppRoute.Recover("a@b.pt"))
+        navigator.open(AppRoute.RecoverSent("a@b.pt"))
+        navigator.backTo(AppRoute.SignIn)
+        assertEquals(listOf<NavKey>(AppRoute.Welcome, AppRoute.SignIn), stack)
+    }
+
+    @Test
+    fun backToAMissingScreenKeepsTheStack() {
+        navigator.open(AppRoute.Profile)
+        navigator.backTo(AppRoute.SignIn)
+        assertEquals(listOf<NavKey>(AppRoute.Trips, AppRoute.Profile), stack)
     }
 
     @Test

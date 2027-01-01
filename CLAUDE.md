@@ -12,14 +12,15 @@ A **versão antiga** (Android, Fragments e XML, Firebase) está na tag `v1.0` e 
 
 > Escreve o estado, não o histórico. Ao acabar uma tarefa, atualiza a data, tira o que ficou feito e acrescenta o que se descobriu, no mesmo commit. Uma linha por pendente, com o ficheiro e o porquê.
 
-**Em curso:** nada. Estão feitos o ícone, o arranque, as cores das despesas no tema, as transições e os ecrãs "Entrada" e "As tuas viagens", este com os cinco estados e dados de exemplo.
+**Em curso:** nada. Estão feitos o ícone, o arranque, as cores das despesas no tema, as transições e os ecrãs "Entrada", "Entrar com email", "Criar conta", "Recuperar acesso" e "As tuas viagens", com os estados deles e respostas ou dados de exemplo.
 
 **Por fazer:**
 
+- Ver num telemóvel os ecrãs de entrar, criar conta e recuperar o acesso. Até agora só foram vistos no emulador.
 - Dar o aspeto final e dados aos restantes ecrãs, um a um, a partir do design. Em `AppNavigation.kt`, os que usam `PlaceholderScreen` ainda só têm título e botões, e a viagem aberta é sempre a de exemplo.
-- Pôr a foto da entrada em `composeResources/drawable/` e usá-la no `WelcomeScreen.kt`, onde está uma cor lisa à espera dela. A licença tem de dar para um repositório público.
+- Pôr a foto da entrada em `composeResources/drawable/` e usá-la no `WelcomeScreen.kt` e no `SignInScreen.kt`, onde está uma cor lisa à espera dela. A licença tem de dar para um repositório público.
 - Tirar o `SampleTrips.kt` quando houver dados: leva as viagens de exemplo e a fila de botões que serve para ver cada estado no telemóvel.
-- Ligar o Firebase (login e Firestore). O `README.md` diz que o projeto antigo já não está ativo: confirmar na consola e, se for verdade, criar um novo. O `google-services.json` vai ficar no repositório público, por isso são as regras de acesso do Firestore que protegem os dados.
+- Ligar o Firebase (login e Firestore). O login entra pelo `AccessService.kt`, e com ele sai o `SampleAccess.kt`. Na consola, pôr o mínimo da palavra-passe em 8 caracteres, como na app: por omissão aceita 6. O `README.md` diz que o projeto antigo já não está ativo: confirmar na consola e, se for verdade, criar um novo. O `google-services.json` vai ficar no repositório público, por isso são as regras de acesso do Firestore que protegem os dados.
 - Criar a pasta `iosApp/`, num Mac com o Xcode. O `shared/` já tem o ponto de entrada (`MainViewController.kt`). Só aí se fazem o ícone do iOS e o das notificações, que `docs/design.md` descreve.
 
 ## Comandos
@@ -41,6 +42,8 @@ Em PowerShell, na raiz do projeto. Se o Gradle não encontrar o SDK, abrir o pro
 - Trabalha-se na branch `dev`. A `main` fica com a versão estável.
 - As mensagens de commit e os pull requests não levam `Co-Authored-By` nem outra assinatura automática.
 - Nos comandos, indicar os ficheiros (`git add <ficheiro>`), nunca `git add .`: a pasta `Trabalho/` é só local e não vai para o GitHub.
+- Os ficheiros do repositório têm nome em inglês e os comentários são em português europeu. Os do design ficam com os nomes que já têm.
+- Cada ficheiro `.kt` começa por uma descrição de uma ou duas frases, com `@author Luís Pereira` e `@updatedAt dd-mm-aaaa`, como no `App.kt`. Quem muda o ficheiro atualiza a data.
 - O repositório é público: não pôr dados pessoais, chaves nem palavras-passe em nenhum ficheiro.
 
 ## Tecnologia decidida

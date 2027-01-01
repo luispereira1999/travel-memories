@@ -1,18 +1,27 @@
+/**
+ * Botão da app, nos três tipos do design.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui.components
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.ipca.travelmemories.ui.animationsEnabled
 
 enum class ButtonKind {
     /** Ação principal do ecrã. */
@@ -31,6 +40,10 @@ fun AppButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     kind: ButtonKind = ButtonKind.Primary,
+    /** Um pedido está a decorrer: mostra um indicador e não aceita outro toque. */
+    busy: Boolean = false,
+    /** Parado, mas com as cores de sempre, para o texto se continuar a ler. */
+    enabled: Boolean = true,
     /** Desenho à esquerda do texto, como o "G" da Google ou o envelope do email. */
     leading: @Composable (() -> Unit)? = null,
 ) {
@@ -43,12 +56,26 @@ fun AppButton(
     Button(
         onClick = onClick,
         modifier = modifier.heightIn(min = 58.dp),
+        enabled = enabled && !busy,
         shape = CircleShape,
-        colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = container,
+            contentColor = content,
+            disabledContainerColor = container,
+            disabledContentColor = content,
+        ),
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
     ) {
-        if (leading != null) {
-            leading()
+        // Com o movimento reduzido não há indicador: o texto do botão já diz o que se passa.
+        val indicator: @Composable (() -> Unit)? = when {
+            !busy -> leading
+            animationsEnabled() -> {
+                { CircularProgressIndicator(Modifier.size(22.dp), color = content, strokeWidth = 2.5.dp) }
+            }
+            else -> null
+        }
+        if (indicator != null) {
+            indicator()
             Spacer(Modifier.width(10.dp))
         }
         Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)

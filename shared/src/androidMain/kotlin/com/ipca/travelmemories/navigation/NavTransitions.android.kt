@@ -1,3 +1,9 @@
+/**
+ * Transições entre ecrãs no Android: desvanecer e deslizar 24 dp.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.navigation
 
 import androidx.compose.animation.AnimatedContentTransitionScope

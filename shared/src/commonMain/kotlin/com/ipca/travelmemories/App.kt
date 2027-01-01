@@ -1,3 +1,9 @@
+/**
+ * Raiz da app, igual no Android e no iOS: tema e navegação.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories
 
 import androidx.compose.foundation.layout.fillMaxSize

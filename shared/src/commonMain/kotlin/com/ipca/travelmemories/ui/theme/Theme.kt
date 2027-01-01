@@ -1,3 +1,9 @@
+/**
+ * Tema da app: cores, cantos, letras e movimento.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme

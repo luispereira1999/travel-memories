@@ -1,13 +1,16 @@
+/**
+ * Transições de abrir e voltar, diferentes em cada sistema. Os tempos estão no docs/design.md.
+ * O gesto de voltar do sistema fica com o tratamento da biblioteca, que acompanha o dedo.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.navigation
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.runtime.Composable
 import androidx.navigation3.scene.Scene
-
-// Cada sistema tem o seu movimento, por isso estas transições mudam de plataforma. Os tempos estão
-// no docs/design.md. O gesto de voltar do sistema fica com o tratamento da biblioteca: é ele que
-// acompanha o dedo, e o design não lhe dá tempos próprios.
 
 /** Ao abrir um ecrã. */
 @Composable

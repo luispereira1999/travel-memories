@@ -1,3 +1,9 @@
+/**
+ * Ecrã provisório, para os que ainda não têm o aspeto final.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui.screens
 
 import androidx.compose.foundation.layout.fillMaxWidth

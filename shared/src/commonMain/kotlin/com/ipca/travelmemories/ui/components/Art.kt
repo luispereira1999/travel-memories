@@ -1,3 +1,10 @@
+/**
+ * Desenhos do avião e das rotas.
+ * Vêm em coordenadas de um ecrã de 412 de largura e multiplicam-se pela escala da tela.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui.components
 
 import androidx.compose.foundation.Canvas
@@ -19,9 +26,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import com.ipca.travelmemories.resources.Res
 import com.ipca.travelmemories.resources.ic_plane
 import org.jetbrains.compose.resources.painterResource
-
-// Os desenhos do design vêm em coordenadas de um ecrã de 412 de largura. Aqui multiplica-se cada
-// coordenada pela escala da tela, para o desenho ficar igual em qualquer largura.
 
 /** Proporção do avião, para quem só lhe quer dar a largura. */
 const val PLANE_RATIO = 501f / 332f

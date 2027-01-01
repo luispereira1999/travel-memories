@@ -1,3 +1,9 @@
+/**
+ * Capa de uma viagem e a etiqueta de estado dela.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui.components
 
 import androidx.compose.foundation.background

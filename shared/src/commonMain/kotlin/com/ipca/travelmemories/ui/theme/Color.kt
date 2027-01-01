@@ -1,3 +1,9 @@
+/**
+ * Cores da app, das tabelas do CLAUDE.md e do docs/design.md.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui.theme
 
 import androidx.compose.material3.darkColorScheme

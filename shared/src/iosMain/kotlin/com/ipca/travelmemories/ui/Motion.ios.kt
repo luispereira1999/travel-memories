@@ -1,3 +1,9 @@
+/**
+ * Lê no iOS se o movimento reduzido está ligado.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui
 
 import androidx.compose.runtime.Composable

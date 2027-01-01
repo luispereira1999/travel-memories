@@ -1,3 +1,10 @@
+/**
+ * Provisório: viagens de exemplo e uma fila de botões para ver cada estado no telemóvel.
+ * Com dados reais, este ficheiro sai e o AppNavigation chama o TripsScreen.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui.screens
 
 import androidx.compose.foundation.horizontalScroll
@@ -18,10 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-
-// Provisório, até haver Firestore: os dados de exemplo do design e uma fila de botões para ver cada
-// estado no telemóvel, que é a única forma de lá chegar sem dados. Quando os dados reais chegarem,
-// este ficheiro sai inteiro e o AppNavigation passa a chamar o TripsScreen diretamente.
 
 /** Mostra a fila de botões dos estados. */
 private const val SHOW_STATE_SWITCH = true

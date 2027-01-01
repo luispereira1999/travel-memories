@@ -1,3 +1,9 @@
+/**
+ * Movimento reduzido: diz aos ecrãs se podem animar.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui
 
 import androidx.compose.runtime.Composable

@@ -1,3 +1,9 @@
+/**
+ * Liga cada rota ao seu ecrã.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 // O "subclassesOfSealed" ainda é experimental, mas é a forma recomendada na documentação do Navigation 3.
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -5,11 +11,16 @@ package com.ipca.travelmemories.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import com.ipca.travelmemories.access.AccessForm
+import com.ipca.travelmemories.access.AccessViewModel
 import com.ipca.travelmemories.resources.Res
 import com.ipca.travelmemories.resources.add_photos_save
 import com.ipca.travelmemories.resources.add_photos_title
@@ -22,13 +33,16 @@ import com.ipca.travelmemories.resources.new_trip_title
 import com.ipca.travelmemories.resources.photo_title
 import com.ipca.travelmemories.resources.profile_sign_out
 import com.ipca.travelmemories.resources.profile_title
-import com.ipca.travelmemories.resources.sign_in_submit
-import com.ipca.travelmemories.resources.sign_in_title
 import com.ipca.travelmemories.ui.components.ButtonKind
 import com.ipca.travelmemories.ui.components.HeaderExit
 import com.ipca.travelmemories.ui.screens.PlaceholderScreen
-import com.ipca.travelmemories.ui.screens.TripScreen
+import com.ipca.travelmemories.ui.screens.RecoverScreen
+import com.ipca.travelmemories.ui.screens.RecoverSentScreen
+import com.ipca.travelmemories.ui.screens.SampleAccess
 import com.ipca.travelmemories.ui.screens.SampleTripsScreen
+import com.ipca.travelmemories.ui.screens.SignInScreen
+import com.ipca.travelmemories.ui.screens.SignUpScreen
+import com.ipca.travelmemories.ui.screens.TripScreen
 import com.ipca.travelmemories.ui.screens.WelcomeScreen
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
@@ -53,6 +67,12 @@ fun AppNavigation() {
 
     NavDisplay(
         backStack = backStack,
+        // Cada ecrã guarda o seu estado e o seu ViewModel enquanto está na pilha. Ao sair dela, limpam-se
+        // os dois, e é assim que uma palavra-passe escrita não fica esquecida em memória.
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
         onBack = navigator::back,
         transitionSpec = appTransitionSpec(),
         popTransitionSpec = appPopTransitionSpec(),
@@ -68,13 +88,41 @@ private fun Screen(route: AppRoute, navigator: Navigator) {
             onContinueWithEmail = { navigator.open(AppRoute.SignIn) },
         )
 
-        AppRoute.SignIn -> PlaceholderScreen(
-            title = Res.string.sign_in_title,
-            exit = HeaderExit.Back,
-            onExit = navigator::back,
-            action = Res.string.sign_in_submit,
-            onAction = { navigator.restartAt(AppRoute.Trips) },
-        )
+        AppRoute.SignIn -> AccessFrame(AccessForm.SignIn) { model ->
+            SignInScreen(
+                model = model,
+                onBack = navigator::back,
+                onSignedIn = { navigator.restartAt(AppRoute.Trips) },
+                onForgotPassword = { email -> navigator.open(AppRoute.Recover(email)) },
+                onCreateAccount = { navigator.open(AppRoute.SignUp) },
+            )
+        }
+
+        AppRoute.SignUp -> AccessFrame(AccessForm.SignUp) { model ->
+            SignUpScreen(
+                model = model,
+                onBack = navigator::back,
+                onSignedUp = { navigator.restartAt(AppRoute.Trips) },
+            )
+        }
+
+        is AppRoute.Recover -> AccessFrame(AccessForm.Recover) { model ->
+            RecoverScreen(
+                model = model,
+                initialEmail = route.email,
+                onBack = navigator::back,
+                onSent = { email -> navigator.open(AppRoute.RecoverSent(email)) },
+            )
+        }
+
+        is AppRoute.RecoverSent -> AccessFrame(AccessForm.Recover) { model ->
+            RecoverSentScreen(
+                model = model,
+                email = route.email,
+                onBack = navigator::back,
+                onBackToSignIn = { navigator.backTo(AppRoute.SignIn) },
+            )
+        }
 
         AppRoute.Trips -> SampleTripsScreen(
             onOpenProfile = { navigator.open(AppRoute.Profile) },
@@ -138,4 +186,11 @@ private fun Screen(route: AppRoute, navigator: Navigator) {
             onAction = { navigator.restartAt(AppRoute.Welcome) },
         )
     }
+}
+
+/** Dá a cada formulário o seu estado e, por agora, as respostas de exemplo. */
+@Composable
+private fun AccessFrame(form: AccessForm, screen: @Composable (AccessViewModel) -> Unit) {
+    val model = viewModel { AccessViewModel(form, SampleAccess) }
+    SampleAccess.Frame(form) { screen(model) }
 }

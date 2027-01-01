@@ -1,3 +1,9 @@
+/**
+ * Ecrã de uma viagem, com os dias, as fotos e as despesas.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement

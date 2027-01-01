@@ -1,3 +1,9 @@
+/**
+ * Tipos e tamanhos de letra.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui.theme
 
 import androidx.compose.material3.Typography
@@ -22,6 +28,7 @@ internal fun appTypography(): Typography {
     val titles = FontFamily(Font(Res.font.bricolage_grotesque, FontWeight.Bold))
     val text = FontFamily(
         Font(Res.font.figtree, FontWeight.Normal),
+        Font(Res.font.figtree, FontWeight.Medium),
         Font(Res.font.figtree, FontWeight.SemiBold),
         Font(Res.font.figtree, FontWeight.Bold),
     )

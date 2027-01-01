@@ -1,3 +1,9 @@
+/**
+ * Aviso de que não há internet.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui.components
 
 import androidx.compose.foundation.background
@@ -22,12 +28,13 @@ import com.ipca.travelmemories.resources.Res
 import com.ipca.travelmemories.resources.ic_wifi_off
 import com.ipca.travelmemories.resources.trips_offline
 import com.ipca.travelmemories.ui.theme.LocalAppStateColors
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Aviso discreto de que não há internet. Não bloqueia nada: só diz que o envio fica para depois. */
+/** Aviso discreto de que não há internet. De origem, diz que o envio fica para depois. */
 @Composable
-fun OfflineBanner(modifier: Modifier = Modifier) {
+fun OfflineBanner(modifier: Modifier = Modifier, message: StringResource = Res.string.trips_offline) {
     val colors = LocalAppStateColors.current
     Row(
         modifier = modifier
@@ -47,7 +54,7 @@ fun OfflineBanner(modifier: Modifier = Modifier) {
             tint = colors.onOfflineContainer,
         )
         Text(
-            text = stringResource(Res.string.trips_offline),
+            text = stringResource(message),
             color = colors.onOfflineContainer,
             style = MaterialTheme.typography.labelMedium,
         )

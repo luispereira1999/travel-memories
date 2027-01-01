@@ -1,3 +1,9 @@
+/**
+ * Arranque da app no Android.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories
 
 import android.os.Bundle

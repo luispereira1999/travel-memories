@@ -1,3 +1,9 @@
+/**
+ * Testes do contraste das cores, no claro e no escuro.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui.theme
 
 import androidx.compose.material3.ColorScheme

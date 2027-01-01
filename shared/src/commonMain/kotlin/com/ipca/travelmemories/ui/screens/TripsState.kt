@@ -1,3 +1,9 @@
+/**
+ * O que o ecrã das viagens pode ter para mostrar.
+ *
+ * @author Luís Pereira
+ * @updatedAt 01-01-2027
+ */
 package com.ipca.travelmemories.ui.screens
 
 /** O que o ecrã das viagens tem para mostrar. */
