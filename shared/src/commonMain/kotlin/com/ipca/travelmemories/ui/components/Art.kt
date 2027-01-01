@@ -74,12 +74,22 @@ fun WelcomeArt(color: Color, modifier: Modifier = Modifier) {
     }
 }
 
-/** Laço, ponto de partida e avião da app sem viagens. A tela ocupa o painel todo. */
+/** Altura do desenho da app sem viagens, do topo do painel até ao ponto de partida, na escala de 380. */
+private const val EMPTY_TRIPS_HEIGHT = 340f
+
+/** Abaixo desta escala o desenho já não se percebe, e não aparece. */
+private const val EMPTY_TRIPS_MIN_SCALE = 0.4f
+
+/**
+ * Laço, ponto de partida e avião da app sem viagens. Ocupa a largura do painel, como no design, e só
+ * encolhe quando a altura não chega. Com a letra muito grande, desaparece para dar lugar ao texto.
+ */
 @Composable
 fun EmptyTripsArt(color: Color, startDotColor: Color, modifier: Modifier = Modifier) {
     val painter = painterResource(Res.drawable.ic_plane)
     Canvas(modifier) {
-        val s = size.width / 380f
+        val s = minOf(size.width / 380f, size.height / EMPTY_TRIPS_HEIGHT)
+        if (s < EMPTY_TRIPS_MIN_SCALE) return@Canvas
         val route = Path().apply {
             moveTo(-10f * s, 330f * s)
             cubicTo(90f * s, 350f * s, 60f * s, 210f * s, 150f * s, 218f * s)
@@ -92,11 +102,14 @@ fun EmptyTripsArt(color: Color, startDotColor: Color, modifier: Modifier = Modif
     }
 }
 
-/** Rota e avião da capa de uma viagem que ainda não começou. */
+/** Altura do desenho da próxima viagem, do topo do cartão até à parte mais baixa da rota. */
+private const val UPCOMING_TRIP_HEIGHT = 138f
+
+/** Rota e avião da capa de uma viagem que ainda não começou. A altura sai da largura que lhe dão. */
 @Composable
 fun UpcomingTripArt(color: Color, modifier: Modifier = Modifier) {
     val painter = painterResource(Res.drawable.ic_plane)
-    Canvas(modifier) {
+    Canvas(modifier.aspectRatio(380f / UPCOMING_TRIP_HEIGHT)) {
         val s = size.width / 380f
         val route = Path().apply {
             moveTo(98f * s, 86f * s)

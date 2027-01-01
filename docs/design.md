@@ -71,6 +71,8 @@ O que os ecrãs precisam e a tabela do `CLAUDE.md` não tem. Estão todas em `Co
 - **A carregar:** só na primeira entrada num telemóvel novo, e só se demorar mais de 300 ms.
 - **Ordem das viagens:** a decorrer, próximas, anteriores. Sem nenhuma a decorrer, a próxima ocupa o lugar grande.
 - **Só com viagens anteriores:** o design não tem este caso. Por agora mostra-se só a grelha, sem o lugar grande.
+- **Mais de três viagens anteriores:** as três mais recentes ficam como no design; as outras seguem por baixo, duas a duas, em capas pequenas.
+- **Letra grande e desenhos:** o texto nunca fica por cima de um desenho. O cartão cresce; na app sem viagens, o desenho encolhe e, se não couber, desaparece.
 - **Fotos só neste telemóvel:** o aviso aparece uma vez, depois de guardar as primeiras fotos. Se o Google Drive ainda não existir nessa versão, fica só o aviso, com "Percebi".
 
 ## Movimento

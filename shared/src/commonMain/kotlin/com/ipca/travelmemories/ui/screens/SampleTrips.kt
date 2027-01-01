@@ -48,9 +48,21 @@ private val SamplePast = listOf(
     PastTrip(SAMPLE_TRIP_ID, "Açores", "julho de 2024"),
 )
 
+/** Dez viagens, para ver a grelha comprida. */
+private val SampleManyPast = SamplePast + listOf(
+    PastTrip(SAMPLE_TRIP_ID, "Noruega", "março de 2024"),
+    PastTrip(SAMPLE_TRIP_ID, "Peru", "setembro de 2023"),
+    PastTrip(SAMPLE_TRIP_ID, "Grécia", "junho de 2023"),
+    PastTrip(SAMPLE_TRIP_ID, "Escócia", "outubro de 2022"),
+    PastTrip(SAMPLE_TRIP_ID, "Vietname", "abril de 2022"),
+    PastTrip(SAMPLE_TRIP_ID, "Madeira", "agosto de 2021"),
+    PastTrip(SAMPLE_TRIP_ID, "Cabo Verde", "dezembro de 2019"),
+)
+
 private enum class SampleCase(val label: String, val state: TripsState, val offline: Boolean = false) {
     InProgress("A decorrer", TripsState.Ready(SampleItaly, SamplePast)),
     Upcoming("Próxima", TripsState.Ready(SampleJapan, SamplePast)),
+    Many("Muitas", TripsState.Ready(highlight = null, past = SampleManyPast)),
     NoTrips("Sem viagens", TripsState.Empty),
     Loading("A carregar", TripsState.Loading),
     Offline("Sem internet", TripsState.Ready(SampleItaly, SamplePast), offline = true),

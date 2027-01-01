@@ -7,14 +7,18 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,6 +37,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -94,6 +99,10 @@ private val SmallPastShape = RoundedCornerShape(30.dp)
 
 /** Espaço que o botão de criar ocupa em baixo, para não tapar o fim da lista. */
 private val FabRoom = 106.dp
+
+/** Larguras das duas colunas das viagens anteriores, iguais no bloco do topo e nas linhas seguintes. */
+private const val LEFT_COLUMN = 1.12f
+private const val RIGHT_COLUMN = 1f
 
 @Composable
 fun TripsScreen(
@@ -173,38 +182,35 @@ private fun NoTrips(
                 .clip(HighlightShape)
                 .background(gradient.brush),
         ) {
-            EmptyTripsArt(
-                color = gradient.onGradient,
-                startDotColor = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.fillMaxSize(),
-            )
             BoxWithConstraints(Modifier.fillMaxSize()) {
-                Column(
-                    modifier = Modifier
-                        .verticalScroll(rememberScrollState())
-                        .heightIn(min = maxHeight)
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.Bottom,
-                ) {
-                    Text(
-                        text = stringResource(Res.string.trips_empty_title),
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.headlineLarge,
+                Column(Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight)) {
+                    // O desenho fica com a altura que o texto deixa livre, e encolhe se for preciso.
+                    EmptyTripsArt(
                         color = gradient.onGradient,
+                        startDotColor = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.fillMaxWidth().weight(1f),
                     )
-                    Text(
-                        text = stringResource(Res.string.trips_empty_body),
-                        modifier = Modifier.padding(top = 14.dp, bottom = 22.dp),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = gradient.onGradient,
-                    )
-                    AppButton(
-                        text = stringResource(Res.string.trips_empty_create),
-                        onClick = onCreateTrip,
-                        modifier = Modifier.fillMaxWidth(),
-                        kind = ButtonKind.Create,
-                        leading = { PlusIcon() },
-                    )
+                    Column(Modifier.padding(24.dp)) {
+                        Text(
+                            text = stringResource(Res.string.trips_empty_title),
+                            modifier = Modifier.semantics { heading() },
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = gradient.onGradient,
+                        )
+                        Text(
+                            text = stringResource(Res.string.trips_empty_body),
+                            modifier = Modifier.padding(top = 14.dp, bottom = 22.dp),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = gradient.onGradient,
+                        )
+                        AppButton(
+                            text = stringResource(Res.string.trips_empty_create),
+                            onClick = onCreateTrip,
+                            modifier = Modifier.fillMaxWidth(),
+                            kind = ButtonKind.Create,
+                            leading = { PlusIcon() },
+                        )
+                    }
                 }
             }
         }
@@ -316,44 +322,47 @@ private fun HighlightCard(trip: TripHighlight, offline: Boolean, onOpenTrip: (St
             .semantics(mergeDescendants = true) { role = Role.Button },
     ) {
         TripCover(shape = HighlightShape, height = height) {
-            if (trip.stage is TripStage.Upcoming) {
-                UpcomingTripArt(gradient.onGradient, Modifier.fillMaxSize())
-            }
-            when (trip.stage) {
-                is TripStage.InProgress -> TripChip(
-                    text = stringResource(Res.string.trips_in_progress),
-                    containerColor = colors.tertiary,
-                    contentColor = colors.onTertiary,
-                    modifier = Modifier.align(Alignment.TopStart).padding(16.dp),
-                )
-
-                is TripStage.Upcoming -> TripChip(
-                    text = stringResource(Res.string.trips_next),
-                    containerColor = colors.background,
-                    contentColor = colors.onBackground,
-                    modifier = Modifier.align(Alignment.TopStart).padding(16.dp),
-                )
-            }
+            // Etiqueta e desenho em cima, texto em baixo. Se não couberem, é o cartão que cresce.
             Column(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, bottom = 18.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = height),
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                if (trip.stage is TripStage.Upcoming) {
-                    Text(
-                        text = pluralStringResource(
-                            Res.plurals.trips_days_away,
-                            trip.stage.daysAway,
-                            trip.stage.daysAway,
-                        ),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
+                Box {
+                    when (trip.stage) {
+                        is TripStage.InProgress -> TripChip(
+                            text = stringResource(Res.string.trips_in_progress),
+                            containerColor = colors.tertiary,
+                            contentColor = colors.onTertiary,
+                            modifier = Modifier.padding(16.dp),
+                        )
+
+                        is TripStage.Upcoming -> {
+                            UpcomingTripArt(gradient.onGradient, Modifier.fillMaxWidth())
+                            TripChip(
+                                text = stringResource(Res.string.trips_next),
+                                containerColor = colors.background,
+                                contentColor = colors.onBackground,
+                                modifier = Modifier.padding(16.dp),
+                            )
+                        }
+                    }
                 }
-                Text(trip.destination, style = MaterialTheme.typography.displaySmall)
-                Text(trip.subtitle, style = MaterialTheme.typography.bodyMedium)
-                if (trip.stage is TripStage.InProgress) {
-                    TripProgress(trip.stage.day, trip.stage.days, Modifier.padding(top = 4.dp))
+                Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 18.dp)) {
+                    if (trip.stage is TripStage.Upcoming) {
+                        Text(
+                            text = pluralStringResource(
+                                Res.plurals.trips_days_away,
+                                trip.stage.daysAway,
+                                trip.stage.daysAway,
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                    Text(trip.destination, style = MaterialTheme.typography.displaySmall)
+                    Text(trip.subtitle, style = MaterialTheme.typography.bodyMedium)
+                    if (trip.stage is TripStage.InProgress) {
+                        TripProgress(trip.stage.day, trip.stage.days, Modifier.padding(top = 4.dp))
+                    }
                 }
             }
         }
@@ -403,33 +412,57 @@ private fun TripProgress(day: Int, days: Int, modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * As três mais recentes ficam como no design, uma grande e duas pequenas. As outras seguem por baixo,
+ * duas a duas, para se lerem por ordem e nenhuma coluna ficar vazia.
+ */
 @Composable
 private fun PastTripsGrid(past: List<PastTrip>, onOpenTrip: (String) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Column(Modifier.weight(1.12f)) {
+    PastTripsRow {
+        Column(Modifier.weight(LEFT_COLUMN)) {
             PastTripItem(past.first(), 252.dp, BigPastShape, onOpenTrip)
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            past.drop(1).forEachIndexed { index, trip ->
+        Column(Modifier.weight(RIGHT_COLUMN), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            past.drop(1).take(2).forEachIndexed { index, trip ->
                 PastTripItem(trip, 96.dp, if (index == 0) FirstSmallPastShape else SmallPastShape, onOpenTrip)
+            }
+        }
+    }
+    past.drop(3).chunked(2).forEach { pair ->
+        PastTripsRow {
+            Box(Modifier.weight(LEFT_COLUMN)) { PastTripItem(pair[0], 96.dp, SmallPastShape, onOpenTrip) }
+            Box(Modifier.weight(RIGHT_COLUMN)) {
+                pair.getOrNull(1)?.let { PastTripItem(it, 96.dp, SmallPastShape, onOpenTrip) }
             }
         }
     }
 }
 
 @Composable
+private fun PastTripsRow(content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        content = content,
+    )
+}
+
+@Composable
 private fun PastTripItem(trip: PastTrip, height: Dp, shape: Shape, onOpenTrip: (String) -> Unit) {
+    // Toca-se na capa e no texto, mas o efeito aparece só na capa, para seguir os cantos dela.
+    val interactions = remember { MutableInteractionSource() }
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onOpenTrip(trip.id) }
+            .clickable(interactions, indication = null) { onOpenTrip(trip.id) }
             .semantics(mergeDescendants = true) { role = Role.Button },
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        TripCover(shape = shape, height = height) {}
+        TripCover(
+            shape = shape,
+            height = height,
+            modifier = Modifier.clip(shape).indication(interactions, LocalIndication.current),
+        ) {}
         Column(Modifier.padding(horizontal = 4.dp)) {
             Text(trip.name, style = MaterialTheme.typography.titleMedium)
             Text(
