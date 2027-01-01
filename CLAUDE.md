@@ -17,7 +17,7 @@ A **versão antiga** (Android, Fragments e XML, Firebase) está na tag `v1.0` e 
 **Por fazer:**
 
 - Ver num telemóvel os ecrãs de entrar, criar conta e recuperar o acesso, e sentir a vibração quando há um erro. Ver também se, com a conta Google do telemóvel, a palavra-passe se guarda e se preenche: no emulador só se experimentou com um serviço de teste.
-- Ver num telemóvel o ecrã "Nova viagem": a vibração ao criar e ao errar, e a capa com fotos reais, da galeria e da câmara. Só se viu no emulador com o Android 16.
+- Num telemóvel, em "Nova viagem": sentir a vibração ao criar e ao errar, e ver a capa com fotos reais e com a câmara. O aspeto e a galeria já se viram lá, no escuro, com uma imagem de teste.
 - Experimentar "Nova viagem" num Android 7 a 9: as datas dependem do "core library desugaring", e a câmara pede autorização para pôr a foto na galeria (`PhotoPicker.android.kt`).
 - Fazer "Juntar fotos" com o que já está em `photos/`: o `rememberPhotoPicker` aceita várias fotos com o `maxPhotos`, o `PhotoStore` copia-as e guarda-as, e o `takenAt` dá o dia de cada uma.
 - Ao fazer "Apagar viagem" e "Editar viagem", apagar também o ficheiro da capa que sai, com o `PhotoStore.delete`.
