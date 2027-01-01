@@ -14,7 +14,7 @@ Estão no link do `CLAUDE.md`, com uma página por zona da app. Cada ecrã é o 
 | | Recuperar acesso | `Recuperar` | email enviado: `Recuperar-enviado` |
 | | Perfil | `Perfil` | apagar conta: `Apagar-conta` |
 | Viagens | As tuas viagens | `Viagens` | sem nenhuma a decorrer: `Viagens-proximas`; vazio: `Sem-viagens`; `A-carregar`; `Sem-internet` |
-| | Nova viagem | `Nova-viagem` | erros nos campos: `Nova-viagem-erro`; editar: `Editar-viagem` |
+| | Nova viagem | `Nova-viagem` | acabada de abrir: `Nova-viagem-vazia`; erros nos campos: `Nova-viagem-erro`; juntar cidade: `Nova-viagem-cidade`; datas: `Nova-viagem-datas`; moeda: `Nova-viagem-moeda`; com foto: `Nova-viagem-capa`; sair: `Nova-viagem-sair`; editar: `Editar-viagem` |
 | Dentro da viagem | Viagem, dia a dia | `Viagem` | dia vazio: `Viagem-dia-vazio`; menu: `Menu-viagem`; `Apagar-viagem` |
 | | Escrever no diário | `Diario` | editar: `Editar-texto` |
 | | Despesas | `Despesas` | |
@@ -95,6 +95,16 @@ Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo fica
 - **A enviar:** o botão mostra um indicador e diz "A entrar…", "A criar conta…" ou "A enviar…". Não aceita outro toque. Com o movimento reduzido fica só o texto.
 - **Enviar outra vez:** passa a "Email enviado" e fica parado 30 segundos.
 - **Foto de "Entrar":** fica com a altura que o formulário deixa livre. Se for pouca, com letra grande ou teclado aberto, desaparece.
+
+### Nova viagem
+
+- **Destino:** texto livre. O visto só aparece quando é um país conhecido, e é daí que vem a moeda sugerida. Nos outros casos sugere-se a moeda do telemóvel.
+- **Datas:** um só calendário para o início e o fim, para o fim nunca ficar antes do início. Uma viagem de um dia é válida.
+- **Mensagens:** "Escreve o destino, por exemplo Japão." e "Escolhe as datas da viagem."
+- **Cidades:** o "+" abre um campo por baixo das que já lá estão.
+- **Sair:** só pergunta se houver alguma coisa preenchida. O gesto de voltar faz o mesmo que o X.
+- **Botão "Criar viagem":** na cor principal. O coral fica no botão que abre o ecrã.
+- **Ao criar:** volta a "As tuas viagens", onde a viagem nova aparece no sítio dela.
 
 ## Movimento
 

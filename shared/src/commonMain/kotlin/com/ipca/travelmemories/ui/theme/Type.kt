@@ -10,6 +10,8 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -25,7 +27,18 @@ import org.jetbrains.compose.resources.Font
 /** Bricolage Grotesque nos títulos, Figtree no resto. */
 @Composable
 internal fun appTypography(): Typography {
-    val titles = FontFamily(Font(Res.font.bricolage_grotesque, FontWeight.Bold))
+    val titles = FontFamily(
+        Font(
+            resource = Res.font.bricolage_grotesque,
+            weight = FontWeight.Bold,
+            // O ficheiro abre no tamanho ótico 96, que é mais estreito. O design usa o 14.
+            variationSettings = FontVariation.Settings(
+                FontWeight.Bold,
+                FontStyle.Normal,
+                FontVariation.Setting("opsz", 14f),
+            ),
+        ),
+    )
     val text = FontFamily(
         Font(Res.font.figtree, FontWeight.Normal),
         Font(Res.font.figtree, FontWeight.Medium),
