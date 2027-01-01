@@ -16,7 +16,11 @@ A **versão antiga** (Android, Fragments e XML, Firebase) está na tag `v1.0` e 
 
 **Por fazer:**
 
-- Ver num telemóvel os ecrãs de entrar, criar conta e recuperar o acesso. Até agora só foram vistos no emulador.
+- Ver num telemóvel os ecrãs de entrar, criar conta e recuperar o acesso, e sentir a vibração quando há um erro. Até agora só foram vistos no emulador.
+- Ver no emulador o aviso de sem internet em "Criar conta" (`SignUpScreen.kt`) e em "Vê o teu email" (`RecoverSentScreen.kt`). Só foi visto em "Entrar com email" e "Recuperar acesso".
+- Ver em inglês os ecrãs de entrar, criar conta e recuperar o acesso (`values/strings.xml`). Só foram vistos em português.
+- Ver se o telemóvel sugere guardar a palavra-passe ao entrar e ao criar conta, e se a preenche depois. Nunca foi experimentado.
+- Abrir no design `Entrar-sem-internet` e `Criar-conta-erro`, em claro e escuro. Foram gravados sem se ver como ficaram.
 - Dar o aspeto final e dados aos restantes ecrãs, um a um, a partir do design. Em `AppNavigation.kt`, os que usam `PlaceholderScreen` ainda só têm título e botões, e a viagem aberta é sempre a de exemplo.
 - Pôr a foto da entrada em `composeResources/drawable/` e usá-la no `WelcomeScreen.kt` e no `SignInScreen.kt`, onde está uma cor lisa à espera dela. A licença tem de dar para um repositório público.
 - Tirar o `SampleTrips.kt` quando houver dados: leva as viagens de exemplo e a fila de botões que serve para ver cada estado no telemóvel.
@@ -122,4 +126,4 @@ Antes de fazer um ecrã, o ícone ou uma animação, ler [`docs/design.md`](docs
 
 ## Mudar de chat
 
-O Claude avisa quando for altura de passar para um chat novo e vazio: ao fechar uma tarefa, nunca a meio, quando a conversa já vai longa ou a tarefa seguinte não precisa dela. Antes de avisar, grava no Estado atual o que o chat novo precisa de saber, e deixa a primeira mensagem pronta a colar.
+O Claude avisa quando for altura de passar para um chat novo e vazio: ao fechar uma tarefa, nunca a meio, quando a conversa já vai longa ou a tarefa seguinte não precisa dela. Antes de avisar, grava no Estado atual o que o chat novo precisa de saber e deixa a primeira mensagem pronta a colar. Tudo o que ficou por ver ou por testar também se grava lá, porque o que só se diz no chat perde-se.
