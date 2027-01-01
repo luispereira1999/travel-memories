@@ -3,4 +3,14 @@
     <style name="Theme.TravelMemories" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
     </style>
+
+    <!--
+      Arranque: só o carimbo sobre o fundo da app, sem animação. A biblioteca desenha-o também no
+      Android 7 a 11, que não tem o arranque do sistema. As cores mudam sozinhas no modo escuro.
+    -->
+    <style name="Theme.TravelMemories.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/window_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_stamp</item>
+        <item name="postSplashScreenTheme">@style/Theme.TravelMemories</item>
+    </style>
 </resources>

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">#08262A</color>
+    <color name="splash_icon">#70DAD3</color>
 </resources>
