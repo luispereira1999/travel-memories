@@ -28,17 +28,14 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.ipca.travelmemories.access.AccessForm
 import com.ipca.travelmemories.access.AccessViewModel
-import com.ipca.travelmemories.photos.PhotoRemoval
 import com.ipca.travelmemories.photos.rememberPhotoStore
 import com.ipca.travelmemories.resources.Res
 import com.ipca.travelmemories.resources.diary_save
 import com.ipca.travelmemories.resources.diary_title
-import com.ipca.travelmemories.resources.expense_edit
-import com.ipca.travelmemories.resources.expense_save
-import com.ipca.travelmemories.resources.expense_title
 import com.ipca.travelmemories.resources.profile_sign_out
 import com.ipca.travelmemories.resources.profile_title
 import com.ipca.travelmemories.resources.trip_edit
+import com.ipca.travelmemories.trips.Removal
 import com.ipca.travelmemories.trips.TripFocus
 import com.ipca.travelmemories.trips.dayAfterAdding
 import com.ipca.travelmemories.ui.LocalCoverTransition
@@ -52,6 +49,7 @@ import com.ipca.travelmemories.ui.screens.RecoverScreen
 import com.ipca.travelmemories.ui.screens.RecoverSentScreen
 import com.ipca.travelmemories.ui.screens.SampleAccess
 import com.ipca.travelmemories.ui.screens.SampleAddPhotosScreen
+import com.ipca.travelmemories.ui.screens.SampleExpenseScreen
 import com.ipca.travelmemories.ui.screens.SamplePhotoScreen
 import com.ipca.travelmemories.ui.screens.SampleTripScreen
 import com.ipca.travelmemories.ui.screens.SampleTripStore
@@ -59,6 +57,7 @@ import com.ipca.travelmemories.ui.screens.SampleTripsScreen
 import com.ipca.travelmemories.ui.screens.SignInScreen
 import com.ipca.travelmemories.ui.screens.SignUpScreen
 import com.ipca.travelmemories.ui.screens.WelcomeScreen
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -77,12 +76,12 @@ fun AppNavigation() {
     val navigator = remember(backStack) { Navigator(backStack) }
     // A viagem acabada de criar, até a lista a mostrar.
     var newTripId by remember { mutableStateOf<String?>(null) }
-    // O dia que recebeu fotos, ou a última foto vista, até a viagem o mostrar.
+    // O dia que recebeu fotos, a última foto vista ou a despesa guardada, até a viagem o mostrar.
     var focus by remember { mutableStateOf<TripFocus?>(null) }
     var photosNotice by rememberSaveable { mutableStateOf(PhotosNotice.NotYet) }
     ForgetLostPhotos()
     val photoStore = rememberPhotoStore()
-    val removal = viewModel { PhotoRemoval(SampleTripStore, photoStore) }
+    val removal = viewModel { Removal(SampleTripStore, photoStore) }
 
     val news = News(
         tripId = newTripId,
@@ -116,7 +115,7 @@ private fun Screens(
     backStack: NavBackStack<NavKey>,
     navigator: Navigator,
     news: News,
-    removal: PhotoRemoval,
+    removal: Removal,
 ) {
     NavDisplay(
         backStack = backStack,
@@ -134,7 +133,7 @@ private fun Screens(
 }
 
 @Composable
-private fun Screen(route: AppRoute, navigator: Navigator, news: News, removal: PhotoRemoval) {
+private fun Screen(route: AppRoute, navigator: Navigator, news: News, removal: Removal) {
     when (route) {
         AppRoute.Welcome -> WelcomeScreen(
             onContinueWithGoogle = { navigator.restartAt(AppRoute.Trips) },
@@ -242,19 +241,8 @@ private fun Screen(route: AppRoute, navigator: Navigator, news: News, removal: P
             onAction = navigator::back,
         )
 
-        is AppRoute.NewExpense -> PlaceholderScreen(
-            title = Res.string.expense_title,
-            exit = HeaderExit.Cancel,
-            onExit = navigator::back,
-            action = Res.string.expense_save,
-            onAction = navigator::back,
-        )
-
-        is AppRoute.EditExpense -> PlaceholderScreen(
-            title = Res.string.expense_edit,
-            exit = HeaderExit.Cancel,
-            onExit = navigator::back,
-        )
+        is AppRoute.NewExpense -> ExpenseFrame(route.tripId, route.date, null, navigator, news, removal)
+        is AppRoute.EditExpense -> ExpenseFrame(route.tripId, null, route.expenseId, navigator, news, removal)
 
         AppRoute.Profile -> PlaceholderScreen(
             title = Res.string.profile_title,
@@ -266,6 +254,26 @@ private fun Screen(route: AppRoute, navigator: Navigator, news: News, removal: P
         )
     }
 }
+
+@Composable
+private fun ExpenseFrame(
+    tripId: String,
+    date: LocalDate?,
+    expenseId: String?,
+    navigator: Navigator,
+    news: News,
+    removal: Removal,
+) = SampleExpenseScreen(
+    tripId = tripId,
+    date = date,
+    expenseId = expenseId,
+    removal = removal,
+    onBack = navigator::back,
+    onSaved = {
+        news.onFocus(it)
+        navigator.back()
+    },
+)
 
 /** Dá a cada formulário o seu estado e, por agora, as respostas de exemplo. */
 @Composable

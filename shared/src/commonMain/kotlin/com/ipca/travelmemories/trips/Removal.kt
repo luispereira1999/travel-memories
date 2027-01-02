@@ -1,18 +1,17 @@
 /**
- * Remover uma foto com tempo para anular: sai logo da viagem, e a cópia só se apaga depois.
+ * Remover uma foto ou uma despesa com tempo para anular: sai logo da viagem, e a cópia da foto só se apaga depois.
  *
  * @author Luís Pereira
  * @updatedAt 02-01-2027
  */
-package com.ipca.travelmemories.photos
+package com.ipca.travelmemories.trips
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ipca.travelmemories.trips.RemovedPhoto
-import com.ipca.travelmemories.trips.TripStore
+import com.ipca.travelmemories.photos.PhotoStore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -20,16 +19,22 @@ import kotlinx.coroutines.launch
 /** Quanto tempo fica o "Anular". O sistema pode pedir mais, para quem precisa de mais tempo para ler. */
 const val UNDO_MILLIS = 8_000L
 
-class PhotoRemoval(private val store: TripStore, private val photos: PhotoStore) : ViewModel() {
-    /** A que ainda dá para anular. */
-    var pending by mutableStateOf<RemovedPhoto?>(null)
+class Removal(private val store: TripStore, private val photos: PhotoStore) : ViewModel() {
+    /** O que ainda dá para anular. */
+    var pending by mutableStateOf<Removed?>(null)
         private set
 
     private var wait: Job? = null
 
-    /** Remover outra antes do tempo acaba com o "Anular" da primeira. */
-    fun remove(tripId: String, fileName: String, undoMillis: Long = UNDO_MILLIS) {
-        val removed = store.removePhoto(tripId, fileName) ?: return
+    fun removePhoto(tripId: String, fileName: String, undoMillis: Long = UNDO_MILLIS) =
+        hold(store.removePhoto(tripId, fileName), undoMillis)
+
+    fun removeExpense(tripId: String, expenseId: String, undoMillis: Long = UNDO_MILLIS) =
+        hold(store.removeExpense(tripId, expenseId), undoMillis)
+
+    /** Remover outra coisa antes do tempo acaba com o "Anular" da primeira. */
+    private fun hold(removed: Removed?, undoMillis: Long) {
+        if (removed == null) return
         finish()
         pending = removed
         wait = viewModelScope.launch {
@@ -40,7 +45,7 @@ class PhotoRemoval(private val store: TripStore, private val photos: PhotoStore)
 
     fun undo() {
         val removed = pending ?: return
-        // Se a viagem foi apagada entretanto, a cópia já não serve para nada.
+        // Se a viagem foi apagada entretanto, a cópia de uma foto já não serve para nada.
         if (store.putBack(removed)) {
             wait?.cancel()
             pending = null
@@ -51,7 +56,7 @@ class PhotoRemoval(private val store: TripStore, private val photos: PhotoStore)
 
     private fun finish() {
         wait?.cancel()
-        pending?.let { photos.delete(it.photo) }
+        (pending as? RemovedPhoto)?.let { photos.delete(it.photo) }
         pending = null
     }
 

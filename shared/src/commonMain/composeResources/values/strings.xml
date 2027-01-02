@@ -330,4 +330,22 @@
     <string name="category_health">Health</string>
     <string name="category_gifts">Gifts</string>
     <string name="category_other">Other</string>
+    <string name="currency_expense_title">Expense currency</string>
+    <string name="currency_expense_body">Only changes this expense.</string>
+    <string name="currency_option_trip">%1$s · trip currency</string>
+    <string name="expense_save_edit">Save changes</string>
+    <string name="expense_amount">How much did you spend?</string>
+    <string name="expense_amount_empty">Enter the amount, for example 14.50.</string>
+    <string name="expense_amount_whole">This currency has no cents. Enter a whole amount.</string>
+    <string name="expense_amount_decimals">This currency only has %1$d decimal places.</string>
+    <string name="expense_currency">Currency: %1$s. Change</string>
+    <string name="expense_category">What was it for?</string>
+    <string name="expense_category_empty">Choose a category.</string>
+    <string name="expense_description">Description (optional)</string>
+    <string name="expense_day">Day: %1$s. Change</string>
+    <string name="expense_leave">You will lose what you filled in for this expense.</string>
+    <string name="expense_leave_edit">You will lose the changes to this expense.</string>
+    <string name="expense_remove">Remove expense</string>
+    <string name="expense_removed">Expense removed</string>
+    <string name="expense_removed_body">%1$s · %2$s</string>
 </resources>

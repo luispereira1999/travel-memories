@@ -58,7 +58,6 @@ import androidx.compose.ui.unit.dp
 import com.ipca.travelmemories.resources.Res
 import com.ipca.travelmemories.resources.currency_body
 import com.ipca.travelmemories.resources.currency_not_found
-import com.ipca.travelmemories.resources.currency_option_destination
 import com.ipca.travelmemories.resources.currency_option_phone
 import com.ipca.travelmemories.resources.currency_search
 import com.ipca.travelmemories.resources.currency_title
@@ -85,6 +84,7 @@ import com.ipca.travelmemories.ui.components.ButtonKind
 import com.ipca.travelmemories.ui.components.isLowWindow
 import com.ipca.travelmemories.ui.weekdayRange
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -213,11 +213,13 @@ fun DatesSheet(
 fun CurrencySheet(
     world: World,
     suggested: String,
-    /** A sugestão vem do destino, e não do telemóvel. */
-    fromDestination: Boolean,
+    /** De onde vem a sugestão. Nulo quando é só a do telemóvel. */
+    suggestedDetail: StringResource?,
     current: String,
     onChoose: (String) -> Unit,
     onDismiss: () -> Unit,
+    title: String = stringResource(Res.string.currency_title),
+    body: String = stringResource(Res.string.currency_body),
 ) {
     val query = rememberTextFieldState()
     val typed = query.text.toString()
@@ -227,8 +229,8 @@ fun CurrencySheet(
     LaunchedEffect(typed) { list.scrollToItem(0) }
 
     AppSheet(
-        title = stringResource(Res.string.currency_title),
-        body = stringResource(Res.string.currency_body),
+        title = title,
+        body = body,
         onDismiss = onDismiss,
         modifier = Modifier.fillMaxHeight(TALL_SHEET),
     ) { close ->
@@ -265,8 +267,7 @@ fun CurrencySheet(
                     code = option.code,
                     name = option.name,
                     detail = when {
-                        fromDestination && option.code == suggested ->
-                            stringResource(Res.string.currency_option_destination, option.code)
+                        suggestedDetail != null && option.code == suggested -> stringResource(suggestedDetail, option.code)
                         option.code == world.phoneCurrency ->
                             stringResource(Res.string.currency_option_phone, option.code)
                         else -> option.code

@@ -250,7 +250,7 @@ fun PhotoScreen(
             onDismiss = { openSheet = null },
         )
 
-        PhotoSheet.Day -> PhotoDaySheet(
+        PhotoSheet.Day -> ChangeDaySheet(
             trip = trip,
             day = shown.date,
             today = today,

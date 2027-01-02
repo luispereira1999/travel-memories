@@ -18,7 +18,7 @@ Estão no link do `CLAUDE.md`, com uma página por zona da app. Cada ecrã é o 
 | Dentro da viagem | Viagem, dia a dia | `Viagem` | dia vazio: `Viagem-dia-vazio`; menu: `Menu-viagem`; `Apagar-viagem` |
 | | Escrever no diário | `Diario` | editar: `Editar-texto` |
 | | Despesas | `Despesas` | ainda sem despesas: `Despesas-vazia`; várias moedas: `Despesas-moedas` |
-| | Nova despesa | `Nova-despesa` | editar: `Editar-despesa` |
+| | Nova despesa | `Nova-despesa` | acabada de abrir: `Nova-despesa-vazia`; erros: `Nova-despesa-erro`; moeda: `Nova-despesa-moeda`; dia: `Nova-despesa-dia`; sair: `Nova-despesa-sair`; editar: `Editar-despesa`; removida, com "Anular": `Despesa-removida` |
 | Fotos | Juntar fotos | `Fotos` | acabado de abrir: `Fotos-vazia`; `Fotos-a-preparar`; dia e legenda de uma foto: `Fotos-foto`; um dia para várias: `Fotos-dia`; falta o dia ao guardar: `Fotos-sem-dia`; fotos que falharam: `Fotos-falha`; sair: `Fotos-sair`; aviso depois de guardar: `Aviso-copia` |
 | | Fotos da viagem | `Fotos-viagem` | ainda sem fotos: `Fotos-viagem-vazia`; removida, com "Anular": `Foto-removida`; telemóvel novo: `Fotos-em-falta` |
 | | Ver foto | `Foto` | sem legenda: `Foto-sem-legenda`; foto deitada: `Foto-deitada`; escrever a legenda: `Foto-legenda`; mudar o dia: `Foto-dia`; removida, com "Anular" no dia a dia: `Viagem-foto-removida` |
@@ -158,8 +158,19 @@ Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo fica
 - **Grupos:** em duas colunas ou, se um nome e o valor não couberem, numa só.
 - **Lista:** os dias do mais recente para o mais antigo, com a data por extenso, como nas fotos. Em cada dia, a última despesa que se juntou fica em cima.
 - **Sem descrição:** o nome da categoria passa a título.
-- **Nova despesa:** abre no dia escolhido em "Dias".
 - **Letra grande:** o valor de cada despesa passa para baixo do nome.
+
+### Nova despesa e Editar despesa
+
+- **Ao abrir:** uma despesa nova abre com o teclado no valor e no dia escolhido em "Dias". Ao editar, o teclado fica fechado.
+- **Valor:** aceita vírgula ou ponto e só as casas decimais da moeda. Se for comprido, encolhe para se ver inteiro.
+- **Moeda:** a da viagem, até se escolher outra. Muda só nesta despesa.
+- **Categoria:** nenhuma vem escolhida, para não se guardar a errada sem dar por isso. Só a escolhida tem cor e forma. Ficam quatro por linha ou, com letra grande, as que couberem.
+- **Dia:** qualquer um da viagem, também os que ainda não chegaram.
+- **Mensagens:** "Escreve o valor, por exemplo 14,50.", "Escolhe uma categoria." e, ao mudar para uma moeda com menos casas decimais, "Esta moeda não tem cêntimos. Escreve um valor inteiro." ou "Esta moeda só tem 2 casas decimais."
+- **Ao guardar:** volta à viagem, e a lista vai até à despesa se ela não estiver à vista. Ao editar, mantém o lugar que tinha, a não ser que mude de dia.
+- **Remover:** só ao editar, no caixote do lixo. Volta à viagem, com "Despesa removida" e o "Anular". Só há um "Anular" de cada vez, seja de uma foto ou de uma despesa.
+- **Sair:** só pergunta se alguma coisa mudou.
 
 ### Ver foto
 

@@ -28,12 +28,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.ipca.travelmemories.photos.PhotoRemoval
 import com.ipca.travelmemories.photos.rememberPhotoStore
 import com.ipca.travelmemories.trips.Expense
 import com.ipca.travelmemories.trips.ExpenseCategory
 import com.ipca.travelmemories.trips.MemoryTripStore
 import com.ipca.travelmemories.trips.Money
+import com.ipca.travelmemories.trips.Removal
+import com.ipca.travelmemories.trips.RemovedExpense
+import com.ipca.travelmemories.trips.RemovedPhoto
 import com.ipca.travelmemories.trips.Trip
 import com.ipca.travelmemories.trips.TripDay
 import com.ipca.travelmemories.trips.TripFocus
@@ -173,8 +175,8 @@ fun SampleTripScreen(
     /** O que mostrar ao voltar, e o que fazer depois de estar à vista. */
     focus: TripFocus?,
     onFocusShown: () -> Unit,
-    removal: PhotoRemoval,
-    /** Recebe a foto que voltou e o dia dela. */
+    removal: Removal,
+    /** Recebe a foto ou a despesa que voltou e o dia dela. */
     onPutBack: (TripFocus) -> Unit,
 ) {
     val trips by SampleTripStore.trips.collectAsState()
@@ -202,9 +204,13 @@ fun SampleTripScreen(
         ),
         focus = focus,
         onFocusShown = onFocusShown,
-        photoRemoved = removal.pending?.tripId == tripId,
+        removed = removal.pending?.takeIf { it.tripId == tripId },
         onUndoRemove = {
-            removal.pending?.let { onPutBack(TripFocus(it.date, it.photo.fileName)) }
+            when (val removed = removal.pending) {
+                is RemovedPhoto -> onPutBack(TripFocus(removed.date, fileName = removed.photo.fileName))
+                is RemovedExpense -> onPutBack(TripFocus(removed.date, expenseId = removed.expense.id))
+                null -> Unit
+            }
             removal.undo()
         },
     )
@@ -214,7 +220,7 @@ fun SampleTripScreen(
 fun SamplePhotoScreen(
     tripId: String,
     photoId: String,
-    removal: PhotoRemoval,
+    removal: Removal,
     onBack: () -> Unit,
     onShown: (TripFocus) -> Unit,
 ) {
@@ -236,7 +242,7 @@ fun SamplePhotoScreen(
         // Um segundo toque enquanto o ecrã fecha saía também da viagem.
         if (last != null) return
         last = photos
-        if (removing != null) removal.remove(tripId, removing, undoMillis)
+        if (removing != null) removal.removePhoto(tripId, removing, undoMillis)
         onBack()
     }
     PhotoScreen(
@@ -250,6 +256,49 @@ fun SamplePhotoScreen(
             onDay = { fileName, date -> SampleTripStore.movePhoto(tripId, fileName, date) },
             onRemove = { leave(removing = it) },
         ),
+    )
+}
+
+/** Uma despesa nova leva o dia que estava à vista. Para editar, leva o "id". */
+@Composable
+fun SampleExpenseScreen(
+    tripId: String,
+    date: LocalDate?,
+    expenseId: String?,
+    removal: Removal,
+    onBack: () -> Unit,
+    onSaved: (TripFocus) -> Unit,
+) {
+    val undoMillis = undoMillis()
+    // Lê-se só ao abrir: o que se guarda ou remove não muda o ecrã enquanto ele fecha.
+    val trip = remember { SampleTripStore.trips.value.firstOrNull { it.id == tripId } }
+    val found = remember {
+        SampleTripStore.days.value[tripId].orEmpty().firstNotNullOfOrNull { day ->
+            day.expenses.firstOrNull { it.id == expenseId }?.let { it to day.date }
+        }
+    }
+    val day = found?.second ?: date
+    // Por exemplo, se o sistema fechou a app e as viagens se perderam.
+    val isLost = trip == null || day == null
+    LaunchedEffect(isLost) { if (isLost) onBack() }
+    if (isLost) return
+    ExpenseScreen(
+        trip = trip,
+        expense = found?.first,
+        day = day,
+        onLeave = onBack,
+        onSave = { chosen, expense ->
+            if (found == null) {
+                SampleTripStore.addExpense(tripId, chosen, expense)
+            } else {
+                SampleTripStore.updateExpense(tripId, chosen, expense)
+            }
+            onSaved(TripFocus(chosen, expenseId = expense.id))
+        },
+        onRemove = {
+            if (expenseId != null) removal.removeExpense(tripId, expenseId, undoMillis)
+            onBack()
+        },
     )
 }
 

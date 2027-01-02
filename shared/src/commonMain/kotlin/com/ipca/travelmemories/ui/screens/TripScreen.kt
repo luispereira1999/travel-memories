@@ -48,6 +48,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -75,6 +76,8 @@ import com.ipca.travelmemories.resources.ic_gallery
 import com.ipca.travelmemories.resources.ic_more
 import com.ipca.travelmemories.resources.ic_pencil
 import com.ipca.travelmemories.resources.ic_receipt
+import com.ipca.travelmemories.resources.expense_removed
+import com.ipca.travelmemories.resources.expense_removed_body
 import com.ipca.travelmemories.resources.photo_removed
 import com.ipca.travelmemories.resources.photo_removed_body
 import com.ipca.travelmemories.resources.trip_add_expense
@@ -88,9 +91,13 @@ import com.ipca.travelmemories.resources.trip_more
 import com.ipca.travelmemories.resources.trip_section_days
 import com.ipca.travelmemories.resources.trip_section_expenses
 import com.ipca.travelmemories.resources.trip_section_photos
+import com.ipca.travelmemories.trips.Removed
+import com.ipca.travelmemories.trips.RemovedExpense
+import com.ipca.travelmemories.trips.RemovedPhoto
 import com.ipca.travelmemories.trips.Trip
 import com.ipca.travelmemories.trips.TripDay
 import com.ipca.travelmemories.trips.TripFocus
+import com.ipca.travelmemories.trips.moneyText
 import com.ipca.travelmemories.trips.openingDay
 import com.ipca.travelmemories.trips.tripContents
 import com.ipca.travelmemories.ui.aboveSharedCover
@@ -99,6 +106,7 @@ import com.ipca.travelmemories.ui.components.RoundIconButton
 import com.ipca.travelmemories.ui.components.ScreenTitle
 import com.ipca.travelmemories.ui.components.TripCover
 import com.ipca.travelmemories.ui.components.UndoBar
+import com.ipca.travelmemories.ui.components.label
 import com.ipca.travelmemories.ui.components.isLowWindow
 import com.ipca.travelmemories.ui.dateRange
 import com.ipca.travelmemories.ui.joinedNames
@@ -150,11 +158,11 @@ fun TripScreen(
     days: List<TripDay>,
     actions: TripActions,
     today: LocalDate = rememberToday(),
-    /** O dia que acabou de receber fotos, ou a última foto vista. */
+    /** O dia que acabou de receber fotos, a última foto vista ou a despesa que se guardou. */
     focus: TripFocus? = null,
     onFocusShown: () -> Unit = {},
-    /** Acabou de se remover uma foto, e ainda dá para anular. */
-    photoRemoved: Boolean = false,
+    /** O que se acabou de remover, enquanto dá para anular. */
+    removed: Removed? = null,
     onUndoRemove: () -> Unit = {},
 ) {
     var section by rememberSaveable { mutableStateOf(TripSection.Days) }
@@ -242,6 +250,7 @@ fun TripScreen(
                     days = days,
                     today = today,
                     list = expensesList,
+                    focus = focus?.expenseId,
                     bottomSpace = bottomSpace,
                     onOpenExpense = actions.onOpenExpense,
                     header = smallHeader,
@@ -274,10 +283,14 @@ fun TripScreen(
                     modifier = Modifier.align(Alignment.End),
                 )
             }
+            // Enquanto desce, a barra continua a dizer o que se removeu.
+            var lastRemoved by remember { mutableStateOf(removed) }
+            if (removed != null) lastRemoved = removed
+            val (removedTitle, removedBody) = removedText(lastRemoved)
             UndoBar(
-                visible = photoRemoved,
-                title = stringResource(Res.string.photo_removed),
-                body = stringResource(Res.string.photo_removed_body),
+                visible = removed != null,
+                title = removedTitle,
+                body = removedBody,
                 onUndo = onUndoRemove,
                 // O botão coral fica por cima e a barra dos dias por baixo.
                 modifier = if (section == TripSection.Days) Modifier.padding(bottom = 12.dp) else Modifier.padding(top = 12.dp),
@@ -310,6 +323,18 @@ fun TripScreen(
 
         null -> Unit
     }
+}
+
+@Composable
+private fun removedText(removed: Removed?): Pair<String, String> = when (removed) {
+    is RemovedExpense -> {
+        val expense = removed.expense
+        val name = expense.description.ifBlank { stringResource(expense.category.label) }
+        stringResource(Res.string.expense_removed) to
+            stringResource(Res.string.expense_removed_body, name, moneyText(expense.amount))
+    }
+
+    is RemovedPhoto, null -> stringResource(Res.string.photo_removed) to stringResource(Res.string.photo_removed_body)
 }
 
 /** Margens dos lados, afastadas também do recorte da câmara com o telemóvel deitado. */

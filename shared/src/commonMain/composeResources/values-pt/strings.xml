@@ -329,4 +329,22 @@
     <string name="category_health">Saúde</string>
     <string name="category_gifts">Presentes</string>
     <string name="category_other">Outro</string>
+    <string name="currency_expense_title">Moeda da despesa</string>
+    <string name="currency_expense_body">Muda só nesta despesa.</string>
+    <string name="currency_option_trip">%1$s · moeda da viagem</string>
+    <string name="expense_save_edit">Guardar alterações</string>
+    <string name="expense_amount">Quanto gastaste?</string>
+    <string name="expense_amount_empty">Escreve o valor, por exemplo 14,50.</string>
+    <string name="expense_amount_whole">Esta moeda não tem cêntimos. Escreve um valor inteiro.</string>
+    <string name="expense_amount_decimals">Esta moeda só tem %1$d casas decimais.</string>
+    <string name="expense_currency">Moeda: %1$s. Mudar</string>
+    <string name="expense_category">Em quê?</string>
+    <string name="expense_category_empty">Escolhe uma categoria.</string>
+    <string name="expense_description">Descrição (opcional)</string>
+    <string name="expense_day">Dia: %1$s. Mudar</string>
+    <string name="expense_leave">O que preencheste nesta despesa perde-se.</string>
+    <string name="expense_leave_edit">As alterações a esta despesa perdem-se.</string>
+    <string name="expense_remove">Remover despesa</string>
+    <string name="expense_removed">Despesa removida</string>
+    <string name="expense_removed_body">%1$s · %2$s</string>
 </resources>

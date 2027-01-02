@@ -34,9 +34,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.ipca.travelmemories.photos.UNDO_MILLIS
 import com.ipca.travelmemories.resources.Res
 import com.ipca.travelmemories.resources.action_undo
+import com.ipca.travelmemories.trips.UNDO_MILLIS
 import org.jetbrains.compose.resources.stringResource
 
 private const val BAR_MILLIS = 250

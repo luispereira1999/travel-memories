@@ -1,5 +1,5 @@
 /**
- * Painéis de "Ver foto": escrever a legenda e mudar o dia.
+ * Painéis de "Ver foto": escrever a legenda e mudar o dia, que serve também para as despesas.
  *
  * @author Luís Pereira
  * @updatedAt 02-01-2027
@@ -58,7 +58,7 @@ internal fun CaptionSheet(caption: String, onCaption: (String) -> Unit, onDismis
 
 /** O dia em que se toca fica logo. */
 @Composable
-internal fun PhotoDaySheet(
+internal fun ChangeDaySheet(
     trip: Trip,
     day: LocalDate,
     today: LocalDate,

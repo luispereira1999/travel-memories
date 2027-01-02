@@ -33,24 +33,47 @@ interface TripStore {
     /** Passa uma foto para outro dia, onde fica pela hora dela. */
     fun movePhoto(tripId: String, fileName: String, date: LocalDate)
 
-    /** Tira a foto da viagem e diz onde estava. O ficheiro fica, para dar para anular: ver o "PhotoRemoval". */
+    /** Tira a foto da viagem e diz onde estava. O ficheiro fica, para dar para anular: ver o "Removal". */
     fun removePhoto(tripId: String, fileName: String): RemovedPhoto?
 
-    /** Põe a foto outra vez onde estava. Devolve falso se a viagem já não existir. */
-    fun putBack(removed: RemovedPhoto): Boolean
+    /** Junta uma despesa no fim do dia. */
+    fun addExpense(tripId: String, date: LocalDate, expense: Expense)
+
+    /** Muda uma despesa, pelo "id". Fica no lugar que tinha ou, se mudou de dia, no fim do novo. */
+    fun updateExpense(tripId: String, date: LocalDate, expense: Expense)
+
+    /** Tira a despesa da viagem e diz onde estava, para dar para anular. */
+    fun removeExpense(tripId: String, expenseId: String): RemovedExpense?
+
+    /** Põe outra vez onde estava o que se removeu. Devolve falso se a viagem já não existir. */
+    fun putBack(removed: Removed): Boolean
 
     /** Tira a viagem e os dias dela. Os ficheiros das fotos ficam: ver [deleteTrip]. */
     fun remove(tripId: String)
 }
 
-/** Uma foto tirada da viagem e o lugar que tinha. */
+/** O que se tirou de um dia e o lugar que tinha. */
+sealed interface Removed {
+    val tripId: String
+    val date: LocalDate
+
+    /** Posição no dia. Uma despesa ou uma foto sem hora não teriam outra maneira de voltar ao mesmo lugar. */
+    val index: Int
+}
+
 data class RemovedPhoto(
-    val tripId: String,
-    val date: LocalDate,
+    override val tripId: String,
+    override val date: LocalDate,
     val photo: Photo,
-    /** Posição no dia. Uma foto sem hora não teria outra maneira de voltar ao mesmo lugar. */
-    val index: Int,
-)
+    override val index: Int,
+) : Removed
+
+data class RemovedExpense(
+    override val tripId: String,
+    override val date: LocalDate,
+    val expense: Expense,
+    override val index: Int,
+) : Removed
 
 /** Apaga a viagem com tudo o que é dela, para não ficarem fotos esquecidas no telemóvel. */
 fun deleteTrip(tripId: String, store: TripStore, photos: PhotoStore) {
@@ -73,7 +96,7 @@ class MemoryTripStore(
     override fun add(trip: Trip) = savedTrips.update { it + trip }
 
     override fun addPhotos(tripId: String, photos: Map<LocalDate, List<Photo>>) = updateDays(tripId) { days ->
-        photos.entries.fold(days) { all, (date, added) -> all.withDay(date) { (it + added).byTime() } }
+        photos.entries.fold(days) { all, (date, added) -> all.withPhotos(date) { (it + added).byTime() } }
     }
 
     override fun setCaption(tripId: String, fileName: String, caption: String) = updateDays(tripId) { days ->
@@ -86,7 +109,7 @@ class MemoryTripStore(
         val from = days.firstOrNull { day -> day.photos.any { it.fileName == fileName } }
         if (from == null || from.date == date) return@updateDays days
         val photo = from.photos.first { it.fileName == fileName }
-        days.without(fileName).withDay(date) { (it + photo).byTime() }
+        days.without(fileName).withPhotos(date) { (it + photo).byTime() }
     }
 
     override fun removePhoto(tripId: String, fileName: String): RemovedPhoto? {
@@ -96,13 +119,33 @@ class MemoryTripStore(
         return RemovedPhoto(tripId, day.date, day.photos[index], index)
     }
 
-    override fun putBack(removed: RemovedPhoto): Boolean {
+    override fun addExpense(tripId: String, date: LocalDate, expense: Expense) = updateDays(tripId) { days ->
+        days.withExpenses(date) { it + expense }
+    }
+
+    override fun updateExpense(tripId: String, date: LocalDate, expense: Expense) = updateDays(tripId) { days ->
+        val from = days.firstOrNull { day -> day.expenses.any { it.id == expense.id } }
+        when (from?.date) {
+            null -> days
+            date -> days.withExpenses(date) { all -> all.map { if (it.id == expense.id) expense else it } }
+            else -> days.withoutExpense(expense.id).withExpenses(date) { it + expense }
+        }
+    }
+
+    override fun removeExpense(tripId: String, expenseId: String): RemovedExpense? {
+        val day = savedDays.value[tripId].orEmpty().firstOrNull { day -> day.expenses.any { it.id == expenseId } } ?: return null
+        val index = day.expenses.indexOfFirst { it.id == expenseId }
+        updateDays(tripId) { it.withoutExpense(expenseId) }
+        return RemovedExpense(tripId, day.date, day.expenses[index], index)
+    }
+
+    override fun putBack(removed: Removed): Boolean {
         if (savedTrips.value.none { it.id == removed.tripId }) return false
         updateDays(removed.tripId) { days ->
-            days.withDay(removed.date) { photos ->
+            when (removed) {
                 // Entretanto podem ter entrado outras, e por isso ordena-se outra vez.
-                val at = removed.index.coerceAtMost(photos.size)
-                (photos.take(at) + removed.photo + photos.drop(at)).byTime()
+                is RemovedPhoto -> days.withPhotos(removed.date) { it.insert(removed.index, removed.photo).byTime() }
+                is RemovedExpense -> days.withExpenses(removed.date) { it.insert(removed.index, removed.expense) }
             }
         }
         return true
@@ -121,8 +164,22 @@ class MemoryTripStore(
 private fun List<TripDay>.without(fileName: String): List<TripDay> =
     map { day -> day.copy(photos = day.photos.filterNot { it.fileName == fileName }) }.filterNot { it.isEmpty }
 
-/** Muda as fotos de um dia, que se cria se ainda não existir. */
-private fun List<TripDay>.withDay(date: LocalDate, change: (List<Photo>) -> List<Photo>): List<TripDay> {
+private fun List<TripDay>.withoutExpense(id: String): List<TripDay> =
+    map { day -> day.copy(expenses = day.expenses.filterNot { it.id == id }) }.filterNot { it.isEmpty }
+
+private fun List<TripDay>.withPhotos(date: LocalDate, change: (List<Photo>) -> List<Photo>): List<TripDay> =
+    withDay(date) { it.copy(photos = change(it.photos)) }
+
+private fun List<TripDay>.withExpenses(date: LocalDate, change: (List<Expense>) -> List<Expense>): List<TripDay> =
+    withDay(date) { it.copy(expenses = change(it.expenses)) }
+
+/** Muda um dia, que se cria se ainda não existir. */
+private fun List<TripDay>.withDay(date: LocalDate, change: (TripDay) -> TripDay): List<TripDay> {
     val day = firstOrNull { it.date == date } ?: TripDay(date)
-    return filterNot { it.date == date } + day.copy(photos = change(day.photos))
+    return filterNot { it.date == date } + change(day)
+}
+
+private fun <T> List<T>.insert(index: Int, item: T): List<T> {
+    val at = index.coerceAtMost(size)
+    return take(at) + item + drop(at)
 }

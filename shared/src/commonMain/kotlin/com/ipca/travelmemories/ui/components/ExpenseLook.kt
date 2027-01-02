@@ -71,7 +71,7 @@ val ExpenseCategory.label: StringResource
         ExpenseCategory.Other -> Res.string.category_other
     }
 
-private val ExpenseCategory.icon: DrawableResource
+val ExpenseCategory.icon: DrawableResource
     get() = when (this) {
         ExpenseCategory.Food -> Res.drawable.ic_food
         ExpenseCategory.Accommodation -> Res.drawable.ic_accommodation

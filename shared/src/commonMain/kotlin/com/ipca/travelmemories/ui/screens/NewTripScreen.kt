@@ -2,7 +2,7 @@
  * Ecrã "Nova viagem", com os erros dos campos. Os painéis estão no NewTripSheets.kt.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.ui.screens
 
@@ -90,6 +90,7 @@ import com.ipca.travelmemories.resources.currency_change
 import com.ipca.travelmemories.resources.currency_chosen
 import com.ipca.travelmemories.resources.currency_from_destination
 import com.ipca.travelmemories.resources.currency_from_phone
+import com.ipca.travelmemories.resources.currency_option_destination
 import com.ipca.travelmemories.resources.ic_check
 import com.ipca.travelmemories.resources.ic_chevron
 import com.ipca.travelmemories.resources.ic_close
@@ -360,7 +361,7 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
             CurrencySheet(
                 world = world,
                 suggested = suggestedCurrency,
-                fromDestination = country?.currency != null,
+                suggestedDetail = Res.string.currency_option_destination.takeIf { country?.currency != null },
                 current = chosenCurrency ?: suggestedCurrency,
                 // Escolher a sugerida é voltar a seguir o destino.
                 onChoose = { code -> chosenCurrency = code.takeIf { it != suggestedCurrency } },
@@ -380,7 +381,7 @@ private fun World.suggestedFor(countryCurrency: String?): String = countryCurren
 
 /** Os nomes dependem da língua da app, por isso leem-se outra vez quando ela muda. */
 @Composable
-private fun rememberWorld(): World? {
+internal fun rememberWorld(): World? {
     val language = LocalLocale.current
     return produceState<World?>(initialValue = null, language) {
         value = withContext(Dispatchers.Default) { loadWorld() }
