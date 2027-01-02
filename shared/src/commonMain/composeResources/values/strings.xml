@@ -220,4 +220,80 @@
         <item>S</item>
         <item>S</item>
     </string-array>
+    <string name="add_photos_body">Each photo goes to the day it was taken.</string>
+    <string name="add_photos_gallery_body">You can choose several at once.</string>
+    <string name="add_photos_camera_body">The photo also stays in your gallery.</string>
+    <string name="add_photos_originals">The originals stay in your gallery.</string>
+    <string name="add_photos_more">Choose more</string>
+    <string name="add_photos_camera">Take a photo</string>
+    <plurals name="add_photos_sorted">
+        <item quantity="one">%1$d photo, already on its day</item>
+        <item quantity="other">%1$d photos, sorted by day</item>
+    </plurals>
+    <plurals name="add_photos_unsorted">
+        <item quantity="one">%1$d photo to sort</item>
+        <item quantity="other">%1$d photos to sort</item>
+    </plurals>
+    <string name="add_photos_sorted_body">We used the date of each photo. Tap one to change the day or write a caption.</string>
+    <string name="add_photos_unsorted_body">Just pick the day.</string>
+    <plurals name="add_photos_preparing">
+        <item quantity="one">Preparing %1$d photo…</item>
+        <item quantity="other">Preparing %1$d photos…</item>
+    </plurals>
+    <plurals name="add_photos_progress">
+        <item quantity="one">%1$d of %2$d photo ready</item>
+        <item quantity="other">%1$d of %2$d photos ready</item>
+    </plurals>
+    <string name="add_photos_progress_body">The others show up here as they get ready.</string>
+    <plurals name="add_photos_save">
+        <item quantity="one">Save %1$d photo</item>
+        <item quantity="other">Save %1$d photos</item>
+    </plurals>
+    <string name="add_photos_waiting">Preparing the photos…</string>
+    <plurals name="add_photos_unusable">
+        <item quantity="one">%1$d photo could not be used. Choose another one.</item>
+        <item quantity="other">%1$d photos could not be used. Choose other ones.</item>
+    </plurals>
+    <string name="add_photos_not_in_gallery">One photo could not be saved to the gallery. It still stays in the trip.</string>
+    <string name="add_photos_undated">No date</string>
+    <string name="add_photos_undated_ask">What day was it?</string>
+    <string name="add_photos_outside">Outside the trip dates</string>
+    <string name="add_photos_outside_ask">Which day does it go to?</string>
+    <plurals name="add_photos_undated_many">
+        <item quantity="one">%1$d photo with no date</item>
+        <item quantity="other">%1$d photos with no date</item>
+    </plurals>
+    <string name="add_photos_undated_many_ask">What day were they?</string>
+    <plurals name="add_photos_outside_many">
+        <item quantity="one">%1$d photo with no day</item>
+        <item quantity="other">%1$d photos with no day</item>
+    </plurals>
+    <string name="add_photos_outside_many_ask">Which day do they go to?</string>
+    <string name="add_photos_choose">Choose</string>
+    <plurals name="add_photos_day_missing">
+        <item quantity="one">Choose the day for this photo.</item>
+        <item quantity="other">Choose the day for these photos.</item>
+    </plurals>
+    <plurals name="add_photos_same_day">
+        <item quantity="one">%1$d photo goes to that day.</item>
+        <item quantity="other">All %1$d photos go to that day.</item>
+    </plurals>
+    <string name="add_photos_use_day">Use this day</string>
+    <string name="add_photos_photo">Photo %1$d of %2$d</string>
+    <string name="add_photos_edit">change the day or the caption</string>
+    <string name="add_photos_edit_title">Day and caption</string>
+    <string name="add_photos_no_day">No day yet</string>
+    <string name="add_photos_caption">Caption (optional)</string>
+    <string name="add_photos_done">Done</string>
+    <string name="add_photos_remove">Remove photo</string>
+    <plurals name="add_photos_leave">
+        <item quantity="one">This photo will not stay in the trip. The original stays in your gallery.</item>
+        <item quantity="other">These %1$d photos will not stay in the trip. The originals stay in your gallery.</item>
+    </plurals>
+    <string name="add_photos_leave_lost">One photo is not in the gallery. If you leave, it will be lost.</string>
+    <string name="add_photos_leave_stay">Keep adding</string>
+    <string name="photos_here_title">The photos are only on this phone</string>
+    <string name="photos_here_body">If you lose it or switch phones, your texts and expenses come back, but the photos do not.</string>
+    <string name="photos_here_ok">Got it</string>
+    <string name="date_yesterday">Yesterday</string>
 </resources>

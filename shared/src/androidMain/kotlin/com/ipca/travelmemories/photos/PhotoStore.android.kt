@@ -2,7 +2,7 @@
  * Copia, endireita e guarda as fotos no Android.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.photos
 
@@ -64,7 +64,8 @@ internal class AndroidPhotoStore(private val context: Context) : PhotoStore {
 
     override fun keep(photo: Photo): Boolean {
         kept.mkdirs()
-        return File(drafts, photo.fileName).renameTo(File(kept, photo.fileName))
+        val final = File(kept, photo.fileName)
+        return final.exists() || File(drafts, photo.fileName).renameTo(final)
     }
 
     override fun delete(photo: Photo) {

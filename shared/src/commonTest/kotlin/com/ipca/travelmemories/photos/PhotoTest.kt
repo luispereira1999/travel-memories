@@ -2,11 +2,10 @@
  * Testes das regras das fotos e da capa enquanto se preenche uma viagem.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.photos
 
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -43,39 +42,14 @@ class PhotoRulesTest {
     @Test
     fun cameraDatesAreReadAndTheEmptyOnesIgnored() {
         assertEquals(LocalDateTime(2026, 10, 13, 9, 41, 5), parseExifDate("2026:10:13 09:41:05"))
+        assertEquals(LocalDateTime(2026, 10, 13, 0, 51, 26), parseExifDate("2026:10:13 24:51:26"))
         listOf(null, "", "0000:00:00 00:00:00", "    :  :     :  :  ", "ontem").forEach { assertNull(parseExifDate(it)) }
     }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CoverModelTest {
-    /** Guarda só os nomes. Cada foto fica pronta quando o teste disser. */
-    private class FakeStore : PhotoStore {
-        val drafts = mutableSetOf<String>()
-        val kept = mutableSetOf<String>()
-        val pending = mutableMapOf<String, CompletableDeferred<Boolean>>()
-        var inGallery = true
-
-        override suspend fun import(source: PhotoSource): ImportedPhoto? {
-            val works = pending.getOrPut(source.uri) { CompletableDeferred() }.await()
-            if (!works) return null
-            drafts += source.uri
-            return ImportedPhoto(Photo(source.uri), inGallery)
-        }
-
-        override fun keep(photo: Photo) = drafts.remove(photo.fileName).also { if (it) kept += photo.fileName }
-        override fun delete(photo: Photo) {
-            drafts -= photo.fileName
-            kept -= photo.fileName
-        }
-        override fun deleteAllKept() = kept.clear()
-        override fun pathOf(photo: Photo) = photo.fileName.takeIf { it in drafts || it in kept }
-
-        fun finish(name: String, works: Boolean = true) =
-            pending.getOrPut(name) { CompletableDeferred() }.complete(works)
-    }
-
-    private val store = FakeStore()
+    private val store = FakePhotoStore()
     private val model = CoverModel(store, restored = null)
     private fun choose(name: String) = model.choose(PhotoSource(name, fromCamera = false))
 

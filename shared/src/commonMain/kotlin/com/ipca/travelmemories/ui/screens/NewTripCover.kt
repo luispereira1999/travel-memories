@@ -2,24 +2,19 @@
  * Capa do formulário "Nova viagem": escolher, tirar ou retirar a foto.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,6 +46,7 @@ import com.ipca.travelmemories.resources.photo_camera_failed
 import com.ipca.travelmemories.resources.photo_not_in_gallery
 import com.ipca.travelmemories.resources.photo_preparing
 import com.ipca.travelmemories.resources.photo_unusable
+import com.ipca.travelmemories.ui.components.CompactButton
 import com.ipca.travelmemories.ui.components.ErrorText
 import com.ipca.travelmemories.ui.components.NEW_TRIP_COVER_HEIGHT
 import com.ipca.travelmemories.ui.components.NewTripArt
@@ -61,7 +57,6 @@ import com.ipca.travelmemories.ui.theme.LocalAppGradient
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private val CoverShape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp, bottomEnd = 36.dp, bottomStart = 12.dp)
@@ -148,20 +143,13 @@ private fun CoverActions(cover: CoverModel, picker: PhotoPicker) {
 
 /** Tem a cor do fundo do ecrã, para se ver bem tanto no gradiente como em cima de uma foto. */
 @Composable
-private fun CoverButton(text: StringResource, icon: DrawableResource, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier.heightIn(min = 48.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.background,
-            contentColor = MaterialTheme.colorScheme.onBackground,
-        ),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
-    ) {
-        Icon(painterResource(icon), contentDescription = null, Modifier.padding(end = 8.dp).size(20.dp))
-        Text(stringResource(text), style = MaterialTheme.typography.labelMedium)
-    }
-}
+private fun CoverButton(text: StringResource, icon: DrawableResource, onClick: () -> Unit) = CompactButton(
+    text = stringResource(text),
+    onClick = onClick,
+    icon = icon,
+    containerColor = MaterialTheme.colorScheme.background,
+    contentColor = MaterialTheme.colorScheme.onBackground,
+)
 
 @Composable
 private fun CoverNoticeText(notice: CoverNotice) {

@@ -24,16 +24,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.ipca.travelmemories.photos.rememberPhotoPicker
 import com.ipca.travelmemories.photos.rememberPhotoStore
-import com.ipca.travelmemories.resources.Res
-import com.ipca.travelmemories.resources.add_photos_title
-import com.ipca.travelmemories.resources.new_trip_cover_gallery
 import com.ipca.travelmemories.trips.MemoryTripStore
 import com.ipca.travelmemories.trips.Money
 import com.ipca.travelmemories.trips.Trip
@@ -41,11 +36,9 @@ import com.ipca.travelmemories.trips.TripDay
 import com.ipca.travelmemories.trips.TripStore
 import com.ipca.travelmemories.trips.deleteTrip
 import com.ipca.travelmemories.trips.tripPhotos
-import com.ipca.travelmemories.ui.components.HeaderExit
 import com.ipca.travelmemories.ui.readToday
 import com.ipca.travelmemories.ui.rememberToday
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -147,6 +140,9 @@ fun SampleTripScreen(
     onWriteDiary: (LocalDate) -> Unit,
     onAddExpense: (LocalDate) -> Unit,
     onOpenPhoto: (String) -> Unit,
+    /** O dia para onde passar, e o que fazer depois de lá estar. */
+    dayToShow: LocalDate?,
+    onDayShown: () -> Unit,
 ) {
     val trips by SampleTripStore.trips.collectAsState()
     val days by SampleTripStore.days.collectAsState()
@@ -170,31 +166,29 @@ fun SampleTripScreen(
             onAddExpense = onAddExpense,
             onOpenPhoto = onOpenPhoto,
         ),
+        dayToShow = dayToShow,
+        onDayShown = onDayShown,
     )
 }
 
-/** Faz as vezes de "Juntar fotos": as que se escolhem ficam todas no dia que estava à vista. */
 @Composable
-fun SampleAddPhotosScreen(tripId: String, date: LocalDate, onDone: () -> Unit) {
-    val photos = rememberPhotoStore()
-    val scope = rememberCoroutineScope()
-    val picker = rememberPhotoPicker(
-        onPicked = { sources ->
-            scope.launch {
-                val kept = sources.mapNotNull { photos.import(it)?.photo }.filter(photos::keep)
-                if (kept.isNotEmpty()) SampleTripStore.addPhotos(tripId, date, kept)
-                onDone()
-            }
+fun SampleAddPhotosScreen(
+    tripId: String,
+    date: LocalDate,
+    onLeave: () -> Unit,
+    /** Recebe os dias em que ficaram fotos. */
+    onSaved: (Set<LocalDate>) -> Unit,
+) {
+    val trips by SampleTripStore.trips.collectAsState()
+    val trip = trips.firstOrNull { it.id == tripId } ?: return
+    AddPhotosScreen(
+        trip = trip,
+        shownDay = date,
+        onLeave = onLeave,
+        onSave = { photos ->
+            SampleTripStore.addPhotos(tripId, photos)
+            onSaved(photos.keys)
         },
-        onFailed = {},
-        maxPhotos = 10,
-    )
-    PlaceholderScreen(
-        title = Res.string.add_photos_title,
-        exit = HeaderExit.Cancel,
-        onExit = onDone,
-        action = Res.string.new_trip_cover_gallery.takeIf { picker != null },
-        onAction = { picker?.openGallery() },
     )
 }
 

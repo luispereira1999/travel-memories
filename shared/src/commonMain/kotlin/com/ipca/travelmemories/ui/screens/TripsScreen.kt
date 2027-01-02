@@ -608,7 +608,7 @@ private fun SkeletonBar(width: Dp, height: Dp, color: Color) {
 
 /** Opacidade dos blocos enquanto se espera. Fica parada se o sistema tiver o movimento reduzido. */
 @Composable
-private fun skeletonAlpha(): Float {
+internal fun skeletonAlpha(): Float {
     if (!animationsEnabled()) return 1f
     val transition = rememberInfiniteTransition(label = "blocos a carregar")
     return transition.animateFloat(

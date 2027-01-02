@@ -37,6 +37,9 @@ fun totals(expenses: List<Money>, tripCurrency: String): List<Money> =
 fun openingDay(trip: Trip, today: LocalDate): LocalDate =
     if (today in trip.start..trip.end) today else trip.start
 
+/** Para onde passar depois de juntar fotos: o primeiro dia que as recebeu, ou nulo se o que se via é um deles. */
+fun dayAfterAdding(shown: LocalDate, changed: Set<LocalDate>): LocalDate? = if (shown in changed) null else changed.minOrNull()
+
 /** A cidade de um dia. Com várias na viagem, não se sabe em qual se esteve. */
 fun cityOfDay(trip: Trip): String? = trip.cities.singleOrNull()
 

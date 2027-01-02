@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -55,10 +54,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -68,9 +65,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.ipca.travelmemories.photos.Photo
-import com.ipca.travelmemories.photos.rememberPhotoStore
 import com.ipca.travelmemories.resources.Res
 import com.ipca.travelmemories.resources.ic_receipt
 import com.ipca.travelmemories.resources.photo_more
@@ -90,9 +85,13 @@ import com.ipca.travelmemories.trips.Trip
 import com.ipca.travelmemories.trips.TripDay
 import com.ipca.travelmemories.trips.cityOfDay
 import com.ipca.travelmemories.trips.moneyText
+import com.ipca.travelmemories.trips.openingDay
 import com.ipca.travelmemories.trips.totals
 import com.ipca.travelmemories.trips.tripDays
 import com.ipca.travelmemories.ui.components.EmptyDayArt
+import com.ipca.travelmemories.ui.components.MOSAIC_MAX
+import com.ipca.travelmemories.ui.components.PhotoMosaic
+import com.ipca.travelmemories.ui.components.PhotoTile
 import com.ipca.travelmemories.ui.fullDate
 import com.ipca.travelmemories.ui.theme.LocalAppStateColors
 import com.ipca.travelmemories.ui.theme.PhotoVeil
@@ -113,17 +112,20 @@ private const val DAYS_BEFORE = 3
 
 private val DayGap = 5.dp
 private val PhotosHeight = 190.dp
-private val PhotoGap = 6.dp
 private val EmptyDayShape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp, bottomEnd = 36.dp, bottomStart = 12.dp)
 
 /** Os dias ligados por uma linha: a cheio até hoje, a pontos no que falta. */
 @Composable
-internal fun DaysRow(trip: Trip, selected: LocalDate, today: LocalDate, onSelect: (LocalDate) -> Unit) {
-    val state = rememberLazyListState(
-        initialFirstVisibleItemIndex = (tripDays(trip.start, selected) - 1 - DAYS_BEFORE).coerceAtLeast(0),
-    )
+internal fun DaysRow(
+    trip: Trip,
+    /** Nulo enquanto não se escolhe nenhum. */
+    selected: LocalDate?,
+    today: LocalDate,
+    onSelect: (LocalDate) -> Unit,
+) {
+    val index = tripDays(trip.start, selected ?: openingDay(trip, today)) - 1
+    val state = rememberLazyListState(initialFirstVisibleItemIndex = (index - DAYS_BEFORE).coerceAtLeast(0))
     // O dia escolhido fica sempre inteiro à vista, também quando a letra cresce ou o telemóvel roda.
-    val index = tripDays(trip.start, selected) - 1
     LaunchedEffect(index, LocalDensity.current) {
         val layout = snapshotFlow { state.layoutInfo }.first { it.visibleItemsInfo.isNotEmpty() }
         val item = layout.visibleItemsInfo.firstOrNull { it.index == index }
@@ -398,91 +400,34 @@ private fun EmptyDay(isToday: Boolean) {
     }
 }
 
-/** Uma foto ocupa a largura toda, duas ficam lado a lado e a partir daí uma grande e duas pequenas. */
+/** As três primeiras. A terceira diz quantas faltam. */
 @Composable
 private fun DayPhotos(photos: List<Photo>, onOpen: (String) -> Unit) {
-    val outer = 30.dp
-    val inner = 10.dp
-    Row(
-        modifier = Modifier.fillMaxWidth().height(PhotosHeight),
-        horizontalArrangement = Arrangement.spacedBy(PhotoGap),
-    ) {
-        @Composable
-        fun tile(index: Int, shape: Shape, modifier: Modifier, hidden: Int = 0) =
-            PhotoTile(photos[index], index + 1, photos.size, shape, modifier, hidden) { onOpen(photos[index].fileName) }
-
-        if (photos.size == 1) {
-            tile(0, RoundedCornerShape(outer), Modifier.fillMaxSize())
-            return@Row
-        }
-        tile(
-            index = 0,
-            shape = RoundedCornerShape(topStart = outer, topEnd = inner, bottomEnd = inner, bottomStart = outer),
-            modifier = Modifier.weight(if (photos.size == 2) 1f else 1.45f).fillMaxHeight(),
-        )
-        if (photos.size == 2) {
-            tile(
-                index = 1,
-                shape = RoundedCornerShape(topStart = inner, topEnd = outer, bottomEnd = outer, bottomStart = inner),
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-            )
-        } else {
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(PhotoGap)) {
-                tile(
-                    index = 1,
-                    shape = RoundedCornerShape(topStart = inner, topEnd = outer, bottomEnd = inner, bottomStart = inner),
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                )
-                tile(
-                    index = 2,
-                    shape = RoundedCornerShape(topStart = inner, topEnd = inner, bottomEnd = outer, bottomStart = inner),
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    hidden = photos.size - 3,
-                )
-            }
+    PhotoMosaic(photos.size.coerceAtMost(MOSAIC_MAX), PhotosHeight) { index, shape, modifier ->
+        val hidden = if (index == MOSAIC_MAX - 1) photos.size - MOSAIC_MAX else 0
+        PhotoTile(
+            photo = photos[index],
+            label = stringResource(Res.string.trip_open_photo, index + 1, photos.size),
+            shape = shape,
+            modifier = modifier,
+            onClick = { onOpen(photos[index].fileName) },
+        ) {
+            if (hidden > 0) HiddenPhotos(hidden)
         }
     }
 }
 
 @Composable
-private fun PhotoTile(
-    photo: Photo,
-    number: Int,
-    total: Int,
-    shape: Shape,
-    modifier: Modifier,
-    /** Quantas fotos ficam por mostrar atrás desta. */
-    hidden: Int,
-    onClick: () -> Unit,
-) {
-    val label = stringResource(Res.string.trip_open_photo, number, total)
+private fun HiddenPhotos(count: Int) {
     Box(
-        modifier = modifier
-            .clip(shape)
-            // Enquanto a foto não carrega, e se faltar neste telemóvel.
-            .background(LocalAppStateColors.current.skeleton)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = label },
+        modifier = Modifier.fillMaxSize().background(PhotoVeil.copy(alpha = VEIL_AT_TEXT)),
         contentAlignment = Alignment.Center,
     ) {
-        AsyncImage(
-            model = rememberPhotoStore().pathOf(photo),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop,
+        Text(
+            text = stringResource(Res.string.photo_more, count),
+            modifier = Modifier.clearAndSetSemantics {},
+            color = Color.White,
+            style = MaterialTheme.typography.titleLarge,
         )
-        if (hidden > 0) {
-            Box(
-                modifier = Modifier.fillMaxSize().background(PhotoVeil.copy(alpha = VEIL_AT_TEXT)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(Res.string.photo_more, hidden),
-                    modifier = Modifier.clearAndSetSemantics {},
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleLarge,
-                )
-            }
-        }
     }
 }

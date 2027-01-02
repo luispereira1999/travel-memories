@@ -2,7 +2,7 @@
  * Painéis do ecrã "Nova viagem": datas, moeda e sair sem guardar.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.ui.screens
 
@@ -344,15 +344,21 @@ fun CurrencyBadge(code: String) {
 }
 
 @Composable
-fun LeaveSheet(onLeave: () -> Unit, onStay: () -> Unit) {
+fun LeaveSheet(
+    onLeave: () -> Unit,
+    onStay: () -> Unit,
+    /** O que se perde ao sair. */
+    body: String = stringResource(Res.string.leave_body),
+    stay: String = stringResource(Res.string.leave_stay),
+) {
     AppSheet(
         title = stringResource(Res.string.leave_title),
-        body = stringResource(Res.string.leave_body),
+        body = body,
         onDismiss = onStay,
         modifier = Modifier.verticalScroll(rememberScrollState()),
     ) { close ->
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            AppButton(stringResource(Res.string.leave_stay), onClick = close, modifier = Modifier.fillMaxWidth())
+            AppButton(stay, onClick = close, modifier = Modifier.fillMaxWidth())
             AppButton(
                 text = stringResource(Res.string.leave_confirm),
                 onClick = onLeave,

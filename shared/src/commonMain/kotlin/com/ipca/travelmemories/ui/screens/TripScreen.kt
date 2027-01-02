@@ -42,6 +42,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -143,10 +144,18 @@ fun TripScreen(
     days: List<TripDay>,
     actions: TripActions,
     today: LocalDate = rememberToday(),
+    /** Um dia que acabou de receber fotos e que não era o que estava à vista. */
+    dayToShow: LocalDate? = null,
+    onDayShown: () -> Unit = {},
 ) {
     var section by rememberSaveable { mutableStateOf(TripSection.Days) }
     var selectedEpochDay by rememberSaveable { mutableStateOf(openingDay(trip, today).toEpochDays()) }
     val selected = LocalDate.fromEpochDays(selectedEpochDay).coerceIn(trip.start, trip.end)
+    LaunchedEffect(dayToShow) {
+        if (dayToShow == null) return@LaunchedEffect
+        selectedEpochDay = dayToShow.toEpochDays()
+        onDayShown()
+    }
     var openSheet by rememberSaveable { mutableStateOf<TripSheet?>(null) }
     var barHeight by remember { mutableIntStateOf(0) }
     val haptics = LocalHapticFeedback.current

@@ -19,7 +19,7 @@ Estão no link do `CLAUDE.md`, com uma página por zona da app. Cada ecrã é o 
 | | Escrever no diário | `Diario` | editar: `Editar-texto` |
 | | Despesas | `Despesas` | |
 | | Nova despesa | `Nova-despesa` | editar: `Editar-despesa` |
-| Fotos | Juntar fotos | `Fotos` | aviso depois de guardar: `Aviso-copia` |
+| Fotos | Juntar fotos | `Fotos` | acabado de abrir: `Fotos-vazia`; `Fotos-a-preparar`; dia e legenda de uma foto: `Fotos-foto`; um dia para várias: `Fotos-dia`; falta o dia ao guardar: `Fotos-sem-dia`; fotos que falharam: `Fotos-falha`; sair: `Fotos-sair`; aviso depois de guardar: `Aviso-copia` |
 | | Fotos da viagem | `Fotos-viagem` | removida, com "Anular": `Foto-removida`; telemóvel novo: `Fotos-em-falta` |
 | | Ver foto | `Foto` | |
 | Ícone e arranque | Ícone | `Icone`, só um | |
@@ -125,6 +125,20 @@ Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo fica
 - **Apagar viagem:** o título é "Apagar a viagem “Itália”?", com aspas, porque "a Itália" não serve para todos os destinos. Só se diz o que a viagem tem, e a capa conta como foto.
 - **Horas e bateria:** têm um véu da cor do fundo por trás, para se lerem sobre qualquer capa.
 - **Letra grande:** os separadores perdem o desenho e, na barra de baixo, o desenho passa para cima do texto.
+
+### Juntar fotos
+
+- **Dia de cada foto:** o da data dela. Uma foto tirada na hora vai para hoje ou, se a viagem não está a decorrer, para o dia que estava à vista.
+- **Sem data ou fora das datas da viagem:** ficam num cartão coral, no fim. "Escolher" dá o mesmo dia a todas, e tocar numa muda só essa.
+- **Título:** "7 fotos, já por dias". Se nenhuma ficou arrumada, "3 fotos por arrumar".
+- **Ordem:** os dias do mais recente para o mais antigo e, em cada dia, as fotos pela hora. Veem-se todas, com as que passam de três em filas por baixo.
+- **Escolher mais:** até 50 de cada vez. Uma foto já escolhida não se repete.
+- **Dia e legenda:** o que se muda fica logo, sem ser preciso carregar em "Pronto". "Retirar foto" é logo e sem "Anular", como na capa de "Nova viagem".
+- **Guardar:** só quando todas têm dia. Se ainda houver fotos a preparar, o botão espera por elas, e se alguma falhar não se guarda sem a pessoa saber.
+- **Fotos que falharam:** o aviso fica no topo e as outras seguem.
+- **Foto tirada que não chegou à galeria:** a nota por cima do botão passa a dizê-lo, e ao sair avisa-se que se perde.
+- **Sair:** só pergunta se houver fotos.
+- **Ao guardar:** volta à viagem, no dia que estava à vista. Se esse não recebeu fotos, no primeiro que recebeu.
 
 ## Movimento
 

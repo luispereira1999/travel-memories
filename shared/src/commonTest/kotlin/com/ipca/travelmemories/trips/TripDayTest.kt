@@ -11,6 +11,7 @@ import com.ipca.travelmemories.photos.Photo
 import com.ipca.travelmemories.photos.PhotoSource
 import com.ipca.travelmemories.photos.PhotoStore
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -29,6 +30,12 @@ class TripDayTest {
         assertEquals(end, openingDay(trip, end))
         assertEquals(start, openingDay(trip, LocalDate(2027, 4, 2)))
         assertEquals(start, openingDay(trip, LocalDate(2027, 4, 7)))
+    }
+
+    @Test
+    fun afterAddingPhotosTheDayChangesOnlyIfItGotNone() {
+        assertNull(dayAfterAdding(second, setOf(end, second)))
+        assertEquals(second, dayAfterAdding(start, setOf(end, second)))
     }
 
     @Test
@@ -66,20 +73,29 @@ class TripDayTest {
     @Test
     fun photosJoinTheOnesAlreadyInTheDay() {
         val store = MemoryTripStore(listOf(trip), mapOf("a" to listOf(TripDay(start, text = "Sol"))))
-        store.addPhotos("a", start, listOf(Photo("1.jpg")))
-        store.addPhotos("a", start, listOf(Photo("2.jpg")))
-        store.addPhotos("a", end, listOf(Photo("3.jpg")))
+        store.addPhotos("a", mapOf(start to listOf(Photo("1.jpg"))))
+        store.addPhotos("a", mapOf(start to listOf(Photo("2.jpg")), end to listOf(Photo("3.jpg"))))
         val days = store.days.value.getValue("a").associateBy { it.date }
         assertEquals(TripDay(start, listOf(Photo("1.jpg"), Photo("2.jpg")), "Sol"), days[start])
         assertEquals(listOf(Photo("3.jpg")), days[end]?.photos)
     }
 
     @Test
+    fun photosOfADayFollowTheClockWithTheOnesWithoutATimeLast() {
+        val store = MemoryTripStore(listOf(trip))
+        val noon = Photo("meio-dia.jpg", LocalDateTime(2027, 4, 3, 12, 0))
+        val morning = Photo("manhã.jpg", LocalDateTime(2027, 4, 3, 8, 30))
+        store.addPhotos("a", mapOf(start to listOf(Photo("sem hora.jpg"), noon)))
+        store.addPhotos("a", mapOf(start to listOf(morning)))
+        assertEquals(listOf("manhã.jpg", "meio-dia.jpg", "sem hora.jpg"), store.days.value.getValue("a").single().photos.map { it.fileName })
+    }
+
+    @Test
     fun deletingATripLeavesNothingOfItBehind() {
         val other = trip.copy(id = "b", cover = Photo("outra.jpg"))
         val store = MemoryTripStore(listOf(trip, other))
-        store.addPhotos("a", start, listOf(Photo("1.jpg")))
-        store.addPhotos("b", start, listOf(Photo("2.jpg")))
+        store.addPhotos("a", mapOf(start to listOf(Photo("1.jpg"))))
+        store.addPhotos("b", mapOf(start to listOf(Photo("2.jpg"))))
         val photos = Files("capa.jpg", "1.jpg", "outra.jpg", "2.jpg")
 
         deleteTrip("a", store, photos)

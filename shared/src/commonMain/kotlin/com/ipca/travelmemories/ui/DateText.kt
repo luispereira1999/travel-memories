@@ -18,15 +18,19 @@ import com.ipca.travelmemories.resources.date_month_year
 import com.ipca.travelmemories.resources.date_range
 import com.ipca.travelmemories.resources.date_range_same_month
 import com.ipca.travelmemories.resources.date_weekday
+import com.ipca.travelmemories.resources.date_yesterday
 import com.ipca.travelmemories.resources.list_and
 import com.ipca.travelmemories.resources.months_long
 import com.ipca.travelmemories.resources.months_short
+import com.ipca.travelmemories.resources.trip_today
 import com.ipca.travelmemories.resources.weekdays_long
 import com.ipca.travelmemories.resources.weekdays_narrow
 import com.ipca.travelmemories.resources.weekdays_short
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.stringArrayResource
@@ -69,6 +73,18 @@ fun fullDate(date: LocalDate): String {
     val weekday = stringArrayResource(Res.array.weekdays_long).getOrElse(date.dayOfWeek.isoDayNumber - 1) { "" }
     val month = stringArrayResource(Res.array.months_long).getOrElse(date.month.number - 1) { "" }
     return stringResource(Res.string.date_full, weekday, date.day, month)
+}
+
+/** "Hoje, 13 de outubro", "Ontem, 12 de outubro" ou, nos outros dias, como o [fullDate]. */
+@Composable
+fun relativeDate(date: LocalDate, today: LocalDate): String {
+    val word = when (date) {
+        today -> Res.string.trip_today
+        today.minus(1, DateTimeUnit.DAY) -> Res.string.date_yesterday
+        else -> return fullDate(date)
+    }
+    val month = stringArrayResource(Res.array.months_long).getOrElse(date.month.number - 1) { "" }
+    return stringResource(Res.string.date_full, stringResource(word), date.day, month)
 }
 
 /** "T", de terça. */

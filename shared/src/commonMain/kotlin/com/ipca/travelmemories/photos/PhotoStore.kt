@@ -2,7 +2,7 @@
  * Onde a app guarda as cópias das fotos.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.photos
 
@@ -28,7 +28,7 @@ interface PhotoStore {
      */
     suspend fun import(source: PhotoSource): ImportedPhoto?
 
-    /** Passa uma cópia temporária a definitiva. Devolve falso se ela já não existir. */
+    /** Passa uma cópia temporária a definitiva. Se já o era, não faz nada. Devolve falso se ela não existir. */
     fun keep(photo: Photo): Boolean
 
     /** Apaga a cópia da app, temporária ou definitiva. Nunca mexe na galeria. */

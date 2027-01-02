@@ -12,14 +12,17 @@ A **versão antiga** (Android, Fragments e XML, Firebase) está na tag `v1.0` e 
 
 > Escreve o estado, não o histórico. Ao acabar uma tarefa, atualiza a data, tira o que ficou feito e acrescenta o que se descobriu, no mesmo commit. Uma linha por pendente, com o ficheiro e o porquê.
 
-**Em curso:** nada. Estão feitos o ícone, o arranque, as cores das despesas no tema, as transições e os ecrãs "Entrada", "Entrar com email", "Criar conta", "Recuperar acesso" e "As tuas viagens", com os estados deles e respostas ou dados de exemplo. Está também o ecrã "Nova viagem", com a foto de capa da galeria ou da câmara, e o "Viagem, dia a dia", com o menu e o "Apagar viagem". As viagens ainda só ficam em memória.
+**Em curso:** nada. Estão feitos o ícone, o arranque, as cores das despesas no tema, as transições e os ecrãs "Entrada", "Entrar com email", "Criar conta", "Recuperar acesso" e "As tuas viagens", com os estados deles e respostas ou dados de exemplo. Está também o ecrã "Nova viagem", com a foto de capa da galeria ou da câmara, o "Viagem, dia a dia", com o menu e o "Apagar viagem", e o "Juntar fotos". As viagens ainda só ficam em memória.
 
 **Por fazer:**
 
 - Ver num telemóvel os ecrãs de entrar, criar conta e recuperar o acesso, e sentir a vibração quando há um erro. Ver também se, com a conta Google do telemóvel, a palavra-passe se guarda e se preenche: no emulador só se experimentou com um serviço de teste.
 - Ver "Viagem, dia a dia" num telemóvel: com fotos reais, a capa a crescer ao abrir e ao voltar (também com o gesto), e a vibração ao apagar. No emulador só se viu com imagens de teste.
 - Experimentar "Nova viagem" num Android 7 a 9: as datas dependem do "core library desugaring", e a câmara pede autorização para pôr a foto na galeria (`PhotoPicker.android.kt`).
-- Fazer "Juntar fotos" com o que já está em `photos/`: o `rememberPhotoPicker` aceita várias fotos com o `maxPhotos`, o `PhotoStore` copia-as e guarda-as, e o `takenAt` dá o dia de cada uma. Substitui o `SampleAddPhotosScreen`, que põe todas no dia que estava à vista.
+- Ver "Juntar fotos" num telemóvel: com fotos e câmara reais, muitas de uma vez, e a vibração ao guardar e ao faltar o dia. No emulador só se viu com imagens de teste.
+- Quando os dados ficarem guardados, guardar também que já se viu o aviso "As fotos estão só neste telemóvel" (`AppNavigation.kt`): por agora volta a cada arranque.
+- Mostrar a legenda em "Ver foto": já se escreve em "Juntar fotos", mas ainda não se vê em lado nenhum.
+- Fazer subir os ecrãs com X, como diz o movimento em `docs/design.md`: por agora entram da direita, como os outros.
 - Ao fazer "Editar viagem", apagar também o ficheiro da capa que sai, com o `PhotoStore.delete`, e decidir o que acontece aos dias que ficam fora das datas novas: por agora, o que têm deixava de se ver.
 - Fazer os separadores "Fotos" e "Despesas" no `TripScreen.kt`, que só têm o botão de juntar.
 - Dar o aspeto final e dados aos restantes ecrãs, um a um, a partir do design. Em `AppNavigation.kt`, os que usam `PlaceholderScreen` ainda só têm título e botões.

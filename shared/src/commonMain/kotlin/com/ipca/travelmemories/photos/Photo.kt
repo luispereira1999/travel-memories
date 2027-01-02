@@ -2,7 +2,7 @@
  * Uma foto da app e as regras para a cópia que se guarda dela.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.photos
 
@@ -15,6 +15,8 @@ data class Photo(
     val fileName: String,
     /** Quando foi tirada, pelo relógio da câmara. Uma imagem recebida ou capturada do ecrã pode não ter. */
     val takenAt: LocalDateTime? = null,
+    /** O que a pessoa escreveu sobre ela. Vazia quando não escreveu nada. */
+    val caption: String = "",
 )
 
 /** Lado maior da cópia. Chega para o ecrã inteiro e para ampliar um pouco. */
@@ -41,8 +43,11 @@ fun photoSampleSize(width: Int, height: Int): Int {
 
 private val ExifDate = Regex("""(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})""")
 
-/** Lê a data como as câmaras a escrevem, "2026:10:13 09:41:00". Há câmaras que a deixam a zeros. */
+/**
+ * Lê a data como as câmaras a escrevem, "2026:10:13 09:41:00". Há câmaras que a deixam a zeros, e outras que
+ * escrevem 24 na hora a seguir à meia-noite.
+ */
 fun parseExifDate(text: String?): LocalDateTime? {
     val parts = ExifDate.matchEntire(text?.trim().orEmpty())?.groupValues?.drop(1)?.map(String::toInt) ?: return null
-    return runCatching { LocalDateTime(parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]) }.getOrNull()
+    return runCatching { LocalDateTime(parts[0], parts[1], parts[2], if (parts[3] == 24) 0 else parts[3], parts[4], parts[5]) }.getOrNull()
 }

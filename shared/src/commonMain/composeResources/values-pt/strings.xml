@@ -219,4 +219,80 @@
         <item>S</item>
         <item>D</item>
     </string-array>
+    <string name="add_photos_body">Cada foto vai para o dia em que foi tirada.</string>
+    <string name="add_photos_gallery_body">Podes escolher várias de uma vez.</string>
+    <string name="add_photos_camera_body">A foto também fica na tua galeria.</string>
+    <string name="add_photos_originals">As originais continuam na tua galeria.</string>
+    <string name="add_photos_more">Escolher mais</string>
+    <string name="add_photos_camera">Tirar foto</string>
+    <plurals name="add_photos_sorted">
+        <item quantity="one">%1$d foto, já no dia dela</item>
+        <item quantity="other">%1$d fotos, já por dias</item>
+    </plurals>
+    <plurals name="add_photos_unsorted">
+        <item quantity="one">%1$d foto por arrumar</item>
+        <item quantity="other">%1$d fotos por arrumar</item>
+    </plurals>
+    <string name="add_photos_sorted_body">Usámos a data de cada foto. Toca numa para mudar o dia ou escrever uma legenda.</string>
+    <string name="add_photos_unsorted_body">Falta só escolher o dia.</string>
+    <plurals name="add_photos_preparing">
+        <item quantity="one">A preparar %1$d foto…</item>
+        <item quantity="other">A preparar %1$d fotos…</item>
+    </plurals>
+    <plurals name="add_photos_progress">
+        <item quantity="one">%1$d de %2$d foto pronta</item>
+        <item quantity="other">%1$d de %2$d fotos prontas</item>
+    </plurals>
+    <string name="add_photos_progress_body">As outras aparecem aqui à medida que ficam prontas.</string>
+    <plurals name="add_photos_save">
+        <item quantity="one">Guardar %1$d foto</item>
+        <item quantity="other">Guardar %1$d fotos</item>
+    </plurals>
+    <string name="add_photos_waiting">A preparar as fotos…</string>
+    <plurals name="add_photos_unusable">
+        <item quantity="one">Não foi possível usar %1$d foto. Escolhe outra.</item>
+        <item quantity="other">Não foi possível usar %1$d fotos. Escolhe outras.</item>
+    </plurals>
+    <string name="add_photos_not_in_gallery">Há uma foto que não foi possível guardar na galeria. Na viagem fica na mesma.</string>
+    <string name="add_photos_undated">Sem data</string>
+    <string name="add_photos_undated_ask">Em que dia foi?</string>
+    <string name="add_photos_outside">Fora das datas da viagem</string>
+    <string name="add_photos_outside_ask">Em que dia fica?</string>
+    <plurals name="add_photos_undated_many">
+        <item quantity="one">%1$d foto sem data</item>
+        <item quantity="other">%1$d fotos sem data</item>
+    </plurals>
+    <string name="add_photos_undated_many_ask">Em que dia foram?</string>
+    <plurals name="add_photos_outside_many">
+        <item quantity="one">%1$d foto sem dia</item>
+        <item quantity="other">%1$d fotos sem dia</item>
+    </plurals>
+    <string name="add_photos_outside_many_ask">Em que dia ficam?</string>
+    <string name="add_photos_choose">Escolher</string>
+    <plurals name="add_photos_day_missing">
+        <item quantity="one">Escolhe o dia desta foto.</item>
+        <item quantity="other">Escolhe o dia destas fotos.</item>
+    </plurals>
+    <plurals name="add_photos_same_day">
+        <item quantity="one">%1$d foto fica nesse dia.</item>
+        <item quantity="other">As %1$d fotos ficam todas nesse dia.</item>
+    </plurals>
+    <string name="add_photos_use_day">Usar este dia</string>
+    <string name="add_photos_photo">Foto %1$d de %2$d</string>
+    <string name="add_photos_edit">mudar o dia ou a legenda</string>
+    <string name="add_photos_edit_title">Dia e legenda</string>
+    <string name="add_photos_no_day">Ainda sem dia</string>
+    <string name="add_photos_caption">Legenda (opcional)</string>
+    <string name="add_photos_done">Pronto</string>
+    <string name="add_photos_remove">Retirar foto</string>
+    <plurals name="add_photos_leave">
+        <item quantity="one">Esta foto não fica na viagem. A original continua na tua galeria.</item>
+        <item quantity="other">Estas %1$d fotos não ficam na viagem. As originais continuam na tua galeria.</item>
+    </plurals>
+    <string name="add_photos_leave_lost">Há uma foto que não ficou na galeria. Se saíres, perde-se.</string>
+    <string name="add_photos_leave_stay">Continuar a juntar</string>
+    <string name="photos_here_title">As fotos estão só neste telemóvel</string>
+    <string name="photos_here_body">Se o perderes ou trocares, os textos e as despesas voltam, mas as fotos não.</string>
+    <string name="photos_here_ok">Percebi</string>
+    <string name="date_yesterday">Ontem</string>
 </resources>

@@ -8,6 +8,7 @@ package com.ipca.travelmemories.trips
 
 import com.ipca.travelmemories.photos.Photo
 import com.ipca.travelmemories.photos.PhotoStore
+import com.ipca.travelmemories.photos.byTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,7 +24,8 @@ interface TripStore {
 
     fun add(trip: Trip)
 
-    fun addPhotos(tripId: String, date: LocalDate, photos: List<Photo>)
+    /** Junta as fotos aos dias que a viagem já tem, por ordem de hora. */
+    fun addPhotos(tripId: String, photos: Map<LocalDate, List<Photo>>)
 
     /** Tira a viagem e os dias dela. Os ficheiros das fotos ficam: ver [deleteTrip]. */
     fun remove(tripId: String)
@@ -49,10 +51,13 @@ class MemoryTripStore(
 
     override fun add(trip: Trip) = savedTrips.update { it + trip }
 
-    override fun addPhotos(tripId: String, date: LocalDate, photos: List<Photo>) = savedDays.update { all ->
-        val (sameDay, others) = all[tripId].orEmpty().partition { it.date == date }
-        val day = sameDay.firstOrNull() ?: TripDay(date)
-        all + (tripId to others + day.copy(photos = day.photos + photos))
+    override fun addPhotos(tripId: String, photos: Map<LocalDate, List<Photo>>) = savedDays.update { all ->
+        val before = all[tripId].orEmpty()
+        val changed = photos.map { (date, added) ->
+            val day = before.firstOrNull { it.date == date } ?: TripDay(date)
+            day.copy(photos = (day.photos + added).byTime())
+        }
+        all + (tripId to before.filterNot { it.date in photos } + changed)
     }
 
     override fun remove(tripId: String) {
