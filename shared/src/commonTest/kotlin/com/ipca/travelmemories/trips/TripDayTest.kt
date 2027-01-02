@@ -35,7 +35,7 @@ class TripDayTest {
 
     @Test
     fun afterAddingPhotosTheDayChangesOnlyIfItGotNone() {
-        assertNull(dayAfterAdding(second, setOf(end, second)))
+        assertEquals(second, dayAfterAdding(second, setOf(end, second)))
         assertEquals(second, dayAfterAdding(start, setOf(end, second)))
     }
 

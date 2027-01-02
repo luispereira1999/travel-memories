@@ -20,7 +20,7 @@ Estão no link do `CLAUDE.md`, com uma página por zona da app. Cada ecrã é o 
 | | Despesas | `Despesas` | |
 | | Nova despesa | `Nova-despesa` | editar: `Editar-despesa` |
 | Fotos | Juntar fotos | `Fotos` | acabado de abrir: `Fotos-vazia`; `Fotos-a-preparar`; dia e legenda de uma foto: `Fotos-foto`; um dia para várias: `Fotos-dia`; falta o dia ao guardar: `Fotos-sem-dia`; fotos que falharam: `Fotos-falha`; sair: `Fotos-sair`; aviso depois de guardar: `Aviso-copia` |
-| | Fotos da viagem | `Fotos-viagem` | removida, com "Anular": `Foto-removida`; telemóvel novo: `Fotos-em-falta` |
+| | Fotos da viagem | `Fotos-viagem` | ainda sem fotos: `Fotos-viagem-vazia`; removida, com "Anular": `Foto-removida`; telemóvel novo: `Fotos-em-falta` |
 | | Ver foto | `Foto` | sem legenda: `Foto-sem-legenda`; foto deitada: `Foto-deitada`; escrever a legenda: `Foto-legenda`; mudar o dia: `Foto-dia`; removida, com "Anular" no dia a dia: `Viagem-foto-removida` |
 | Ícone e arranque | Ícone | `Icone`, só um | |
 | | Arranque | `Arranque` | |
@@ -139,6 +139,15 @@ Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo fica
 - **Foto tirada que não chegou à galeria:** a nota por cima do botão passa a dizê-lo, e ao sair avisa-se que se perde.
 - **Sair:** só pergunta se houver fotos.
 - **Ao guardar:** volta à viagem, no dia que estava à vista. Se esse não recebeu fotos, no primeiro que recebeu.
+
+### Fotos da viagem
+
+- **Cabeçalho:** só "Dias" tem a capa. "Fotos" e "Despesas" têm o cabeçalho pequeno, que desliza com o resto.
+- **Dias:** só os que têm fotos, do mais recente para o mais antigo. A capa não entra, porque não é de nenhum dia.
+- **Filas:** de três fotos, ou de duas para nenhuma ficar sozinha: 4 são 2 + 2, e 7 são 3 + 2 + 2. Com três ou mais, o dia mais recente abre com uma foto grande.
+- **Juntar fotos:** uma foto tirada na hora, numa viagem que não está a decorrer, vai para o dia escolhido em "Dias". Ao guardar, a lista vai para o dia que recebeu fotos.
+- **Ao voltar de "Ver foto":** a lista só se mexe se a última foto vista não estiver à vista.
+- **Anular:** a barra fica por baixo do botão "Juntar fotos", e a lista vai até à foto que voltou.
 
 ### Ver foto
 

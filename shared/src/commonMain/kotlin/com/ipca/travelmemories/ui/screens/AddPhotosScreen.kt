@@ -561,11 +561,17 @@ private fun NoteText(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+/** O dia e quantas fotos tem. Se não couberem lado a lado, o número passa para baixo. */
 @Composable
-private fun DayTitle(day: LocalDate, count: Int, today: LocalDate) {
+internal fun DayTitle(
+    day: LocalDate,
+    count: Int,
+    today: LocalDate,
+    arrangement: Arrangement.Horizontal = Arrangement.spacedBy(8.dp),
+) {
     FlowRow(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp).semantics(mergeDescendants = true) { heading() },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = arrangement,
     ) {
         Text(relativeDate(day, today), Modifier.alignByBaseline(), style = MaterialTheme.typography.titleLarge)
         Text(
@@ -583,7 +589,7 @@ private fun DayPhotosRow(row: PhotosRow.Photos, onEdit: (NewPhoto) -> Unit) {
         NewPhotoTile(row.photos[index], row.from + index + 1, row.inDay, shape, modifier, onEdit)
     }
     when {
-        row.from > 0 -> PhotoRow(row.photos.size, RowHeight, tile)
+        row.from > 0 -> PhotoRow(row.photos.size, RowHeight, tile = tile)
         else -> PhotoMosaic(row.photos.size, if (row.photos.size == 2) PairHeight else MosaicHeight, tile)
     }
 }

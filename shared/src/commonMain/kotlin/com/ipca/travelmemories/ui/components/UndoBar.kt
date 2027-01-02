@@ -9,8 +9,10 @@ package com.ipca.travelmemories.ui.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
@@ -56,8 +58,11 @@ fun UndoBar(visible: Boolean, title: String, body: String, onUndo: () -> Unit, m
     AnimatedVisibility(
         visibleState = state,
         modifier = modifier,
-        enter = slideInVertically(tween(BAR_MILLIS)) { it } + fadeIn(tween(BAR_MILLIS)),
-        exit = slideOutVertically(tween(BAR_MILLIS)) { it } + fadeOut(tween(BAR_MILLIS)),
+        enter = slideInVertically(tween(BAR_MILLIS)) { it } + fadeIn(tween(BAR_MILLIS)) +
+            // O que está por cima sobe e desce com ela, sem saltar.
+            expandVertically(tween(BAR_MILLIS), clip = false),
+        exit = slideOutVertically(tween(BAR_MILLIS)) { it } + fadeOut(tween(BAR_MILLIS)) +
+            shrinkVertically(tween(BAR_MILLIS), clip = false),
     ) {
         val colors = MaterialTheme.colorScheme
         Surface(

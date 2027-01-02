@@ -38,6 +38,7 @@ import com.ipca.travelmemories.resources.expense_title
 import com.ipca.travelmemories.resources.profile_sign_out
 import com.ipca.travelmemories.resources.profile_title
 import com.ipca.travelmemories.resources.trip_edit
+import com.ipca.travelmemories.trips.TripFocus
 import com.ipca.travelmemories.trips.dayAfterAdding
 import com.ipca.travelmemories.ui.LocalCoverTransition
 import com.ipca.travelmemories.ui.components.ButtonKind
@@ -57,7 +58,6 @@ import com.ipca.travelmemories.ui.screens.SampleTripsScreen
 import com.ipca.travelmemories.ui.screens.SignInScreen
 import com.ipca.travelmemories.ui.screens.SignUpScreen
 import com.ipca.travelmemories.ui.screens.WelcomeScreen
-import kotlinx.datetime.LocalDate
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -76,8 +76,8 @@ fun AppNavigation() {
     val navigator = remember(backStack) { Navigator(backStack) }
     // A viagem acabada de criar, até a lista a mostrar.
     var newTripId by remember { mutableStateOf<String?>(null) }
-    // O dia que recebeu fotos, ou o da última foto vista, até a viagem o mostrar.
-    var dayToShow by remember { mutableStateOf<LocalDate?>(null) }
+    // O dia que recebeu fotos, ou a última foto vista, até a viagem o mostrar.
+    var focus by remember { mutableStateOf<TripFocus?>(null) }
     var photosNotice by rememberSaveable { mutableStateOf(PhotosNotice.NotYet) }
     ForgetLostPhotos()
     val photoStore = rememberPhotoStore()
@@ -86,8 +86,8 @@ fun AppNavigation() {
     val news = News(
         tripId = newTripId,
         onTrip = { newTripId = it },
-        day = dayToShow,
-        onDay = { dayToShow = it },
+        focus = focus,
+        onFocus = { focus = it },
         onPhotosSaved = { if (photosNotice == PhotosNotice.NotYet) photosNotice = PhotosNotice.Open },
     )
     SharedTransitionLayout {
@@ -105,8 +105,8 @@ private enum class PhotosNotice { NotYet, Open, Seen }
 private class News(
     val tripId: String?,
     val onTrip: (String?) -> Unit,
-    val day: LocalDate?,
-    val onDay: (LocalDate?) -> Unit,
+    val focus: TripFocus?,
+    val onFocus: (TripFocus?) -> Unit,
     val onPhotosSaved: () -> Unit,
 )
 
@@ -201,10 +201,10 @@ private fun Screen(route: AppRoute, navigator: Navigator, news: News, removal: P
             onWriteDiary = { navigator.open(AppRoute.DiaryEntry(route.tripId, it)) },
             onAddExpense = { navigator.open(AppRoute.NewExpense(route.tripId, it)) },
             onOpenPhoto = { navigator.open(AppRoute.Photo(route.tripId, it)) },
-            dayToShow = news.day,
-            onDayShown = { news.onDay(null) },
+            focus = news.focus,
+            onFocusShown = { news.onFocus(null) },
             removal = removal,
-            onPutBack = news.onDay,
+            onPutBack = news.onFocus,
         )
 
         is AppRoute.EditTrip -> PlaceholderScreen(
@@ -218,7 +218,7 @@ private fun Screen(route: AppRoute, navigator: Navigator, news: News, removal: P
             date = route.date,
             onLeave = navigator::back,
             onSaved = { days ->
-                news.onDay(dayAfterAdding(route.date, days))
+                news.onFocus(TripFocus(dayAfterAdding(route.date, days)))
                 news.onPhotosSaved()
                 navigator.back()
             },
@@ -229,7 +229,7 @@ private fun Screen(route: AppRoute, navigator: Navigator, news: News, removal: P
             photoId = route.photoId,
             removal = removal,
             onBack = navigator::back,
-            onShown = news.onDay,
+            onShown = news.onFocus,
         )
 
         is AppRoute.DiaryEntry -> PlaceholderScreen(

@@ -165,6 +165,9 @@
         <item quantity="other">Faltam %1$d dias</item>
     </plurals>
     <string name="trip_open_photo">Ver foto %1$d de %2$d</string>
+    <string name="trip_open_photo_named">Ver foto: %1$s</string>
+    <string name="trip_no_photos">Ainda sem fotos</string>
+    <string name="trip_no_photos_body">Junta as primeiras. Cada uma vai para o dia em que foi tirada.</string>
     <string name="trip_more">Mais opções: editar ou apagar viagem</string>
     <string name="trip_details">%1$s\u00A0· %2$s</string>
     <string name="trip_today">Hoje</string>

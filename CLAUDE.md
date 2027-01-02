@@ -12,7 +12,7 @@ A **versão antiga** (Android, Fragments e XML, Firebase) está na tag `v1.0` e 
 
 > Escreve o estado, não o histórico. Ao acabar uma tarefa, atualiza a data, tira o que ficou feito e acrescenta o que se descobriu, no mesmo commit. Uma linha por pendente, com o ficheiro e o porquê.
 
-**Em curso:** nada. Estão feitos o ícone, o arranque, as cores das despesas no tema, as transições e os ecrãs "Entrada", "Entrar com email", "Criar conta", "Recuperar acesso" e "As tuas viagens", com os estados deles e respostas ou dados de exemplo. Está também o ecrã "Nova viagem", com a foto de capa da galeria ou da câmara, o "Viagem, dia a dia", com o menu e o "Apagar viagem", o "Juntar fotos" e o "Ver foto", com a legenda, o dia e o remover com "Anular". As viagens ainda só ficam em memória.
+**Em curso:** nada. Estão feitos o ícone, o arranque, as cores das despesas no tema, as transições e os ecrãs "Entrada", "Entrar com email", "Criar conta", "Recuperar acesso" e "As tuas viagens", com os estados deles e respostas ou dados de exemplo. Está também o ecrã "Nova viagem", com a foto de capa da galeria ou da câmara, o "Viagem, dia a dia", com o menu e o "Apagar viagem", o separador "Fotos", o "Juntar fotos" e o "Ver foto", com a legenda, o dia e o remover com "Anular". As viagens ainda só ficam em memória.
 
 **Por fazer:**
 
@@ -21,12 +21,14 @@ A **versão antiga** (Android, Fragments e XML, Firebase) está na tag `v1.0` e 
 - Experimentar "Nova viagem" num Android 7 a 9: as datas dependem do "core library desugaring", e a câmara pede autorização para pôr a foto na galeria (`PhotoPicker.android.kt`).
 - Ver "Juntar fotos" num telemóvel: com fotos e câmara reais, muitas de uma vez, e a vibração ao guardar e ao faltar o dia. No emulador só se viu com imagens de teste.
 - Quando os dados ficarem guardados, guardar também que já se viu o aviso "As fotos estão só neste telemóvel" (`AppNavigation.kt`): por agora volta a cada arranque.
+- Ver o separador "Fotos" num telemóvel: com fotos reais, muitas de uma vez, a deslizar depressa, e a foto a voltar ao lugar dela depois de se passar para outra. No emulador só se viu com imagens de teste.
+- Fazer o estado "Fotos em falta", de um telemóvel novo (`Fotos-em-falta` no design), quando houver login e Firestore: por agora, uma foto que falte é um bloco liso (`PhotoMosaic.kt`).
 - Ver "Ver foto" num telemóvel: com fotos reais, a foto a crescer e a voltar (também com o gesto), deslizar para os lados e para baixo, e a vibração ao remover. No emulador só se viu com imagens de teste.
 - Ampliar a foto com dois dedos em "Ver foto" (`PhotoScreen.kt`): não está no design, e falta decidir como se junta ao deslizar.
 - Quando os dados ficarem guardados, apagar ao arrancar as cópias que já não são de nenhuma viagem: se o sistema fechar a app nos 8 segundos do "Anular" (`PhotoRemoval.kt`), a cópia da foto removida fica esquecida.
 - Fazer subir os ecrãs com X, como diz o movimento em `docs/design.md`: por agora entram da direita, como os outros.
 - Ao fazer "Editar viagem", apagar também o ficheiro da capa que sai, com o `PhotoStore.delete`, e decidir o que acontece aos dias que ficam fora das datas novas: por agora, o que têm deixava de se ver.
-- Fazer os separadores "Fotos" e "Despesas" no `TripScreen.kt`, que só têm o botão de juntar. Em "Fotos", ligar cada foto a "Ver foto" com o `sharedPhoto`, para ela crescer a partir da grelha.
+- Fazer o separador "Despesas" no `TripScreen.kt`, que só tem o botão de juntar.
 - Dar o aspeto final e dados aos restantes ecrãs, um a um, a partir do design. Em `AppNavigation.kt`, os que usam `PlaceholderScreen` ainda só têm título e botões.
 - Pôr a foto da entrada em `composeResources/drawable/` e usá-la no `WelcomeScreen.kt` e no `SignInScreen.kt`, onde está uma cor lisa à espera dela. A licença tem de dar para um repositório público.
 - Tirar o `SampleTrips.kt` quando houver dados: leva as viagens de exemplo, a fila de botões que serve para ver cada estado no telemóvel, o sítio onde ficam as viagens criadas e o `ForgetLostPhotos`, que com dados a sério apagava as fotos antes de as viagens carregarem. Os dados entram pelo `TripStore.kt`.

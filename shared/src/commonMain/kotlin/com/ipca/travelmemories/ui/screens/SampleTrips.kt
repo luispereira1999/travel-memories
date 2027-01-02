@@ -34,6 +34,7 @@ import com.ipca.travelmemories.trips.MemoryTripStore
 import com.ipca.travelmemories.trips.Money
 import com.ipca.travelmemories.trips.Trip
 import com.ipca.travelmemories.trips.TripDay
+import com.ipca.travelmemories.trips.TripFocus
 import com.ipca.travelmemories.trips.TripPhoto
 import com.ipca.travelmemories.trips.TripStore
 import com.ipca.travelmemories.trips.deleteTrip
@@ -144,12 +145,12 @@ fun SampleTripScreen(
     onWriteDiary: (LocalDate) -> Unit,
     onAddExpense: (LocalDate) -> Unit,
     onOpenPhoto: (String) -> Unit,
-    /** O dia para onde passar, e o que fazer depois de lá estar. */
-    dayToShow: LocalDate?,
-    onDayShown: () -> Unit,
+    /** O que mostrar ao voltar, e o que fazer depois de estar à vista. */
+    focus: TripFocus?,
+    onFocusShown: () -> Unit,
     removal: PhotoRemoval,
-    /** Recebe o dia da foto que voltou. */
-    onPutBack: (LocalDate) -> Unit,
+    /** Recebe a foto que voltou e o dia dela. */
+    onPutBack: (TripFocus) -> Unit,
 ) {
     val trips by SampleTripStore.trips.collectAsState()
     val days by SampleTripStore.days.collectAsState()
@@ -173,11 +174,11 @@ fun SampleTripScreen(
             onAddExpense = onAddExpense,
             onOpenPhoto = onOpenPhoto,
         ),
-        dayToShow = dayToShow,
-        onDayShown = onDayShown,
+        focus = focus,
+        onFocusShown = onFocusShown,
         photoRemoved = removal.pending?.tripId == tripId,
         onUndoRemove = {
-            removal.pending?.let { onPutBack(it.date) }
+            removal.pending?.let { onPutBack(TripFocus(it.date, it.photo.fileName)) }
             removal.undo()
         },
     )
@@ -189,7 +190,7 @@ fun SamplePhotoScreen(
     photoId: String,
     removal: PhotoRemoval,
     onBack: () -> Unit,
-    onShown: (LocalDate) -> Unit,
+    onShown: (TripFocus) -> Unit,
 ) {
     val trips by SampleTripStore.trips.collectAsState()
     val days by SampleTripStore.days.collectAsState()

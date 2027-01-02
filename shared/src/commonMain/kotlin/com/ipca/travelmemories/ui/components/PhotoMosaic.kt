@@ -46,7 +46,7 @@ private val Inner = 10.dp
 @Composable
 fun PhotoMosaic(count: Int, height: Dp, tile: @Composable (index: Int, shape: Shape, modifier: Modifier) -> Unit) {
     if (count < MOSAIC_MAX) {
-        PhotoRow(count, height, tile)
+        PhotoRow(count, height, tile = tile)
         return
     }
     Row(Modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(PhotoGap)) {
@@ -59,21 +59,40 @@ fun PhotoMosaic(count: Int, height: Dp, tile: @Composable (index: Int, shape: Sh
     }
 }
 
-/** Fotos lado a lado, todas da mesma largura. */
+/** Quantas fotos leva cada fila: três, ou duas onde for preciso para nenhuma ficar sozinha. */
+fun photosPerRow(count: Int): List<Int> = when {
+    count <= 0 -> emptyList()
+    count <= MOSAIC_MAX -> listOf(count)
+    count % MOSAIC_MAX == 1 -> List(count / MOSAIC_MAX - 1) { MOSAIC_MAX } + listOf(2, 2)
+    count % MOSAIC_MAX == 2 -> List(count / MOSAIC_MAX) { MOSAIC_MAX } + 2
+    else -> List(count / MOSAIC_MAX) { MOSAIC_MAX }
+}
+
+/** Fotos lado a lado, todas da mesma largura. Numa grelha de várias filas, só as pontas dela são bem redondas. */
 @Composable
-fun PhotoRow(count: Int, height: Dp, tile: @Composable (index: Int, shape: Shape, modifier: Modifier) -> Unit) {
+fun PhotoRow(
+    count: Int,
+    height: Dp,
+    isTop: Boolean = true,
+    isBottom: Boolean = true,
+    tile: @Composable (index: Int, shape: Shape, modifier: Modifier) -> Unit,
+) {
     Row(Modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(PhotoGap)) {
         repeat(count) { index ->
-            tile(index, rowShape(index == 0, index == count - 1), Modifier.weight(1f).fillMaxHeight())
+            tile(index, rowShape(index == 0, index == count - 1, isTop, isBottom), Modifier.weight(1f).fillMaxHeight())
         }
     }
 }
 
-/** Só os cantos de fora da fila são bem redondos. */
-private fun rowShape(isFirst: Boolean, isLast: Boolean): Shape {
-    val start = if (isFirst) Outer else Inner
-    val end = if (isLast) Outer else Inner
-    return RoundedCornerShape(topStart = start, topEnd = end, bottomEnd = end, bottomStart = start)
+/** Só os cantos de fora são bem redondos. */
+private fun rowShape(isFirst: Boolean, isLast: Boolean, isTop: Boolean = true, isBottom: Boolean = true): Shape {
+    fun corner(isOuter: Boolean) = if (isOuter) Outer else Inner
+    return RoundedCornerShape(
+        topStart = corner(isFirst && isTop),
+        topEnd = corner(isLast && isTop),
+        bottomEnd = corner(isLast && isBottom),
+        bottomStart = corner(isFirst && isBottom),
+    )
 }
 
 @Composable

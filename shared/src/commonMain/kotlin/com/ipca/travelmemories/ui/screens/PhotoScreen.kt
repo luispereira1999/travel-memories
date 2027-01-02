@@ -88,6 +88,7 @@ import com.ipca.travelmemories.resources.photo_remove
 import com.ipca.travelmemories.resources.trip_day_in
 import com.ipca.travelmemories.resources.trip_day_number
 import com.ipca.travelmemories.trips.Trip
+import com.ipca.travelmemories.trips.TripFocus
 import com.ipca.travelmemories.trips.TripPhoto
 import com.ipca.travelmemories.trips.tripDays
 import com.ipca.travelmemories.ui.aboveSharedPhoto
@@ -99,6 +100,7 @@ import com.ipca.travelmemories.ui.rememberToday
 import com.ipca.travelmemories.ui.sharedPhoto
 import com.ipca.travelmemories.ui.theme.LocalAppStateColors
 import com.ipca.travelmemories.ui.timeText
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -106,7 +108,6 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 
 /** A parte da altura que é da foto. Com a letra grande fica menos, para o texto e os botões caberem. */
 private const val PHOTO_HEIGHT = 0.65f
@@ -127,8 +128,8 @@ private enum class PhotoSheet { Caption, Day }
 /** O que se pode fazer a uma foto, sempre pelo nome do ficheiro. */
 class PhotoActions(
     val onBack: () -> Unit,
-    /** O dia da foto à vista, que é onde a viagem fica ao voltar. */
-    val onShown: (LocalDate) -> Unit,
+    /** A foto à vista, que é onde a viagem fica ao voltar. */
+    val onShown: (TripFocus) -> Unit,
     val onCaption: (String, String) -> Unit,
     val onDay: (String, LocalDate) -> Unit,
     val onRemove: (String) -> Unit,
@@ -154,7 +155,8 @@ fun PhotoScreen(
     }
     LaunchedEffect(photos) { if (!pager.isScrollInProgress && pager.currentPage != index) pager.scrollToPage(index) }
     val onShown by rememberUpdatedState(actions.onShown)
-    LaunchedEffect(shown.date) { onShown(shown.date) }
+    val focus = TripFocus(shown.date, shown.photo.fileName)
+    LaunchedEffect(focus) { onShown(focus) }
 
     var openSheet by rememberSaveable { mutableStateOf<PhotoSheet?>(null) }
     val haptics = LocalHapticFeedback.current

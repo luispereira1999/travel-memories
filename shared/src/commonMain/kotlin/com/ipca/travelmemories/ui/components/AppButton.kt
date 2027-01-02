@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.ipca.travelmemories.resources.Res
+import com.ipca.travelmemories.resources.ic_plus
 import com.ipca.travelmemories.ui.animationsEnabled
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -114,4 +118,25 @@ fun CompactButton(
         if (icon != null) Icon(painterResource(icon), contentDescription = null, Modifier.padding(end = 8.dp).size(20.dp))
         Text(text, style = MaterialTheme.typography.labelMedium)
     }
+}
+
+/** O botão coral que flutua por cima de um ecrã, para criar uma viagem ou juntar fotos. */
+@Composable
+fun FloatingCreateButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    ExtendedFloatingActionButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 62.dp),
+        shape = RoundedCornerShape(22.dp),
+        containerColor = colors.tertiary,
+        contentColor = colors.onTertiary,
+    ) {
+        PlusIcon()
+        Text(text, Modifier.padding(start = 10.dp), style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+fun PlusIcon() {
+    Icon(painterResource(Res.drawable.ic_plus), contentDescription = null, Modifier.size(24.dp))
 }

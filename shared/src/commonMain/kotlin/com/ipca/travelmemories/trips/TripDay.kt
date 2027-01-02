@@ -48,8 +48,11 @@ fun totals(expenses: List<Money>, tripCurrency: String): List<Money> =
 fun openingDay(trip: Trip, today: LocalDate): LocalDate =
     if (today in trip.start..trip.end) today else trip.start
 
-/** Para onde passar depois de juntar fotos: o primeiro dia que as recebeu, ou nulo se o que se via é um deles. */
-fun dayAfterAdding(shown: LocalDate, changed: Set<LocalDate>): LocalDate? = if (shown in changed) null else changed.minOrNull()
+/** O que a viagem mostra ao voltar a ela: um dia e, se for o caso, uma foto dele, pelo nome do ficheiro. */
+data class TripFocus(val date: LocalDate, val fileName: String? = null)
+
+/** O dia a mostrar depois de juntar fotos: o que se via, se recebeu alguma, ou o primeiro que as recebeu. */
+fun dayAfterAdding(shown: LocalDate, changed: Set<LocalDate>): LocalDate = if (shown in changed) shown else changed.minOrNull() ?: shown
 
 /** A cidade de um dia. Com várias na viagem, não se sabe em qual se esteve. */
 fun cityOfDay(trip: Trip): String? = trip.cities.singleOrNull()

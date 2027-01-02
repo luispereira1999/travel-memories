@@ -102,6 +102,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -113,7 +114,7 @@ private const val DAYS_BEFORE = 3
 
 private val DayGap = 5.dp
 private val PhotosHeight = 190.dp
-private val EmptyDayShape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp, bottomEnd = 36.dp, bottomStart = 12.dp)
+private val EmptyShape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp, bottomEnd = 36.dp, bottomStart = 12.dp)
 
 /** Os dias ligados por uma linha: a cheio até hoje, a pontos no que falta. */
 @Composable
@@ -295,7 +296,12 @@ internal fun DayContent(
             DayHeading(trip, day.date, today)
             if (day.expenses.isNotEmpty()) SpentButton(totals(day.expenses, trip.currency), onOpenExpenses)
         }
-        if (day.isEmpty) EmptyDay(isToday = day.date == today)
+        if (day.isEmpty) {
+            EmptyCard(
+                title = if (day.date == today) Res.string.trip_day_empty_today else Res.string.trip_day_empty,
+                body = Res.string.trip_day_empty_body,
+            )
+        }
         if (day.photos.isNotEmpty()) DayPhotos(day.photos, onOpenPhoto)
         if (day.text.isNotBlank()) {
             Text(
@@ -372,14 +378,15 @@ private fun SpentButton(totals: List<Money>, onClick: () -> Unit) {
     }
 }
 
+/** O convite de quando ainda não há nada, num dia ou nas fotos da viagem. */
 @Composable
-private fun EmptyDay(isToday: Boolean) {
+internal fun EmptyCard(title: StringResource, body: StringResource) {
     val colors = MaterialTheme.colorScheme
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 272.dp)
-            .clip(EmptyDayShape)
+            .clip(EmptyShape)
             .background(colors.secondaryContainer),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -389,11 +396,11 @@ private fun EmptyDay(isToday: Boolean) {
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
-                text = stringResource(if (isToday) Res.string.trip_day_empty_today else Res.string.trip_day_empty),
+                text = stringResource(title),
                 style = MaterialTheme.typography.headlineSmall,
             )
             Text(
-                text = stringResource(Res.string.trip_day_empty_body),
+                text = stringResource(body),
                 color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )

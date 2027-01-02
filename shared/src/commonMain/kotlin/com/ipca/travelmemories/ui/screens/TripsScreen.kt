@@ -40,8 +40,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -72,7 +70,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ipca.travelmemories.resources.Res
 import com.ipca.travelmemories.resources.ic_plane
-import com.ipca.travelmemories.resources.ic_plus
 import com.ipca.travelmemories.resources.trips_day_of
 import com.ipca.travelmemories.resources.trips_days_away
 import com.ipca.travelmemories.resources.trips_empty_body
@@ -93,8 +90,10 @@ import com.ipca.travelmemories.ui.animationsEnabled
 import com.ipca.travelmemories.ui.components.AppButton
 import com.ipca.travelmemories.ui.components.ButtonKind
 import com.ipca.travelmemories.ui.components.EmptyTripsArt
+import com.ipca.travelmemories.ui.components.FloatingCreateButton
 import com.ipca.travelmemories.ui.components.OfflineBanner
 import com.ipca.travelmemories.ui.components.Plane
+import com.ipca.travelmemories.ui.components.PlusIcon
 import com.ipca.travelmemories.ui.components.ScreenTitle
 import com.ipca.travelmemories.ui.components.TripChip
 import com.ipca.travelmemories.ui.components.TripCover
@@ -154,7 +153,8 @@ fun TripsScreen(
             }
         }
         if (state is TripsState.Ready) {
-            NewTripButton(
+            FloatingCreateButton(
+                text = stringResource(Res.string.trips_new),
                 onClick = onCreateTrip,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
@@ -575,30 +575,6 @@ private fun TripItem(trip: Trip, height: Dp, shape: Shape, cards: TripCards) {
             )
         }
     }
-}
-
-@Composable
-private fun NewTripButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    ExtendedFloatingActionButton(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 62.dp),
-        shape = RoundedCornerShape(22.dp),
-        containerColor = colors.tertiary,
-        contentColor = colors.onTertiary,
-    ) {
-        PlusIcon()
-        Text(
-            text = stringResource(Res.string.trips_new),
-            modifier = Modifier.padding(start = 10.dp),
-            style = MaterialTheme.typography.labelLarge,
-        )
-    }
-}
-
-@Composable
-private fun PlusIcon() {
-    Icon(painterResource(Res.drawable.ic_plus), contentDescription = null, Modifier.size(24.dp))
 }
 
 @Composable
