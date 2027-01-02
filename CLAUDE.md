@@ -21,7 +21,7 @@ A **versão antiga** (Android, Fragments e XML, Firebase) está na tag `v1.0` e 
 - Experimentar "Nova viagem" num Android 7 a 9: as datas dependem do "core library desugaring", e a câmara pede autorização para pôr a foto na galeria (`PhotoPicker.android.kt`).
 - Ver "Juntar fotos" num telemóvel: com fotos e câmara reais, muitas de uma vez, e a vibração ao guardar e ao faltar o dia. No emulador só se viu com imagens de teste.
 - Quando os dados ficarem guardados, guardar também que já se viu o aviso "As fotos estão só neste telemóvel" (`AppNavigation.kt`): por agora volta a cada arranque.
-- Ver o separador "Fotos" num telemóvel: com fotos reais, muitas de uma vez, a deslizar depressa, e a foto a voltar ao lugar dela depois de se passar para outra. No emulador só se viu com imagens de teste.
+- Ver o separador "Fotos" num telemóvel: com fotos reais, se desliza sem engasgos com muitas, e como soa no TalkBack. No emulador o resto já se viu, com 188 imagens de teste, mas a fluidez não se consegue avaliar lá.
 - Fazer o estado "Fotos em falta", de um telemóvel novo (`Fotos-em-falta` no design), quando houver login e Firestore: por agora, uma foto que falte é um bloco liso (`PhotoMosaic.kt`).
 - Ver "Ver foto" num telemóvel: com fotos reais, a foto a crescer e a voltar (também com o gesto), deslizar para os lados e para baixo, e a vibração ao remover. No emulador só se viu com imagens de teste.
 - Ampliar a foto com dois dedos em "Ver foto" (`PhotoScreen.kt`): não está no design, e falta decidir como se junta ao deslizar.
