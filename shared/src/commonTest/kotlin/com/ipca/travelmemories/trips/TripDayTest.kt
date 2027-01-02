@@ -160,6 +160,7 @@ class TripDayTest {
         override fun keep(photo: Photo) = false
         override fun delete(photo: Photo) { names -= photo.fileName }
         override fun deleteAllKept() = names.clear()
+        override fun deleteAll() = names.clear()
         override fun pathOf(photo: Photo) = photo.fileName.takeIf { it in names }
     }
 }

@@ -7,17 +7,9 @@
  */
 package com.ipca.travelmemories.ui.screens
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -27,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.ipca.travelmemories.photos.rememberPhotoStore
 import com.ipca.travelmemories.trips.Expense
 import com.ipca.travelmemories.trips.ExpenseCategory
@@ -163,6 +154,15 @@ private enum class SampleCase(val label: String, val trips: List<Trip>) {
     Offline("Sem internet", SamplePast + Italy);
 
     fun shows(trip: Trip): Boolean = trip.id !in SampleIds || trips.any { it.id == trip.id }
+}
+
+private var sampleCase by mutableStateOf(SampleCase.InProgress)
+
+/** As viagens do caso escolhido, com as criadas. */
+@Composable
+internal fun sampleTripsShown(): List<Trip> {
+    val trips by SampleTripStore.trips.collectAsState()
+    return trips.filter(sampleCase::shows)
 }
 
 @Composable
@@ -397,35 +397,20 @@ fun SampleTripsScreen(
     newTripId: String?,
     onNewTripShown: () -> Unit,
 ) {
-    val trips by SampleTripStore.trips.collectAsState()
+    val trips = sampleTripsShown()
     val today = rememberToday()
-    var case by rememberSaveable { mutableStateOf(SampleCase.InProgress) }
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         if (SHOW_STATE_SWITCH) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                SampleCase.entries.forEach { option ->
-                    FilterChip(
-                        selected = option == case,
-                        onClick = { case = option },
-                        label = { Text(option.label) },
-                    )
-                }
-            }
+            SampleChips(SampleCase.entries, sampleCase, { it.label }) { sampleCase = it }
         }
         TripsScreen(
-            state = if (case == SampleCase.Loading) TripsState.Loading else tripsState(trips.filter(case::shows), today),
-            profileInitial = "L",
+            state = if (sampleCase == SampleCase.Loading) TripsState.Loading else tripsState(trips, today),
+            profileInitial = SampleProfile.initial,
             onOpenProfile = onOpenProfile,
             onCreateTrip = onCreateTrip,
             onOpenTrip = onOpenTrip,
             modifier = Modifier.weight(1f),
-            offline = case == SampleCase.Offline,
+            offline = sampleCase == SampleCase.Offline,
             today = today,
             newTripId = newTripId,
             onNewTripShown = onNewTripShown,

@@ -2,11 +2,10 @@
  * Tema da app: cores, cantos, letras e movimento.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.LocalAutofillHighlightBrush
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -14,6 +13,7 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
@@ -26,12 +26,16 @@ private val AppShapes = Shapes(
     extraLarge = RoundedCornerShape(40.dp),
 )
 
+/** Se a app está no escuro, que pode não ser o mesmo que o telemóvel: ver o "Appearance". */
+val LocalDarkTheme = staticCompositionLocalOf { false }
+
 @Composable
 fun AppTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(
+        LocalDarkTheme provides darkTheme,
         LocalAppGradient provides if (darkTheme) DarkGradient else LightGradient,
         LocalExpenseColors provides if (darkTheme) DarkExpenseColors else LightExpenseColors,
         LocalAppStateColors provides if (darkTheme) DarkStateColors else LightStateColors,

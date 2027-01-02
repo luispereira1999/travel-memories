@@ -30,13 +30,12 @@ import com.ipca.travelmemories.access.AccessForm
 import com.ipca.travelmemories.access.AccessViewModel
 import com.ipca.travelmemories.photos.rememberPhotoStore
 import com.ipca.travelmemories.resources.Res
-import com.ipca.travelmemories.resources.profile_sign_out
-import com.ipca.travelmemories.resources.profile_title
+import com.ipca.travelmemories.resources.profile_edit
+import com.ipca.travelmemories.resources.profile_password
 import com.ipca.travelmemories.trips.Removal
 import com.ipca.travelmemories.trips.TripFocus
 import com.ipca.travelmemories.trips.dayAfterAdding
 import com.ipca.travelmemories.ui.LocalCoverTransition
-import com.ipca.travelmemories.ui.components.ButtonKind
 import com.ipca.travelmemories.ui.components.HeaderExit
 import com.ipca.travelmemories.ui.screens.ForgetLostPhotos
 import com.ipca.travelmemories.ui.screens.PhotosOnlyHereSheet
@@ -49,6 +48,7 @@ import com.ipca.travelmemories.ui.screens.SampleDiaryScreen
 import com.ipca.travelmemories.ui.screens.SampleEditTripScreen
 import com.ipca.travelmemories.ui.screens.SampleExpenseScreen
 import com.ipca.travelmemories.ui.screens.SamplePhotoScreen
+import com.ipca.travelmemories.ui.screens.SampleProfile
 import com.ipca.travelmemories.ui.screens.SampleTripScreen
 import com.ipca.travelmemories.ui.screens.SampleTripStore
 import com.ipca.travelmemories.ui.screens.SampleTripsScreen
@@ -249,14 +249,15 @@ private fun Screen(
         is AppRoute.NewExpense -> ExpenseFrame(route.tripId, route.date, null, navigator, news, removal)
         is AppRoute.EditExpense -> ExpenseFrame(route.tripId, null, route.expenseId, navigator, news, removal)
 
-        AppRoute.Profile -> PlaceholderScreen(
-            title = Res.string.profile_title,
-            exit = HeaderExit.Back,
-            onExit = navigator::back,
-            action = Res.string.profile_sign_out,
-            actionKind = ButtonKind.Secondary,
-            onAction = { navigator.restartAt(AppRoute.Welcome) },
+        AppRoute.Profile -> SampleProfile.Screen(
+            onBack = navigator::back,
+            onEdit = { navigator.open(AppRoute.EditAccount) },
+            onPassword = { navigator.open(AppRoute.ChangePassword) },
+            onSignedOut = { navigator.restartAt(AppRoute.Welcome) },
         )
+
+        AppRoute.EditAccount -> PlaceholderScreen(Res.string.profile_edit, HeaderExit.Cancel, navigator::back)
+        AppRoute.ChangePassword -> PlaceholderScreen(Res.string.profile_password, HeaderExit.Cancel, navigator::back)
     }
 }
 

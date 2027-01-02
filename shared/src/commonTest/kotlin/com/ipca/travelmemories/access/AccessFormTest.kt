@@ -1,8 +1,8 @@
 /**
- * Testes das regras de entrar, criar conta e recuperar o acesso.
+ * Testes das regras de entrar, criar conta, recuperar o acesso e apagar a conta.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.access
 
@@ -76,6 +76,28 @@ class AccessFormTest {
         assertEquals(AccessIssue.WrongCredentials, attempt.issueAt(AccessField.Password, input))
         assertNull(attempt.issueAt(AccessField.Password, AccessInput(email = email, password = "certa")))
         assertNull(attempt.issueAt(AccessField.Password, AccessInput(email = "outro@exemplo.pt", password = "errada")))
+    }
+
+    @Test
+    fun deletingAsksOnlyForThePassword() {
+        assertEquals(listOf<AccessIssue?>(AccessIssue.PasswordEmpty), issues(AccessForm.DeleteAccount, AccessInput()))
+        val input = AccessInput(password = "errada")
+        assertEquals(listOf<AccessIssue?>(null), issues(AccessForm.DeleteAccount, input))
+        assertEquals(
+            listOf<AccessIssue?>(AccessIssue.WrongPassword),
+            issues(AccessForm.DeleteAccount, input, AccessFailure.WrongCredentials),
+        )
+    }
+
+    @Test
+    fun deletingAGoogleAccountAsksForNothing() {
+        assertNull(AccessAttempt(AccessForm.DeleteGoogleAccount, AccessInput()).firstWrongField)
+    }
+
+    @Test
+    fun theInitialComesFromTheNameOrTheEmail() {
+        assertEquals("L", Account(" luís", email, SignInMethod.Email).initial)
+        assertEquals("L", Account(" ", email, SignInMethod.Google).initial)
     }
 
     @Test

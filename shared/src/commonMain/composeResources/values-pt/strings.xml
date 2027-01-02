@@ -26,7 +26,6 @@
     <string name="diary_save">Guardar</string>
     <string name="expense_title">Nova despesa</string>
     <string name="expense_save">Guardar despesa</string>
-    <string name="profile_title">Perfil</string>
     <string name="profile_sign_out">Terminar sessão</string>
     <string name="welcome_photos_note">As fotos ficam contigo: no telemóvel e, se quiseres, no teu Google Drive.</string>
     <string name="welcome_legal">Ao continuares, aceitas os %1$s e a %2$s.</string>
@@ -365,4 +364,43 @@
     <string name="diary_restore">Repor o texto guardado</string>
     <string name="diary_remove">Remover texto</string>
     <string name="diary_removed">Texto removido</string>
+    <string name="access_wrong_password">A palavra-passe não está certa.</string>
+    <plurals name="profile_trips">
+        <item quantity="one">%1$d viagem</item>
+        <item quantity="other">%1$d viagens</item>
+    </plurals>
+    <plurals name="profile_countries">
+        <item quantity="one">%1$d país</item>
+        <item quantity="other">%1$d países</item>
+    </plurals>
+    <string name="profile_trips_and_countries">%1$s, %2$s</string>
+    <string name="profile_no_trips">Ainda sem viagens</string>
+    <string name="profile_edit">Editar nome e email</string>
+    <string name="profile_drive">Cópia no Google Drive</string>
+    <string name="profile_drive_off">As fotos estão só neste telemóvel</string>
+    <string name="profile_drive_none_yet">Ainda sem nenhuma cópia</string>
+    <string name="profile_drive_today">Última cópia hoje, %1$s</string>
+    <string name="profile_drive_yesterday">Última cópia ontem, %1$s</string>
+    <string name="profile_drive_on">Última cópia a %1$s, %2$s</string>
+    <string name="profile_appearance">Aspeto</string>
+    <string name="profile_appearance_automatic">Automático</string>
+    <string name="profile_appearance_light">Claro</string>
+    <string name="profile_appearance_dark">Escuro</string>
+    <string name="profile_language">Idioma</string>
+    <string name="profile_language_name">Português</string>
+    <string name="profile_password">Mudar palavra-passe</string>
+    <string name="profile_delete">Apagar conta</string>
+    <string name="profile_delete_body">Apaga também as viagens e as fotos da app</string>
+    <string name="delete_account_title">Apagar a tua conta?</string>
+    <string name="delete_account_loses">Não dá para anular. Desaparecem:</string>
+    <plurals name="delete_account_trips">
+        <item quantity="one">A tua viagem, com textos e despesas</item>
+        <item quantity="other">As tuas %1$d viagens, com textos e despesas</item>
+    </plurals>
+    <string name="delete_account_photos">As cópias das fotos guardadas na app</string>
+    <string name="delete_account_drive">A cópia no teu Google Drive</string>
+    <string name="delete_account_gallery">As originais ficam na tua galeria</string>
+    <string name="delete_account_password">Confirma com a tua palavra-passe</string>
+    <string name="delete_account_google">A seguir, confirmas com a tua conta Google.</string>
+    <string name="delete_account_sending">A apagar…</string>
 </resources>

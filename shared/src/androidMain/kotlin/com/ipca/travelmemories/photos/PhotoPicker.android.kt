@@ -2,7 +2,7 @@
  * Abre no Android o seletor de fotos do sistema e a app de câmara.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.photos
 
@@ -105,7 +105,9 @@ private fun rememberGallery(
     }
 
 /** A pasta tem de ser a do res/xml/camera_paths.xml. */
-private fun cameraFile(context: Context, name: String) = File(File(context.cacheDir, "camera"), name)
+internal fun cameraFolder(context: Context) = File(context.cacheDir, "camera")
+
+private fun cameraFile(context: Context, name: String) = File(cameraFolder(context), name)
 
 internal fun canWriteToGallery(context: Context): Boolean =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ||

@@ -27,7 +27,6 @@
     <string name="diary_save">Save</string>
     <string name="expense_title">New expense</string>
     <string name="expense_save">Save expense</string>
-    <string name="profile_title">Profile</string>
     <string name="profile_sign_out">Sign out</string>
     <string name="welcome_photos_note">Your photos stay with you: on the phone and, if you want, in your own Google Drive.</string>
     <string name="welcome_legal">By continuing, you accept the %1$s and the %2$s.</string>
@@ -366,4 +365,43 @@
     <string name="diary_restore">Restore the saved text</string>
     <string name="diary_remove">Remove text</string>
     <string name="diary_removed">Text removed</string>
+    <string name="access_wrong_password">That password isn’t right.</string>
+    <plurals name="profile_trips">
+        <item quantity="one">%1$d trip</item>
+        <item quantity="other">%1$d trips</item>
+    </plurals>
+    <plurals name="profile_countries">
+        <item quantity="one">%1$d country</item>
+        <item quantity="other">%1$d countries</item>
+    </plurals>
+    <string name="profile_trips_and_countries">%1$s, %2$s</string>
+    <string name="profile_no_trips">No trips yet</string>
+    <string name="profile_edit">Edit name and email</string>
+    <string name="profile_drive">Google Drive backup</string>
+    <string name="profile_drive_off">Your photos are only on this phone</string>
+    <string name="profile_drive_none_yet">No backup yet</string>
+    <string name="profile_drive_today">Last backup today %1$s</string>
+    <string name="profile_drive_yesterday">Last backup yesterday %1$s</string>
+    <string name="profile_drive_on">Last backup on %1$s %2$s</string>
+    <string name="profile_appearance">Appearance</string>
+    <string name="profile_appearance_automatic">Automatic</string>
+    <string name="profile_appearance_light">Light</string>
+    <string name="profile_appearance_dark">Dark</string>
+    <string name="profile_language">Language</string>
+    <string name="profile_language_name">English</string>
+    <string name="profile_password">Change password</string>
+    <string name="profile_delete">Delete account</string>
+    <string name="profile_delete_body">Also deletes your trips and the photos in the app</string>
+    <string name="delete_account_title">Delete your account?</string>
+    <string name="delete_account_loses">This can’t be undone. You will lose:</string>
+    <plurals name="delete_account_trips">
+        <item quantity="one">Your trip, with its texts and expenses</item>
+        <item quantity="other">Your %1$d trips, with their texts and expenses</item>
+    </plurals>
+    <string name="delete_account_photos">The photo copies saved in the app</string>
+    <string name="delete_account_drive">The backup in your Google Drive</string>
+    <string name="delete_account_gallery">The originals stay in your gallery</string>
+    <string name="delete_account_password">Confirm with your password</string>
+    <string name="delete_account_google">Next, you confirm with your Google account.</string>
+    <string name="delete_account_sending">Deleting…</string>
 </resources>

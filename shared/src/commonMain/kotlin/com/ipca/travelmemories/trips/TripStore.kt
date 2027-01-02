@@ -74,6 +74,9 @@ interface TripStore {
 
     /** Tira a viagem e os dias dela. Os ficheiros das fotos ficam: ver [deleteTrip]. */
     fun remove(tripId: String)
+
+    /** Tira todas as viagens, com os dias e os rascunhos. Os ficheiros das fotos ficam: ver [deleteEverything]. */
+    fun clear()
 }
 
 /** O que se tirou de um dia. */
@@ -111,6 +114,12 @@ fun deleteTrip(tripId: String, store: TripStore, photos: PhotoStore) {
     val copies = tripPhotos(trip, store.days.value[tripId].orEmpty())
     store.remove(tripId)
     copies.forEach(photos::delete)
+}
+
+/** Apaga deste telemóvel tudo o que é da conta. As fotos da galeria não se mexem. */
+fun deleteEverything(store: TripStore, photos: PhotoStore) {
+    store.clear()
+    photos.deleteAll()
 }
 
 /** Guarda as alterações a uma viagem e só depois apaga a capa que saiu, para nunca ficar uma viagem sem o ficheiro dela. */
@@ -268,6 +277,12 @@ class MemoryTripStore(
         savedTrips.update { trips -> trips.filterNot { it.id == tripId } }
         savedDays.update { it - tripId }
         drafts.keys.removeAll { it.first == tripId }
+    }
+
+    override fun clear() {
+        savedTrips.value = emptyList()
+        savedDays.value = emptyMap()
+        drafts.clear()
     }
 }
 

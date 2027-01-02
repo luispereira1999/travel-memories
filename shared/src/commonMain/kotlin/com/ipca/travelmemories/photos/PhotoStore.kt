@@ -37,6 +37,9 @@ interface PhotoStore {
     /** Apaga todas as cópias definitivas. */
     fun deleteAllKept()
 
+    /** Ao apagar a conta: todas as cópias, também as temporárias que tenham ficado esquecidas. */
+    fun deleteAll()
+
     /** Caminho do ficheiro, ou nulo se não existir neste telemóvel. */
     fun pathOf(photo: Photo): String?
 }

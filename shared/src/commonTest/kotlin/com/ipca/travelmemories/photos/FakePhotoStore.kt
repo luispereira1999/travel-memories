@@ -31,6 +31,10 @@ internal class FakePhotoStore : PhotoStore {
         kept -= photo.fileName
     }
     override fun deleteAllKept() = kept.clear()
+    override fun deleteAll() {
+        drafts.clear()
+        kept.clear()
+    }
     override fun pathOf(photo: Photo) = photo.fileName.takeIf { it in drafts || it in kept }
 
     fun finish(name: String, works: Boolean = true) =

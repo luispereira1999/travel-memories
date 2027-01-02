@@ -2,7 +2,7 @@
  * Pedidos de acesso à conta. É aqui que o Firebase se vai ligar.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.access
 
@@ -14,4 +14,10 @@ interface AccessService {
 
     /** Se não houver conta com este email, responde como se tivesse corrido bem. */
     suspend fun sendRecovery(email: String): AccessFailure?
+
+    /**
+     * Apaga a conta e tudo o que está na internet: textos, despesas e a cópia no Drive. Só responde que correu bem
+     * quando já não resta nada. Sem palavra-passe, a pessoa confirma com o Google.
+     */
+    suspend fun deleteAccount(password: String?): AccessFailure?
 }

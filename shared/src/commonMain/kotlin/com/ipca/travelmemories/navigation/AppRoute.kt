@@ -26,6 +26,8 @@ sealed interface AppRoute : NavKey {
     @Serializable data object Trips : AppRoute
     @Serializable data object NewTrip : AppRoute
     @Serializable data object Profile : AppRoute
+    @Serializable data object EditAccount : AppRoute
+    @Serializable data object ChangePassword : AppRoute
     @Serializable data class Trip(val tripId: String) : AppRoute
     @Serializable data class EditTrip(val tripId: String) : AppRoute
 

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Só até ao Android 9: a partir do 10, pôr uma foto na galeria não precisa de autorização. -->
     <uses-permission
@@ -11,11 +12,15 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.TravelMemories.Splash">
+        android:theme="@style/Theme.TravelMemories.Splash"
+        tools:targetApi="tiramisu">
 
+        <!-- O Compose muda as cores sozinho: com "uiMode", escolher o aspeto não recomeça o ecrã. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="uiMode"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

@@ -48,7 +48,7 @@ Dez cores não se distinguem entre si, sobretudo para quem é daltónico. Por is
 - Ícone sobre a cor: `#FFFFFF` no claro, `#06201E` no escuro.
 - Cada grupo tem também uma forma: pentágono no Alojamento, bolacha na Alimentação, quatro pontas no Transporte, quadrado redondo nas Atividades e círculo nas Outras.
 - A barra mantém sempre a ordem da tabela, com um espaço entre partes. O nome e o valor de cada grupo estão sempre à vista, e as partes a zero não aparecem.
-- O coral fica só para criar e para o que é de agora: o dia de hoje e a viagem a decorrer.
+- O coral fica só para criar e para o que é de agora: o dia de hoje e a viagem a decorrer. A única exceção é a bolacha da inicial, no "Perfil".
 
 ## Outras cores
 
@@ -91,6 +91,7 @@ Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo fica
 | Palavra-passe vazia ou curta | Criar conta, na palavra-passe | Usa 8 caracteres ou mais. |
 | Dados errados | Entrar, na palavra-passe | O email ou a palavra-passe não estão certos. |
 | Email já usado | Criar conta, no email | Já há uma conta com este email. Entra ou usa outro. |
+| Palavra-passe errada | Apagar conta, na palavra-passe | A palavra-passe não está certa. |
 | Falha do servidor | Os três, por cima do botão | Não foi possível ligar ao servidor. Tenta daqui a pouco. |
 | Demasiadas tentativas | Os três, por cima do botão | Demasiadas tentativas. Espera uns minutos e tenta outra vez. |
 
@@ -98,6 +99,18 @@ Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo fica
 - **A enviar:** o botão mostra um indicador e diz "A entrar…", "A criar conta…" ou "A enviar…". Não aceita outro toque. Com o movimento reduzido fica só o texto.
 - **Enviar outra vez:** passa a "Email enviado" e fica parado 30 segundos.
 - **Foto de "Entrar":** fica com a altura que o formulário deixa livre. Se for pouca, com letra grande ou teclado aberto, desaparece.
+
+### Perfil e Apagar conta
+
+- **Viagens e países:** contam todas as viagens, mas só os países das que já começaram. Um destino que não é um país, como "Açores", não conta. Sem nenhum país, ficam só as viagens.
+- **Nome comprido ou letra grande:** o nome e o email passam para baixo da inicial, para nenhuma palavra se partir.
+- **Cópia no Google Drive:** se a app ainda não a tiver, a parte dela não aparece. Desligada, diz "As fotos estão só neste telemóvel".
+- **Aspeto:** muda logo e fica guardado. "Automático" segue o telemóvel. Se as três palavras não couberem lado a lado, ficam umas por baixo das outras.
+- **Idioma:** abre a página do idioma da app nas definições do sistema. Só existe a partir do Android 13: antes disso, a linha não aparece e a app segue o telemóvel.
+- **Quem entrou com Google:** não vê "Mudar palavra-passe" e, ao apagar a conta, lê "A seguir, confirmas com a tua conta Google."
+- **O que desaparece:** só se diz o que a conta tem. Sem nada, fica só "Não dá para anular."
+- **A apagar:** o botão diz "A apagar…" e o painel não se fecha. As viagens e as fotos da app só se apagam depois de o servidor confirmar, e depois volta à entrada.
+- **Mensagens:** as de "Entrar". A de sem internet fica por cima do campo.
 
 ### Nova viagem
 
@@ -233,7 +246,7 @@ Mostra de onde as coisas vêm e para onde vão. Nunca faz esperar: a pessoa pode
 | Quando | Tipo no Compose |
 | --- | --- |
 | Guardar viagem, fotos, despesa ou texto | `Confirm` |
-| Remover | `ContextClick` |
+| Remover, e apagar uma viagem ou a conta | `ContextClick` |
 | Erro ao carregar no botão | `Reject` |
 
 Só se sente com a vibração ao toque ligada nas definições do telemóvel. A app respeita essa escolha e não a contorna.

@@ -1,8 +1,8 @@
 /**
- * Peças comuns aos ecrãs de entrar, criar conta e recuperar o acesso.
+ * Peças comuns aos ecrãs de entrar, criar conta, recuperar o acesso e apagar a conta.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.ui.screens
 
@@ -57,6 +57,7 @@ import com.ipca.travelmemories.resources.access_password_short
 import com.ipca.travelmemories.resources.access_server_error
 import com.ipca.travelmemories.resources.access_too_many_attempts
 import com.ipca.travelmemories.resources.access_wrong_credentials
+import com.ipca.travelmemories.resources.access_wrong_password
 import com.ipca.travelmemories.ui.components.AppTextField
 import com.ipca.travelmemories.ui.components.ErrorText
 import com.ipca.travelmemories.ui.components.OfflineBanner
@@ -72,6 +73,7 @@ private val AccessIssue.message: StringResource
         AccessIssue.PasswordEmpty -> Res.string.access_password_empty
         AccessIssue.PasswordShort -> Res.string.access_password_short
         AccessIssue.WrongCredentials -> Res.string.access_wrong_credentials
+        AccessIssue.WrongPassword -> Res.string.access_wrong_password
     }
 
 /** Mensagem a mostrar por baixo de um campo, ou nada se já foi corrigido. */
@@ -81,7 +83,13 @@ fun AccessViewModel.errorAt(field: AccessField, now: AccessInput): String? =
 
 /** Ao falhar, vibra e leva a pessoa ao primeiro campo com erro. Ao correr bem, avança. */
 @Composable
-fun AccessEffects(model: AccessViewModel, focus: Map<AccessField, FocusRequester>, onSuccess: () -> Unit) {
+fun AccessEffects(
+    model: AccessViewModel,
+    focus: Map<AccessField, FocusRequester>,
+    onSuccess: () -> Unit,
+    /** Perguntar se quer guardar a palavra-passe. Não faz sentido depois de apagar a conta. */
+    savesPassword: Boolean = true,
+) {
     val haptics = LocalHapticFeedback.current
     val autofill = LocalAutofillManager.current
     val currentOnSuccess by rememberUpdatedState(onSuccess)
@@ -96,7 +104,7 @@ fun AccessEffects(model: AccessViewModel, focus: Map<AccessField, FocusRequester
     LaunchedEffect(model.succeeded) {
         if (!model.succeeded) return@LaunchedEffect
         // É isto que faz o telemóvel perguntar se quer guardar a palavra-passe.
-        autofill?.commit()
+        if (savesPassword) autofill?.commit() else autofill?.cancel()
         model.successHandled()
         currentOnSuccess()
     }

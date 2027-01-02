@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Idiomas que o sistema deixa escolher para a app, do Android 13 em diante. Os mesmos do composeResources. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="pt-PT" />
+    <locale android:name="en" />
+</locale-config>

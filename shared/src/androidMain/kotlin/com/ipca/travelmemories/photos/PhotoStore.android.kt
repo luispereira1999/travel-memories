@@ -77,6 +77,12 @@ internal class AndroidPhotoStore(private val context: Context) : PhotoStore {
         kept.deleteRecursively()
     }
 
+    override fun deleteAll() {
+        deleteAllKept()
+        drafts.deleteRecursively()
+        cameraFolder(context).deleteRecursively()
+    }
+
     override fun pathOf(photo: Photo): String? =
         listOf(kept, drafts).map { File(it, photo.fileName) }.firstOrNull(File::exists)?.path
 

@@ -242,7 +242,7 @@ private fun ContentsLines(contents: TripContents, iconColor: Color) {
 }
 
 @Composable
-private fun ContentLine(icon: DrawableResource, text: String, iconColor: Color) {
+internal fun ContentLine(icon: DrawableResource, text: String, iconColor: Color) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(icon), contentDescription = null, Modifier.size(22.dp), tint = iconColor)
         Text(text, style = MaterialTheme.typography.bodyMedium)

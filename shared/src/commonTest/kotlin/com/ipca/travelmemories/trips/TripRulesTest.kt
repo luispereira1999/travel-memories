@@ -137,6 +137,17 @@ class TripRulesTest {
     }
 
     @Test
+    fun onlyKnownCountriesAlreadyVisitedCount() {
+        val before = LocalDate(2027, 1, 10)
+        fun went(destination: String) = trip(destination, before, before)
+        // O Japão repete-se, a Escócia fica no Reino Unido, os Açores não são um país e a Itália ainda não chegou.
+        val trips = listOf(went("Japão"), went("japao"), went("Escócia"), went("Açores"), trip("Itália", start, end))
+        assertEquals(2, countriesVisited(trips, world, today = LocalDate(2027, 2, 1)))
+        assertEquals(3, countriesVisited(trips, world, today = start))
+        assertEquals(0, countriesVisited(emptyList(), world, today = start))
+    }
+
+    @Test
     fun suggestedCurrencyComesFirstAndUncommonOnesLast() {
         assertEquals(
             listOf("JPY", "EUR", "GBP", "CHF", "AFN", "ALL"),

@@ -3,7 +3,7 @@
  * Com o Firebase ligado, este ficheiro sai e o AppNavigation chama os ecrãs diretamente.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.ui.screens
 
@@ -40,11 +40,27 @@ private enum class SampleAnswer(
     val forms: List<AccessForm> = AccessForm.entries,
 ) {
     Success("Corre bem", null),
-    WrongCredentials("Dados errados", AccessFailure.WrongCredentials, listOf(AccessForm.SignIn)),
+    WrongCredentials("Dados errados", AccessFailure.WrongCredentials, listOf(AccessForm.SignIn, AccessForm.DeleteAccount)),
     EmailInUse("Email já usado", AccessFailure.EmailInUse, listOf(AccessForm.SignUp)),
     Offline("Sem internet", AccessFailure.Offline),
     Server("Falha do servidor", AccessFailure.Server),
     TooManyAttempts("Muitas tentativas", AccessFailure.TooManyAttempts),
+}
+
+/** Fila de botões para trocar de caso. */
+@Composable
+internal fun <T> SampleChips(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEach { option ->
+            FilterChip(selected = option == selected, onClick = { onSelect(option) }, label = { Text(label(option)) })
+        }
+    }
 }
 
 object SampleAccess : AccessService {
@@ -56,6 +72,9 @@ object SampleAccess : AccessService {
 
     override suspend fun sendRecovery(email: String) = reply(AccessForm.Recover)
 
+    override suspend fun deleteAccount(password: String?) =
+        reply(if (password == null) AccessForm.DeleteGoogleAccount else AccessForm.DeleteAccount)
+
     private suspend fun reply(form: AccessForm): AccessFailure? {
         // Sem internet sabe-se logo; o resto demora o suficiente para se ver o botão a enviar.
         if (answer != SampleAnswer.Offline) delay(1_500)
@@ -66,21 +85,7 @@ object SampleAccess : AccessService {
     fun Frame(form: AccessForm, screen: @Composable () -> Unit) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             if (SHOW_ANSWER_SWITCH) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    SampleAnswer.entries.filter { form in it.forms }.forEach { option ->
-                        FilterChip(
-                            selected = option == answer,
-                            onClick = { answer = option },
-                            label = { Text(option.label) },
-                        )
-                    }
-                }
+                SampleChips(SampleAnswer.entries.filter { form in it.forms }, answer, { it.label }) { answer = it }
             }
             Box(Modifier.weight(1f)) { screen() }
         }

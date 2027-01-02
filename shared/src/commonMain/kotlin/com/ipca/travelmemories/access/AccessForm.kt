@@ -1,9 +1,9 @@
 /**
- * Regras dos formulários de entrar, criar conta e recuperar o acesso.
+ * Regras dos formulários de entrar, criar conta, recuperar o acesso e apagar a conta.
  * As mensagens de cada caso estão no docs/design.md.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.access
 
@@ -14,6 +14,10 @@ enum class AccessForm(val fields: List<AccessField>) {
     SignIn(listOf(AccessField.Email, AccessField.Password)),
     SignUp(listOf(AccessField.Name, AccessField.Email, AccessField.Password)),
     Recover(listOf(AccessField.Email)),
+    DeleteAccount(listOf(AccessField.Password)),
+
+    /** Quem entrou com Google não tem palavra-passe: confirma do lado do Google. */
+    DeleteGoogleAccount(emptyList()),
 }
 
 enum class AccessField { Name, Email, Password }
@@ -27,6 +31,9 @@ enum class AccessIssue {
     PasswordEmpty,
     PasswordShort,
     WrongCredentials,
+
+    /** Ao apagar a conta só se escreve a palavra-passe, e a mensagem não fala do email. */
+    WrongPassword,
 }
 
 /** Porque é que o pedido falhou. */
@@ -87,8 +94,9 @@ class AccessAttempt(
     private fun passwordIssue() = when {
         form == AccessForm.SignUp && input.password.length < MIN_PASSWORD_LENGTH -> AccessIssue.PasswordShort
         input.password.isEmpty() -> AccessIssue.PasswordEmpty
-        failure == AccessFailure.WrongCredentials -> AccessIssue.WrongCredentials
-        else -> null
+        failure != AccessFailure.WrongCredentials -> null
+        form == AccessForm.DeleteAccount -> AccessIssue.WrongPassword
+        else -> AccessIssue.WrongCredentials
     }
 }
 

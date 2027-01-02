@@ -2,11 +2,12 @@
  * Estado de um formulário de acesso, que se mantém ao rodar o telemóvel e ao abrir outro ecrã por cima.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.access
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -33,7 +34,7 @@ class AccessViewModel(private val form: AccessForm, private val service: AccessS
     var succeeded by mutableStateOf(false)
         private set
 
-    fun submit(name: String = "", email: String) {
+    fun submit(name: String = "", email: String = "") {
         if (sending) return
         val input = AccessInput(name, email, password.text.toString())
         val checked = AccessAttempt(form, input)
@@ -48,6 +49,8 @@ class AccessViewModel(private val form: AccessForm, private val service: AccessS
                 AccessForm.SignIn -> service.signIn(input.email, input.password)
                 AccessForm.SignUp -> service.signUp(input.name, input.email, input.password)
                 AccessForm.Recover -> service.sendRecovery(input.email)
+                AccessForm.DeleteAccount -> service.deleteAccount(input.password)
+                AccessForm.DeleteGoogleAccount -> service.deleteAccount(password = null)
             }
             sending = false
             if (failure == null) succeeded = true else reject(AccessAttempt(form, input, failure))
@@ -57,6 +60,13 @@ class AccessViewModel(private val form: AccessForm, private val service: AccessS
     /** O ecrã já tratou do sucesso. Sem isto, ao voltar atrás avançava outra vez sozinho. */
     fun successHandled() {
         succeeded = false
+    }
+
+    /** O painel fechou-se. Ao abrir outra vez, não traz a palavra-passe nem o erro de antes. */
+    fun startOver() {
+        if (sending) return
+        password.clearText()
+        attempt = null
     }
 
     private fun reject(failed: AccessAttempt) {

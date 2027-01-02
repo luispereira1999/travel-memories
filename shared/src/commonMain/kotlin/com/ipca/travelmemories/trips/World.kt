@@ -2,9 +2,11 @@
  * Países e moedas: reconhecer o destino, sugerir a moeda e procurar na lista.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.trips
+
+import kotlinx.datetime.LocalDate
 
 class Country(
     /** Código de duas letras, por exemplo "JP". */
@@ -71,6 +73,13 @@ private val OTHER_NAMES = mapOf(
     "turquia" to "TR",
     "turkey" to "TR",
 )
+
+/**
+ * Em quantos países já se esteve. Só contam as viagens que começaram e os destinos que são um país: de "Açores" ou
+ * "Roma", a app não sabe qual é.
+ */
+fun countriesVisited(trips: List<Trip>, world: World, today: LocalDate): Int =
+    trips.filter { it.start <= today }.mapNotNull { world.countryNamed(it.destination)?.code }.distinct().size
 
 /** Sinal da moeda, para o desenho ao lado do nome. As que não estão aqui mostram o código. */
 fun currencySign(code: String): String = CURRENCY_SIGNS[code] ?: code

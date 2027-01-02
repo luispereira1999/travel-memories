@@ -2,7 +2,7 @@
  * No iOS ainda não se escolhem nem guardam fotos: os botões não aparecem.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.photos
 
@@ -23,5 +23,6 @@ private object NoPhotoStore : PhotoStore {
     override fun keep(photo: Photo) = false
     override fun delete(photo: Photo) = Unit
     override fun deleteAllKept() = Unit
+    override fun deleteAll() = Unit
     override fun pathOf(photo: Photo): String? = null
 }

@@ -56,7 +56,7 @@ internal fun readToday(): LocalDate = Clock.System.todayIn(TimeZoneContext.Syste
 
 /** "3 abr", ou "3 abr 2019" se não for deste ano. */
 @Composable
-private fun shortDate(date: LocalDate, today: LocalDate): String {
+internal fun shortDate(date: LocalDate, today: LocalDate): String {
     // As listas vêm vazias no primeiro instante, enquanto os textos se carregam.
     val month = stringArrayResource(Res.array.months_short).getOrElse(date.month.number - 1) { "" }
     val dayAndMonth = "${date.day} $month"
