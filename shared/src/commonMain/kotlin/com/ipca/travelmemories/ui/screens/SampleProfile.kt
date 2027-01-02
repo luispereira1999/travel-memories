@@ -51,13 +51,26 @@ private enum class SampleAccount(val label: String, val account: Account, val dr
 object SampleProfile {
     private var case by mutableStateOf(SampleAccount.Email)
     private var driveCopy by mutableStateOf(case.driveCopy)
+    var account by mutableStateOf(case.account)
+        private set
 
-    val initial: String get() = case.account.initial
+    val initial: String get() = account.initial
+
+    fun rename(name: String) {
+        account = account.copy(name = name)
+    }
 
     @Composable
-    fun Screen(onBack: () -> Unit, onEdit: () -> Unit, onPassword: () -> Unit, onSignedOut: () -> Unit) {
+    fun Screen(
+        onBack: () -> Unit,
+        onEdit: () -> Unit,
+        onPassword: () -> Unit,
+        onSignedOut: () -> Unit,
+        passwordChanged: Boolean,
+        onPasswordChangedShown: () -> Unit,
+    ) {
         val photos = rememberPhotoStore()
-        val form = when (case.account.method) {
+        val form = when (account.method) {
             SignInMethod.Email -> AccessForm.DeleteAccount
             SignInMethod.Google -> AccessForm.DeleteGoogleAccount
         }
@@ -69,10 +82,11 @@ object SampleProfile {
                 SampleChips(SampleAccount.entries, case, { it.label }) {
                     case = it
                     driveCopy = it.driveCopy
+                    account = it.account
                 }
                 Box(Modifier.weight(1f)) {
                     ProfileScreen(
-                        account = case.account,
+                        account = account,
                         contents = contents,
                         driveCopy = driveCopy,
                         deletion = viewModel(key = form.name) { AccessViewModel(form, SampleAccess) },
@@ -88,6 +102,8 @@ object SampleProfile {
                                 onSignedOut()
                             },
                         ),
+                        passwordChanged = passwordChanged,
+                        onPasswordChangedShown = onPasswordChangedShown,
                     )
                 }
             }

@@ -2,7 +2,7 @@
  * Campo de texto da app: nome por cima, e ajuda ou erro por baixo.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.ui.components
 
@@ -14,10 +14,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -31,14 +35,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
@@ -56,6 +64,7 @@ import com.ipca.travelmemories.resources.access_show_password
 import com.ipca.travelmemories.resources.ic_alert
 import com.ipca.travelmemories.resources.ic_eye
 import com.ipca.travelmemories.resources.ic_eye_off
+import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -64,6 +73,7 @@ fun AppTextField(
     state: TextFieldState,
     label: String,
     modifier: Modifier = Modifier,
+    hint: String? = null,
     error: String? = null,
     /** O que o telemóvel pode preencher sozinho. */
     contentType: ContentType? = null,
@@ -94,7 +104,7 @@ fun AppTextField(
             FieldFrame(
                 label = label.takeIf { labelVisible },
                 focused = focused,
-                hint = null,
+                hint = hint,
                 error = error,
                 leading = leading,
                 trailing = trailing,
@@ -121,6 +131,7 @@ fun AppPasswordField(
     hint: String? = null,
     error: String? = null,
     contentType: ContentType = ContentType.Password,
+    imeAction: ImeAction = ImeAction.Done,
     onKeyboardAction: KeyboardActionHandler? = null,
 ) {
     val interactions = remember { MutableInteractionSource() }
@@ -130,7 +141,7 @@ fun AppPasswordField(
         state = state,
         modifier = modifier.fieldSemantics(error, contentType),
         textStyle = fieldTextStyle(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
         onKeyboardAction = onKeyboardAction,
         interactionSource = interactions,
         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -200,6 +211,23 @@ private fun Modifier.fieldSemantics(error: String?, type: ContentType?) =
         if (type != null) contentType = type
     }
 
+/** O sistema só garante que se vê a linha em que se escreve: a mensagem de erro, por baixo, ficava atrás do teclado. */
+@Composable
+private fun Modifier.shownAboveKeyboard(active: Boolean): Modifier {
+    val requester = remember { BringIntoViewRequester() }
+    val keyboard = WindowInsets.ime
+    val density = LocalDensity.current
+    LaunchedEffect(active, keyboard, density) {
+        if (!active) return@LaunchedEffect
+        // O teclado sobe aos poucos, e só no fim se sabe o espaço que sobra.
+        snapshotFlow { keyboard.getBottom(density) }.collectLatest {
+            withFrameNanos {}
+            requester.bringIntoView()
+        }
+    }
+    return bringIntoViewRequester(requester)
+}
+
 /** O nome e o erro estão dentro do campo, para quem usa leitor de ecrã os ouvir ao chegar a ele. */
 @Composable
 private fun FieldFrame(
@@ -217,7 +245,7 @@ private fun FieldFrame(
         focused -> colors.primary
         else -> colors.outline
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.shownAboveKeyboard(error != null && focused), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (label != null) FieldLabel(label)
         Row(
             modifier = Modifier

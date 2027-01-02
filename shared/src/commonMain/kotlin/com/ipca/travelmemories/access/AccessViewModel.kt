@@ -18,8 +18,9 @@ import kotlinx.coroutines.launch
 
 class AccessViewModel(private val form: AccessForm, private val service: AccessService) : ViewModel() {
 
-    /** Fica só em memória. O nome e o email guardam-se no ecrã, com o resto do estado dele. */
+    /** As palavras-passe ficam só em memória. O nome e o email guardam-se no ecrã, com o resto do estado dele. */
     val password = TextFieldState()
+    val newPassword = TextFieldState()
 
     var attempt by mutableStateOf<AccessAttempt?>(null)
         private set
@@ -34,9 +35,14 @@ class AccessViewModel(private val form: AccessForm, private val service: AccessS
     var succeeded by mutableStateOf(false)
         private set
 
-    fun submit(name: String = "", email: String = "") {
+    fun submit(
+        name: String = "",
+        email: String = "",
+        /** Ao editar a conta, só se sabe ao carregar no botão se é preciso a palavra-passe. */
+        form: AccessForm = this.form,
+    ) {
         if (sending) return
-        val input = AccessInput(name, email, password.text.toString())
+        val input = AccessInput(name, email, password.text.toString(), newPassword.text.toString())
         val checked = AccessAttempt(form, input)
         if (checked.firstWrongField != null) {
             reject(checked)
@@ -49,6 +55,10 @@ class AccessViewModel(private val form: AccessForm, private val service: AccessS
                 AccessForm.SignIn -> service.signIn(input.email, input.password)
                 AccessForm.SignUp -> service.signUp(input.name, input.email, input.password)
                 AccessForm.Recover -> service.sendRecovery(input.email)
+                AccessForm.EditName -> service.changeName(input.name)
+                AccessForm.EditAccount -> service.changeEmail(input.name, input.email, input.password)
+                AccessForm.ResendEmailChange -> service.resendEmailChange(input.email)
+                AccessForm.ChangePassword -> service.changePassword(input.password, input.newPassword)
                 AccessForm.DeleteAccount -> service.deleteAccount(input.password)
                 AccessForm.DeleteGoogleAccount -> service.deleteAccount(password = null)
             }
@@ -62,10 +72,11 @@ class AccessViewModel(private val form: AccessForm, private val service: AccessS
         succeeded = false
     }
 
-    /** O painel fechou-se. Ao abrir outra vez, não traz a palavra-passe nem o erro de antes. */
+    /** O formulário fechou-se ou já serviu. Ao voltar a ele, não traz a palavra-passe nem o erro de antes. */
     fun startOver() {
         if (sending) return
         password.clearText()
+        newPassword.clearText()
         attempt = null
     }
 

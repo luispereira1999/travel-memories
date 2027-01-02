@@ -68,6 +68,11 @@ internal class AndroidPhotoStore(private val context: Context) : PhotoStore {
         return final.exists() || File(drafts, photo.fileName).renameTo(final)
     }
 
+    override fun addSample(photo: Photo, bytes: ByteArray) {
+        kept.mkdirs()
+        attempt { File(kept, photo.fileName).writeBytes(bytes) }
+    }
+
     override fun delete(photo: Photo) {
         File(drafts, photo.fileName).delete()
         File(kept, photo.fileName).delete()

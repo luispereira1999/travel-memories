@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -32,8 +34,10 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -79,10 +83,12 @@ import com.ipca.travelmemories.resources.profile_drive_on
 import com.ipca.travelmemories.resources.profile_drive_today
 import com.ipca.travelmemories.resources.profile_drive_yesterday
 import com.ipca.travelmemories.resources.profile_edit
+import com.ipca.travelmemories.resources.profile_edit_name
 import com.ipca.travelmemories.resources.profile_language
 import com.ipca.travelmemories.resources.profile_language_name
 import com.ipca.travelmemories.resources.profile_no_trips
 import com.ipca.travelmemories.resources.profile_password
+import com.ipca.travelmemories.resources.profile_password_changed
 import com.ipca.travelmemories.resources.profile_sign_out
 import com.ipca.travelmemories.resources.profile_trips
 import com.ipca.travelmemories.resources.profile_trips_and_countries
@@ -91,11 +97,14 @@ import com.ipca.travelmemories.settings.LocalAppearance
 import com.ipca.travelmemories.settings.rememberOpenLanguageSettings
 import com.ipca.travelmemories.ui.components.ExitButton
 import com.ipca.travelmemories.ui.components.HeaderExit
+import com.ipca.travelmemories.ui.components.NoticeBar
 import com.ipca.travelmemories.ui.components.RoundIconButton
 import com.ipca.travelmemories.ui.components.ScreenLayout
+import com.ipca.travelmemories.ui.components.noticeMillis
 import com.ipca.travelmemories.ui.rememberToday
 import com.ipca.travelmemories.ui.shortDate
 import com.ipca.travelmemories.ui.timeText
+import kotlinx.coroutines.delay
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.DrawableResource
@@ -137,6 +146,9 @@ fun ProfileScreen(
     driveCopy: DriveCopy?,
     deletion: AccessViewModel,
     actions: ProfileActions,
+    /** A palavra-passe acabou de mudar, e falta dizê-lo. */
+    passwordChanged: Boolean = false,
+    onPasswordChangedShown: () -> Unit = {},
 ) {
     val haptics = LocalHapticFeedback.current
     var deleting by rememberSaveable { mutableStateOf(false) }
@@ -178,6 +190,17 @@ fun ProfileScreen(
                 onClick = { deleting = true },
             )
         }
+    }
+
+    val noticeTime = noticeMillis()
+    val currentOnShown by rememberUpdatedState(onPasswordChangedShown)
+    LaunchedEffect(passwordChanged) {
+        if (!passwordChanged) return@LaunchedEffect
+        delay(noticeTime)
+        currentOnShown()
+    }
+    Box(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), Alignment.BottomCenter) {
+        NoticeBar(passwordChanged, stringResource(Res.string.profile_password_changed))
     }
 
     if (deleting) {
@@ -239,7 +262,11 @@ private fun HeaderContent(account: Account, contents: AccountContents, stacked: 
         ) {
             InitialBadge(account.initial)
             if (stacked) Spacer(Modifier.weight(1f)) else texts(Modifier.weight(1f))
-            RoundIconButton(Res.drawable.ic_pencil, Res.string.profile_edit, onEdit)
+            RoundIconButton(
+                icon = Res.drawable.ic_pencil,
+                label = if (account.method == SignInMethod.Google) Res.string.profile_edit_name else Res.string.profile_edit,
+                onClick = onEdit,
+            )
         }
         if (stacked) texts(Modifier.fillMaxWidth())
     }

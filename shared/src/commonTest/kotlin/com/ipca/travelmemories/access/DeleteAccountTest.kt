@@ -41,6 +41,10 @@ class DeleteAccountTest {
         override suspend fun signIn(email: String, password: String) = failure
         override suspend fun signUp(name: String, email: String, password: String) = failure
         override suspend fun sendRecovery(email: String) = failure
+        override suspend fun changeName(name: String) = failure
+        override suspend fun changeEmail(name: String, newEmail: String, password: String) = failure
+        override suspend fun resendEmailChange(newEmail: String) = failure
+        override suspend fun changePassword(current: String, new: String) = failure
         override suspend fun deleteAccount(password: String?): AccessFailure? {
             passwords += password
             return failure

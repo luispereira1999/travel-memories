@@ -31,6 +31,9 @@ interface PhotoStore {
     /** Passa uma cópia temporária a definitiva. Se já o era, não faz nada. Devolve falso se ela não existir. */
     fun keep(photo: Photo): Boolean
 
+    /** Provisório, só para as imagens de teste: sai com o SampleTrips. No iOS não faz nada. */
+    fun addSample(photo: Photo, bytes: ByteArray) {}
+
     /** Apaga a cópia da app, temporária ou definitiva. Nunca mexe na galeria. */
     fun delete(photo: Photo)
 

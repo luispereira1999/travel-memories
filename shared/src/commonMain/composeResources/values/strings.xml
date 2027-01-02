@@ -3,7 +3,6 @@
     <string name="app_name_two_lines">Travel\nMemories</string>
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
-    <string name="placeholder_body">This screen is being built.</string>
     <string name="welcome_title">Your trips, all in one place</string>
     <string name="welcome_body">Photos, journal and expenses for every day.</string>
     <string name="welcome_google">Continue with Google</string>
@@ -404,4 +403,18 @@
     <string name="delete_account_password">Confirm with your password</string>
     <string name="delete_account_google">Next, you confirm with your Google account.</string>
     <string name="delete_account_sending">Deleting…</string>
+    <string name="profile_edit_name">Edit name</string>
+    <string name="profile_password_changed">Password changed</string>
+    <string name="profile_back">Back to profile</string>
+    <string name="edit_account_name">Name</string>
+    <string name="edit_account_email_hint">We will send a link to this email. It only changes when you open it.</string>
+    <string name="edit_account_google">It comes from your Google account and can’t be changed here.</string>
+    <string name="edit_account_sending">Saving…</string>
+    <string name="edit_account_leave">You will lose the changes to your account.</string>
+    <string name="email_change_title">Confirm your new email</string>
+    <string name="email_change_body">If %1$s is available, the link will arrive within minutes. Check your spam folder too.</string>
+    <string name="email_change_until">Until you open it, you still sign in with %1$s.</string>
+    <string name="change_password_current">Your current password</string>
+    <string name="change_password_new">New password</string>
+    <string name="change_password_sending">Changing…</string>
 </resources>

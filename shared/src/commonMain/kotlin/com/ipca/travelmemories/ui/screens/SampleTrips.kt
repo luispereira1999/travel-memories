@@ -1,5 +1,5 @@
 /**
- * Provisório: viagens de exemplo e uma fila de botões para ver cada estado no telemóvel.
+ * Provisório: viagens de exemplo, com imagens de teste em composeResources/files/sample, e uma fila de botões para ver cada estado no telemóvel.
  * Com dados reais, este ficheiro sai e o AppNavigation chama o TripsScreen.
  *
  * @author Luís Pereira
@@ -19,7 +19,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.ipca.travelmemories.photos.Photo
 import com.ipca.travelmemories.photos.rememberPhotoStore
+import com.ipca.travelmemories.resources.Res
 import com.ipca.travelmemories.trips.Expense
 import com.ipca.travelmemories.trips.ExpenseCategory
 import com.ipca.travelmemories.trips.MemoryTripStore
@@ -45,20 +47,34 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import org.jetbrains.compose.resources.ExperimentalResourceApi
 
 /** Mostra a fila de botões dos estados. */
 private const val SHOW_STATE_SWITCH = true
 
-/** Ao abrir a app, as viagens criadas antes já se perderam. As fotos delas estão em ficheiros e têm de sair. */
+private var samplePhotosReady = false
+
+/**
+ * Ao abrir a app, as viagens criadas antes já se perderam: as fotos delas saem, e as de exemplo voltam todas.
+ * É uma vez por processo: ao recriar a atividade, as viagens continuam em memória e as fotos têm de ficar.
+ */
+@OptIn(ExperimentalResourceApi::class)
 @Composable
-fun ForgetLostPhotos() {
+fun PrepareSamplePhotos() {
     val photos = rememberPhotoStore()
     LaunchedEffect(Unit) {
-        val store = SampleTripStore
-        val hasPhotos = store.trips.value.any { tripPhotos(it, store.days.value[it.id].orEmpty()).isNotEmpty() }
-        if (!hasPhotos) withContext(Dispatchers.Default) { photos.deleteAllKept() }
+        if (samplePhotosReady) return@LaunchedEffect
+        withContext(Dispatchers.Default) {
+            photos.deleteAllKept()
+            tripPhotos(Italy, ItalyDays).forEach { photo ->
+                // O nome do ficheiro começa pelo nome da imagem, que assim se repete em várias fotos.
+                photos.addSample(photo, Res.readBytes("files/sample/${photo.fileName.substringBefore('_')}.jpg"))
+            }
+        }
+        samplePhotosReady = true
     }
 }
 
@@ -72,6 +88,7 @@ private fun italy(today: LocalDate) = Trip(
     start = today.minus(3, DateTimeUnit.DAY),
     end = today.plus(5, DateTimeUnit.DAY),
     currency = "EUR",
+    cover = Photo("costa_capa.jpg"),
 )
 
 private fun japan(today: LocalDate) = Trip(
@@ -103,10 +120,20 @@ private val SampleIds = (SampleManyPast + Italy + Japan).map { it.id }.toSet()
 private fun expense(id: Int, units: Long, category: ExpenseCategory, description: String = "", currency: String = "EUR") =
     Expense("exemplo-$id", Money(units, currency), category, description)
 
-/** Dias com texto, com despesas em duas moedas e uma sem descrição, vazios e um hotel já pago num dia que ainda não chegou. */
+private fun photo(image: String, number: Int, date: LocalDate, hour: Int, minute: Int, caption: String = "") =
+    Photo("${image}_$number.jpg", date.atTime(hour, minute), caption)
+
+/** Um dia com muitas fotos, para ver a grelha comprida e o "+" da viagem. */
+private fun manyPhotos(date: LocalDate): List<Photo> {
+    val images = listOf("montanha", "rua", "mercado", "poente", "torre", "costa", "floresta", "neve", "noite", "panorama", "gruta")
+    return List(24) { photo(images[it % images.size], 100 + it, date, 9 + it / 3, it % 3 * 20) }
+}
+
+/** Dias com fotos, com texto, com despesas em duas moedas e uma sem descrição, vazios e um hotel já pago num dia que ainda não chegou. */
 private val ItalyDays = listOf(
     TripDay(
         date = Italy.start,
+        photos = listOf(photo("noite", 1, Italy.start, 21, 40, "A primeira noite")),
         text = "Aterrámos ao fim da tarde e fomos logo jantar perto do hotel.",
         expenses = listOf(
             expense(1, 1899, ExpenseCategory.Food, "Pequeno-almoço no aeroporto de Londres", "GBP"),
@@ -115,9 +142,23 @@ private val ItalyDays = listOf(
             expense(4, 2350, ExpenseCategory.Food),
         ),
     ),
-    TripDay(Italy.start.plus(1, DateTimeUnit.DAY), text = "Dia de andar a pé, sem planos."),
+    TripDay(
+        date = Italy.start.plus(1, DateTimeUnit.DAY),
+        photos = listOf(
+            photo("torre", 2, Italy.start.plus(1, DateTimeUnit.DAY), 10, 15),
+            photo("panorama", 3, Italy.start.plus(1, DateTimeUnit.DAY), 17, 5, "Vista do miradouro"),
+        ),
+        text = "Dia de andar a pé, sem planos.",
+    ),
     TripDay(
         date = Italy.start.plus(2, DateTimeUnit.DAY),
+        photos = listOf(
+            photo("costa", 4, Italy.start.plus(2, DateTimeUnit.DAY), 11, 0, "Amalfi"),
+            photo("rua", 5, Italy.start.plus(2, DateTimeUnit.DAY), 13, 30),
+            photo("neve", 6, Italy.start.plus(2, DateTimeUnit.DAY), 15, 10),
+            // Como uma captura de ecrã, sem data.
+            Photo("bilhete_7.jpg"),
+        ),
         expenses = listOf(
             expense(5, 2400, ExpenseCategory.Gifts, "Postais e um íman"),
             expense(6, 3820, ExpenseCategory.Food, "Jantar junto ao Tibre"),
@@ -125,6 +166,7 @@ private val ItalyDays = listOf(
     ),
     TripDay(
         date = Italy.start.plus(3, DateTimeUnit.DAY),
+        photos = manyPhotos(Italy.start.plus(3, DateTimeUnit.DAY)),
         text = "Chegámos ao Coliseu antes das filas. À tarde perdemo-nos em Trastevere e acabámos a comer pizza.",
         expenses = listOf(
             expense(7, 1800, ExpenseCategory.Art, "Entrada no Coliseu"),

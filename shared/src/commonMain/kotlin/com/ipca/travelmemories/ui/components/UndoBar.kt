@@ -1,5 +1,5 @@
 /**
- * Aviso do que se acabou de remover, com "Anular".
+ * Avisos que sobem do fundo do ecrã: o que se acabou de remover, com "Anular", e o que ficou feito.
  *
  * @author Luís Pereira
  * @updatedAt 02-01-2027
@@ -16,9 +16,11 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,8 +52,53 @@ fun undoMillis(): Long =
         containsControls = true,
     ) ?: UNDO_MILLIS
 
+/** Quanto tempo fica à vista um aviso que só se lê. */
+private const val NOTICE_MILLIS = 4_000L
+
+@Composable
+fun noticeMillis(): Long =
+    LocalAccessibilityManager.current?.calculateRecommendedTimeoutMillis(
+        originalTimeoutMillis = NOTICE_MILLIS,
+        containsText = true,
+    ) ?: NOTICE_MILLIS
+
 @Composable
 fun UndoBar(visible: Boolean, title: String, body: String, onUndo: () -> Unit, modifier: Modifier = Modifier) {
+    BottomBar(visible, modifier) {
+        val colors = MaterialTheme.colorScheme
+        // Com a letra grande, o botão passa para baixo.
+        FlowRow(
+            modifier = Modifier.padding(start = 20.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.padding(end = 12.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(body, style = MaterialTheme.typography.bodySmall)
+            }
+            CompactButton(
+                text = stringResource(Res.string.action_undo),
+                onClick = onUndo,
+                containerColor = colors.background,
+                contentColor = colors.onBackground,
+            )
+        }
+    }
+}
+
+/** Diz que ficou feito, sem nada para carregar. */
+@Composable
+fun NoticeBar(visible: Boolean, text: String, modifier: Modifier = Modifier) {
+    BottomBar(visible, modifier) {
+        Box(Modifier.heightIn(min = 68.dp).padding(horizontal = 20.dp, vertical = 10.dp), Alignment.CenterStart) {
+            Text(text, style = MaterialTheme.typography.titleSmall)
+        }
+    }
+}
+
+@Composable
+private fun BottomBar(visible: Boolean, modifier: Modifier, content: @Composable () -> Unit) {
     // Começa escondido, para subir também quando o ecrã se abre já com ele.
     val state = remember { MutableTransitionState(false) }
     state.targetState = visible
@@ -70,25 +117,7 @@ fun UndoBar(visible: Boolean, title: String, body: String, onUndo: () -> Unit, m
             shape = RoundedCornerShape(24.dp),
             color = colors.onBackground,
             contentColor = colors.background,
-        ) {
-            // Com a letra grande, o botão passa para baixo.
-            FlowRow(
-                modifier = Modifier.padding(start = 20.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.padding(end = 12.dp)) {
-                    Text(title, style = MaterialTheme.typography.titleSmall)
-                    Text(body, style = MaterialTheme.typography.bodySmall)
-                }
-                CompactButton(
-                    text = stringResource(Res.string.action_undo),
-                    onClick = onUndo,
-                    containerColor = colors.background,
-                    contentColor = colors.onBackground,
-                )
-            }
-        }
+            content = content,
+        )
     }
 }

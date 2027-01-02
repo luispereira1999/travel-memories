@@ -30,18 +30,23 @@ import com.ipca.travelmemories.access.AccessForm
 import com.ipca.travelmemories.access.AccessViewModel
 import com.ipca.travelmemories.photos.rememberPhotoStore
 import com.ipca.travelmemories.resources.Res
-import com.ipca.travelmemories.resources.profile_edit
-import com.ipca.travelmemories.resources.profile_password
+import com.ipca.travelmemories.resources.email_change_body
+import com.ipca.travelmemories.resources.email_change_title
+import com.ipca.travelmemories.resources.email_change_until
+import com.ipca.travelmemories.resources.profile_back
+import com.ipca.travelmemories.resources.recover_sent_back
+import com.ipca.travelmemories.resources.recover_sent_body
+import com.ipca.travelmemories.resources.recover_sent_title
 import com.ipca.travelmemories.trips.Removal
 import com.ipca.travelmemories.trips.TripFocus
 import com.ipca.travelmemories.trips.dayAfterAdding
 import com.ipca.travelmemories.ui.LocalCoverTransition
-import com.ipca.travelmemories.ui.components.HeaderExit
-import com.ipca.travelmemories.ui.screens.ForgetLostPhotos
+import com.ipca.travelmemories.ui.screens.ChangePasswordScreen
+import com.ipca.travelmemories.ui.screens.EditAccountScreen
+import com.ipca.travelmemories.ui.screens.EmailSentScreen
 import com.ipca.travelmemories.ui.screens.PhotosOnlyHereSheet
-import com.ipca.travelmemories.ui.screens.PlaceholderScreen
+import com.ipca.travelmemories.ui.screens.PrepareSamplePhotos
 import com.ipca.travelmemories.ui.screens.RecoverScreen
-import com.ipca.travelmemories.ui.screens.RecoverSentScreen
 import com.ipca.travelmemories.ui.screens.SampleAccess
 import com.ipca.travelmemories.ui.screens.SampleAddPhotosScreen
 import com.ipca.travelmemories.ui.screens.SampleDiaryScreen
@@ -61,6 +66,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclassesOfSealed
+import org.jetbrains.compose.resources.stringResource
 
 // O iOS não tem reflexão: sem este registo, a pilha de ecrãs não se consegue guardar e repor.
 private val savedStateConfiguration = SavedStateConfiguration {
@@ -74,7 +80,7 @@ fun AppNavigation() {
     val backStack = rememberNavBackStack(savedStateConfiguration, AppRoute.Welcome)
     val navigator = remember(backStack) { Navigator(backStack) }
     var photosNotice by rememberSaveable { mutableStateOf(PhotosNotice.NotYet) }
-    ForgetLostPhotos()
+    PrepareSamplePhotos()
     val photoStore = rememberPhotoStore()
     val removal = viewModel { Removal(SampleTripStore, photoStore) }
 
@@ -106,6 +112,9 @@ private class News {
 
     /** O dia que recebeu fotos, a última foto vista, a despesa ou o texto guardado, até a viagem o mostrar. */
     var focus by mutableStateOf<TripFocus?>(null)
+
+    /** A palavra-passe acabou de mudar, até o perfil o dizer. */
+    var passwordChanged by mutableStateOf(false)
 }
 
 @Composable
@@ -168,16 +177,19 @@ private fun Screen(
                 model = model,
                 initialEmail = route.email,
                 onBack = navigator::back,
-                onSent = { email -> navigator.open(AppRoute.RecoverSent(email)) },
+                onSent = { email -> navigator.open(AppRoute.RecoverSent(email, route.signedIn)) },
             )
         }
 
         is AppRoute.RecoverSent -> AccessFrame(AccessForm.Recover) { model ->
-            RecoverSentScreen(
+            EmailSentScreen(
                 model = model,
                 email = route.email,
+                title = stringResource(Res.string.recover_sent_title),
+                paragraphs = listOf(stringResource(Res.string.recover_sent_body, route.email)),
+                leave = stringResource(if (route.signedIn) Res.string.profile_back else Res.string.recover_sent_back),
                 onBack = navigator::back,
-                onBackToSignIn = { navigator.backTo(AppRoute.SignIn) },
+                onLeave = { navigator.backTo(if (route.signedIn) AppRoute.Profile else AppRoute.SignIn) },
             )
         }
 
@@ -254,10 +266,52 @@ private fun Screen(
             onEdit = { navigator.open(AppRoute.EditAccount) },
             onPassword = { navigator.open(AppRoute.ChangePassword) },
             onSignedOut = { navigator.restartAt(AppRoute.Welcome) },
+            passwordChanged = news.passwordChanged,
+            onPasswordChangedShown = { news.passwordChanged = false },
         )
 
-        AppRoute.EditAccount -> PlaceholderScreen(Res.string.profile_edit, HeaderExit.Cancel, navigator::back)
-        AppRoute.ChangePassword -> PlaceholderScreen(Res.string.profile_password, HeaderExit.Cancel, navigator::back)
+        AppRoute.EditAccount -> AccessFrame(AccessForm.EditAccount) { model ->
+            EditAccountScreen(
+                model = model,
+                account = SampleProfile.account,
+                onLeave = navigator::back,
+                onSaved = { name ->
+                    SampleProfile.rename(name)
+                    navigator.back()
+                },
+                onEmailSent = { name, email ->
+                    SampleProfile.rename(name)
+                    navigator.open(AppRoute.EmailChangeSent(email))
+                },
+            )
+        }
+
+        is AppRoute.EmailChangeSent -> AccessFrame(AccessForm.ResendEmailChange) { model ->
+            EmailSentScreen(
+                model = model,
+                email = route.email,
+                title = stringResource(Res.string.email_change_title),
+                paragraphs = listOf(
+                    stringResource(Res.string.email_change_body, route.email),
+                    stringResource(Res.string.email_change_until, SampleProfile.account.email),
+                ),
+                leave = stringResource(Res.string.profile_back),
+                onBack = navigator::back,
+                onLeave = { navigator.backTo(AppRoute.Profile) },
+            )
+        }
+
+        AppRoute.ChangePassword -> AccessFrame(AccessForm.ChangePassword) { model ->
+            ChangePasswordScreen(
+                model = model,
+                onLeave = navigator::back,
+                onForgotPassword = { navigator.open(AppRoute.Recover(SampleProfile.account.email, signedIn = true)) },
+                onChanged = {
+                    news.passwordChanged = true
+                    navigator.back()
+                },
+            )
+        }
     }
 }
 

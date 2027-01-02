@@ -1,5 +1,5 @@
 /**
- * Peças comuns aos ecrãs de entrar, criar conta, recuperar o acesso e apagar a conta.
+ * Peças comuns aos ecrãs de entrar, criar conta, recuperar o acesso, editar e apagar a conta.
  *
  * @author Luís Pereira
  * @updatedAt 02-01-2027
@@ -145,6 +145,7 @@ fun EmailField(
     label: String,
     error: String?,
     modifier: Modifier = Modifier,
+    hint: String? = null,
     /** Último campo do formulário: a tecla do teclado envia-o em vez de passar ao seguinte. */
     onDone: KeyboardActionHandler? = null,
 ) {
@@ -152,6 +153,7 @@ fun EmailField(
         state = state,
         label = label,
         modifier = modifier,
+        hint = hint,
         error = error,
         contentType = ContentType.Username + ContentType.EmailAddress,
         keyboardOptions = KeyboardOptions(

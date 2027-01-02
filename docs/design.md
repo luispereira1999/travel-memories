@@ -13,6 +13,8 @@ Estão no link do `CLAUDE.md`, com uma página por zona da app. Cada ecrã é o 
 | | Criar conta | `Criar-conta` | erros nos campos: `Criar-conta-erro` |
 | | Recuperar acesso | `Recuperar` | email enviado: `Recuperar-enviado` |
 | | Perfil | `Perfil` | apagar conta: `Apagar-conta` |
+| | Editar nome e email | `Editar-conta` | email diferente, que pede a palavra-passe: `Editar-conta-email`; erros nos campos: `Editar-conta-erro`; link enviado: `Editar-conta-enviado`; conta Google: `Editar-conta-google` |
+| | Mudar palavra-passe | `Mudar-palavra-passe` | erros nos campos: `Mudar-palavra-passe-erro`; atual errada: `Mudar-palavra-passe-errada`; feito, de volta ao perfil: `Palavra-passe-mudada` |
 | Viagens | As tuas viagens | `Viagens` | sem nenhuma a decorrer: `Viagens-proximas`; mais viagens por fazer: `Viagens-varias-proximas`; vazio: `Sem-viagens`; `A-carregar`; `Sem-internet` |
 | | Nova viagem | `Nova-viagem` | acabada de abrir: `Nova-viagem-vazia`; erros nos campos: `Nova-viagem-erro`; juntar cidade: `Nova-viagem-cidade`; datas: `Nova-viagem-datas`; moeda: `Nova-viagem-moeda`; com foto: `Nova-viagem-capa`; sair: `Nova-viagem-sair`; editar: `Editar-viagem`; datas que deixam dias de fora: `Editar-viagem-dias` |
 | Dentro da viagem | Viagem, dia a dia | `Viagem` | dia vazio: `Viagem-dia-vazio`; menu: `Menu-viagem`; `Apagar-viagem` |
@@ -69,7 +71,7 @@ O que os ecrãs precisam e a tabela do `CLAUDE.md` não tem. Estão todas em `Co
 - **Apagar uma viagem ou a conta:** pergunta sempre e diz o que desaparece. Quem entrou com Google confirma com o Google em vez da palavra-passe. Sem cópia no Drive, essa parte não aparece.
 - **Erros nos campos:** só ao carregar no botão, junto ao campo, a dizer como resolver. O erro sai quando a pessoa corrige.
 - **Entrar:** a mensagem nunca diz se o email existe, nem ao entrar nem ao recuperar o acesso.
-- **Sem internet:** só o aviso discreto. Nada fica bloqueado, exceto entrar, criar conta, recuperar o acesso e apagar a conta. Ao entrar, criar conta e recuperar, o aviso diz "Sem internet. Liga-te para continuares." e o botão continua ativo, para se poder tentar outra vez.
+- **Sem internet:** só o aviso discreto. Nada fica bloqueado, exceto entrar, criar conta, recuperar o acesso, editar a conta, mudar a palavra-passe e apagar a conta. Em todos, o aviso diz "Sem internet. Liga-te para continuares." e o botão continua ativo, para se poder tentar outra vez.
 - **A carregar:** só na primeira entrada num telemóvel novo, e só se demorar mais de 300 ms.
 - **Ordem das viagens:** a decorrer, próximas, anteriores. Sem nenhuma a decorrer, a próxima ocupa o lugar grande.
 - **Mais viagens por fazer:** as que não cabem no lugar grande ficam em "Próximas viagens", por cima das anteriores, duas a duas e em capas pequenas.
@@ -84,18 +86,18 @@ Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo fica
 
 | Caso | Onde | Mensagem |
 | --- | --- | --- |
-| Nome vazio | Criar conta, no nome | Escreve o teu nome. |
-| Email vazio | Os três, no email | Escreve o teu email. |
-| Email mal escrito | Os três, no email | Confirma o email, por exemplo nome@exemplo.pt. |
-| Palavra-passe vazia | Entrar, na palavra-passe | Escreve a palavra-passe. |
-| Palavra-passe vazia ou curta | Criar conta, na palavra-passe | Usa 8 caracteres ou mais. |
+| Nome vazio | Criar conta e editar, no nome | Escreve o teu nome. |
+| Email vazio | Os três e editar, no email | Escreve o teu email. |
+| Email mal escrito | Os três e editar, no email | Confirma o email, por exemplo nome@exemplo.pt. |
+| Palavra-passe vazia | Entrar, editar, mudar e apagar conta, na palavra-passe | Escreve a palavra-passe. |
+| Palavra-passe vazia ou curta | Criar conta, na palavra-passe; mudar, na nova | Usa 8 caracteres ou mais. |
 | Dados errados | Entrar, na palavra-passe | O email ou a palavra-passe não estão certos. |
 | Email já usado | Criar conta, no email | Já há uma conta com este email. Entra ou usa outro. |
-| Palavra-passe errada | Apagar conta, na palavra-passe | A palavra-passe não está certa. |
-| Falha do servidor | Os três, por cima do botão | Não foi possível ligar ao servidor. Tenta daqui a pouco. |
-| Demasiadas tentativas | Os três, por cima do botão | Demasiadas tentativas. Espera uns minutos e tenta outra vez. |
+| Palavra-passe errada | Editar, mudar e apagar conta, na palavra-passe | A palavra-passe não está certa. |
+| Falha do servidor | Todos, por cima do botão | Não foi possível ligar ao servidor. Tenta daqui a pouco. |
+| Demasiadas tentativas | Todos, por cima do botão | Demasiadas tentativas. Espera uns minutos e tenta outra vez. |
 
-- **Mínimo de 8 caracteres:** só ao criar conta. Ao entrar, basta estar preenchida.
+- **Mínimo de 8 caracteres:** só ao criar conta e na palavra-passe nova. Nos outros casos, basta estar preenchida.
 - **A enviar:** o botão mostra um indicador e diz "A entrar…", "A criar conta…" ou "A enviar…". Não aceita outro toque. Com o movimento reduzido fica só o texto.
 - **Enviar outra vez:** passa a "Email enviado" e fica parado 30 segundos.
 - **Foto de "Entrar":** fica com a altura que o formulário deixa livre. Se for pouca, com letra grande ou teclado aberto, desaparece.
@@ -111,6 +113,18 @@ Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo fica
 - **O que desaparece:** só se diz o que a conta tem. Sem nada, fica só "Não dá para anular."
 - **A apagar:** o botão diz "A apagar…" e o painel não se fecha. As viagens e as fotos da app só se apagam depois de o servidor confirmar, e depois volta à entrada.
 - **Mensagens:** as de "Entrar". A de sem internet fica por cima do campo.
+
+### Editar nome e email, e Mudar palavra-passe
+
+- **Só o nome:** guarda logo, sem palavra-passe, e volta ao perfil. Sem nada mudado, o botão só volta.
+- **Email diferente:** aparecem a explicação do link e a palavra-passe. Saem se o email voltar a ser o da conta.
+- **O email só muda quando se abre o link** enviado para o novo. É assim no Firebase, que também não diz se o email já tem conta: por isso o ecrã diz "Se … estiver livre", e não há erro de email já usado. Até lá, o perfil mostra o antigo.
+- **Conta Google:** só se muda o nome, e o título é "Editar nome". O email está em texto, sem campo.
+- **Sair de editar:** só pergunta se alguma coisa mudou. De mudar a palavra-passe, nunca pergunta.
+- **A enviar:** "A guardar…" e "A mudar…". Não se sai a meio, para não ficar a dúvida do que mudou.
+- **Mudar palavra-passe:** abre com o teclado na atual. Não se repete a nova, porque o olho deixa vê-la.
+- **"Esqueci-me da palavra-passe":** abre "Recuperar acesso" com o email da conta, e no fim volta ao perfil.
+- **Ao mudar:** volta ao perfil, com "Palavra-passe mudada" durante 4 segundos, ou mais se o sistema pedir.
 
 ### Nova viagem
 
@@ -245,7 +259,7 @@ Mostra de onde as coisas vêm e para onde vão. Nunca faz esperar: a pessoa pode
 
 | Quando | Tipo no Compose |
 | --- | --- |
-| Guardar viagem, fotos, despesa ou texto | `Confirm` |
+| Guardar viagem, fotos, despesa, texto, nome, email ou palavra-passe | `Confirm` |
 | Remover, e apagar uma viagem ou a conta | `ContextClick` |
 | Erro ao carregar no botão | `Reject` |
 

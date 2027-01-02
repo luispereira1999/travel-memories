@@ -40,7 +40,11 @@ private enum class SampleAnswer(
     val forms: List<AccessForm> = AccessForm.entries,
 ) {
     Success("Corre bem", null),
-    WrongCredentials("Dados errados", AccessFailure.WrongCredentials, listOf(AccessForm.SignIn, AccessForm.DeleteAccount)),
+    WrongCredentials(
+        "Dados errados",
+        AccessFailure.WrongCredentials,
+        listOf(AccessForm.SignIn, AccessForm.EditAccount, AccessForm.ChangePassword, AccessForm.DeleteAccount),
+    ),
     EmailInUse("Email já usado", AccessFailure.EmailInUse, listOf(AccessForm.SignUp)),
     Offline("Sem internet", AccessFailure.Offline),
     Server("Falha do servidor", AccessFailure.Server),
@@ -71,6 +75,14 @@ object SampleAccess : AccessService {
     override suspend fun signUp(name: String, email: String, password: String) = reply(AccessForm.SignUp)
 
     override suspend fun sendRecovery(email: String) = reply(AccessForm.Recover)
+
+    override suspend fun changeName(name: String) = reply(AccessForm.EditName)
+
+    override suspend fun changeEmail(name: String, newEmail: String, password: String) = reply(AccessForm.EditAccount)
+
+    override suspend fun resendEmailChange(newEmail: String) = reply(AccessForm.ResendEmailChange)
+
+    override suspend fun changePassword(current: String, new: String) = reply(AccessForm.ChangePassword)
 
     override suspend fun deleteAccount(password: String?) =
         reply(if (password == null) AccessForm.DeleteGoogleAccount else AccessForm.DeleteAccount)

@@ -1,8 +1,8 @@
 /**
- * Ecrã "Vê o teu email", depois de pedir para recuperar o acesso.
+ * Ecrã que pede para ver o email, depois de enviar um link: ao recuperar o acesso e ao mudar o email da conta.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.ui.screens
 
@@ -40,10 +40,7 @@ import com.ipca.travelmemories.resources.ic_check
 import com.ipca.travelmemories.resources.ic_mail
 import com.ipca.travelmemories.resources.recover_sending
 import com.ipca.travelmemories.resources.recover_sent_again
-import com.ipca.travelmemories.resources.recover_sent_back
-import com.ipca.travelmemories.resources.recover_sent_body
 import com.ipca.travelmemories.resources.recover_sent_done
-import com.ipca.travelmemories.resources.recover_sent_title
 import com.ipca.travelmemories.ui.components.AppButton
 import com.ipca.travelmemories.ui.components.ButtonKind
 import com.ipca.travelmemories.ui.components.ExitButton
@@ -58,11 +55,16 @@ import org.jetbrains.compose.resources.stringResource
 private const val RESEND_PAUSE_MILLIS = 30_000L
 
 @Composable
-fun RecoverSentScreen(
+fun EmailSentScreen(
     model: AccessViewModel,
+    /** Para onde foi o link. */
     email: String,
+    title: String,
+    paragraphs: List<String>,
+    /** O que diz o botão que sai daqui. */
+    leave: String,
     onBack: () -> Unit,
-    onBackToSignIn: () -> Unit,
+    onLeave: () -> Unit,
 ) {
     var sentAgain by rememberSaveable { mutableStateOf(false) }
     AccessEffects(model, focus = emptyMap(), onSuccess = { sentAgain = true })
@@ -89,12 +91,14 @@ fun RecoverSentScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             MailBadge()
-            ScreenTitle(stringResource(Res.string.recover_sent_title))
-            Text(
-                text = stringResource(Res.string.recover_sent_body, email),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            ScreenTitle(title)
+            paragraphs.forEach {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         Column(
             modifier = Modifier.padding(16.dp),
@@ -102,8 +106,8 @@ fun RecoverSentScreen(
         ) {
             AccessNotice(model)
             AppButton(
-                text = stringResource(Res.string.recover_sent_back),
-                onClick = onBackToSignIn,
+                text = leave,
+                onClick = onLeave,
                 modifier = Modifier.fillMaxWidth(),
             )
             AppButton(

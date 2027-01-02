@@ -2,7 +2,6 @@
 <resources>
     <string name="action_back">Voltar</string>
     <string name="action_cancel">Cancelar</string>
-    <string name="placeholder_body">Este ecrã está a ser construído.</string>
     <string name="welcome_title">As tuas viagens, guardadas num só sítio</string>
     <string name="welcome_body">Fotos, diário e despesas de cada dia.</string>
     <string name="welcome_google">Continuar com Google</string>
@@ -403,4 +402,18 @@
     <string name="delete_account_password">Confirma com a tua palavra-passe</string>
     <string name="delete_account_google">A seguir, confirmas com a tua conta Google.</string>
     <string name="delete_account_sending">A apagar…</string>
+    <string name="profile_edit_name">Editar nome</string>
+    <string name="profile_password_changed">Palavra-passe mudada</string>
+    <string name="profile_back">Voltar ao perfil</string>
+    <string name="edit_account_name">Nome</string>
+    <string name="edit_account_email_hint">Enviamos um link para este email. Só muda quando o abrires.</string>
+    <string name="edit_account_google">É o da tua conta Google e não se muda aqui.</string>
+    <string name="edit_account_sending">A guardar…</string>
+    <string name="edit_account_leave">As alterações à tua conta perdem-se.</string>
+    <string name="email_change_title">Confirma o novo email</string>
+    <string name="email_change_body">Se %1$s estiver livre, o link chega dentro de minutos. Espreita também a pasta de spam.</string>
+    <string name="email_change_until">Até o abrires, continuas a entrar com %1$s.</string>
+    <string name="change_password_current">A tua palavra-passe atual</string>
+    <string name="change_password_new">Nova palavra-passe</string>
+    <string name="change_password_sending">A mudar…</string>
 </resources>
