@@ -2,7 +2,7 @@
  * Painel que sobe de baixo, com o ecrã escurecido por trás.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.ui.components
 
@@ -42,7 +42,7 @@ private val SheetScrim = Color(0x99041619)
 @Composable
 fun AppSheet(
     title: String,
-    body: String,
+    body: String?,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     /** Arrastar para fechar. Desliga-se quando o conteúdo se percorre para cima e para baixo. */
@@ -74,7 +74,7 @@ fun AppSheet(
         ) {
             Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-                Text(body, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                if (body != null) Text(body, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
             content { scope.launch { sheet.hide() }.invokeOnCompletion { onDismiss() } }
         }

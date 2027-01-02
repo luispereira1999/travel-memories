@@ -2,7 +2,7 @@
  * Capa de uma viagem e a etiqueta de estado dela.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.ui.components
 
@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -68,8 +69,10 @@ fun TripCover(
             .background(gradient.brush),
     ) {
         if (photo != null) {
+            val photos = rememberPhotoStore()
             AsyncImage(
-                model = rememberPhotoStore().pathOf(photo),
+                // Ao apagar a viagem, o ficheiro sai antes de o ecrã acabar de fechar, e a capa não pode piscar.
+                model = remember(photo) { photos.pathOf(photo) },
                 contentDescription = photoDescription,
                 modifier = Modifier.matchParentSize(),
                 alignment = CoverAlignment,

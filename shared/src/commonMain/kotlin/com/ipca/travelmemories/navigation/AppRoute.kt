@@ -2,11 +2,12 @@
  * Lista dos ecrãs da app.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.navigation
 
 import androidx.navigation3.runtime.NavKey
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 
 /**
@@ -26,8 +27,11 @@ sealed interface AppRoute : NavKey {
     @Serializable data object NewTrip : AppRoute
     @Serializable data object Profile : AppRoute
     @Serializable data class Trip(val tripId: String) : AppRoute
-    @Serializable data class AddPhotos(val tripId: String) : AppRoute
+    @Serializable data class EditTrip(val tripId: String) : AppRoute
+
+    /** Como os dois seguintes, leva o dia que estava à vista. */
+    @Serializable data class AddPhotos(val tripId: String, val date: LocalDate) : AppRoute
+    @Serializable data class DiaryEntry(val tripId: String, val date: LocalDate) : AppRoute
+    @Serializable data class NewExpense(val tripId: String, val date: LocalDate) : AppRoute
     @Serializable data class Photo(val tripId: String, val photoId: String) : AppRoute
-    @Serializable data class DiaryEntry(val tripId: String) : AppRoute
-    @Serializable data class NewExpense(val tripId: String) : AppRoute
 }

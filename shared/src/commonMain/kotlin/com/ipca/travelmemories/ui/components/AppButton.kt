@@ -2,7 +2,7 @@
  * Botão da app, nos três tipos do design.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.ui.components
 
@@ -33,6 +33,9 @@ enum class ButtonKind {
     /** Alternativa que faz perder alguma coisa: texto a vermelho. */
     SecondaryDanger,
 
+    /** Apagar de vez: fundo vermelho. */
+    Danger,
+
     /** Criar uma viagem ou juntar algo a ela: coral. */
     Create,
 }
@@ -55,6 +58,7 @@ fun AppButton(
         ButtonKind.Primary -> colors.primary to colors.onPrimary
         ButtonKind.Secondary -> colors.secondaryContainer to colors.onSecondaryContainer
         ButtonKind.SecondaryDanger -> colors.secondaryContainer to colors.error
+        ButtonKind.Danger -> colors.error to colors.onError
         ButtonKind.Create -> colors.tertiary to colors.onTertiary
     }
     Button(

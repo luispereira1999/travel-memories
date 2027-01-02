@@ -2,7 +2,7 @@
  * Datas por extenso, na língua da app, e o dia de hoje.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.ui
 
@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.ipca.travelmemories.resources.Res
+import com.ipca.travelmemories.resources.date_full
 import com.ipca.travelmemories.resources.date_month_year
 import com.ipca.travelmemories.resources.date_range
 import com.ipca.travelmemories.resources.date_range_same_month
@@ -20,6 +21,8 @@ import com.ipca.travelmemories.resources.date_weekday
 import com.ipca.travelmemories.resources.list_and
 import com.ipca.travelmemories.resources.months_long
 import com.ipca.travelmemories.resources.months_short
+import com.ipca.travelmemories.resources.weekdays_long
+import com.ipca.travelmemories.resources.weekdays_narrow
 import com.ipca.travelmemories.resources.weekdays_short
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZoneContext
@@ -41,7 +44,8 @@ fun rememberToday(): LocalDate {
     return today
 }
 
-private fun readToday(): LocalDate = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
+/** Fora de um ecrã, usa-se esta. Num ecrã, o [rememberToday]. */
+internal fun readToday(): LocalDate = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
 
 /** "3 abr", ou "3 abr 2019" se não for deste ano. */
 @Composable
@@ -58,6 +62,19 @@ fun weekdayDate(date: LocalDate, today: LocalDate): String {
     val weekday = stringArrayResource(Res.array.weekdays_short).getOrElse(date.dayOfWeek.isoDayNumber - 1) { "" }
     return stringResource(Res.string.date_weekday, weekday, shortDate(date, today))
 }
+
+/** "Terça, 13 de outubro". */
+@Composable
+fun fullDate(date: LocalDate): String {
+    val weekday = stringArrayResource(Res.array.weekdays_long).getOrElse(date.dayOfWeek.isoDayNumber - 1) { "" }
+    val month = stringArrayResource(Res.array.months_long).getOrElse(date.month.number - 1) { "" }
+    return stringResource(Res.string.date_full, weekday, date.day, month)
+}
+
+/** "T", de terça. */
+@Composable
+fun weekdayLetter(date: LocalDate): String =
+    stringArrayResource(Res.array.weekdays_narrow).getOrElse(date.dayOfWeek.isoDayNumber - 1) { "" }
 
 /** "3 a 16 abr", "29 dez 2026 a 6 jan" ou, numa viagem de um dia, só "3 abr". */
 @Composable

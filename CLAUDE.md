@@ -8,22 +8,23 @@ A **versão antiga** (Android, Fragments e XML, Firebase) está na tag `v1.0` e 
 
 ## Estado atual
 
-**Última atualização:** 2027-01-01
+**Última atualização:** 2027-01-02
 
 > Escreve o estado, não o histórico. Ao acabar uma tarefa, atualiza a data, tira o que ficou feito e acrescenta o que se descobriu, no mesmo commit. Uma linha por pendente, com o ficheiro e o porquê.
 
-**Em curso:** nada. Estão feitos o ícone, o arranque, as cores das despesas no tema, as transições e os ecrãs "Entrada", "Entrar com email", "Criar conta", "Recuperar acesso" e "As tuas viagens", com os estados deles e respostas ou dados de exemplo. Está também o ecrã "Nova viagem", com a foto de capa da galeria ou da câmara. As viagens ainda só ficam em memória.
+**Em curso:** nada. Estão feitos o ícone, o arranque, as cores das despesas no tema, as transições e os ecrãs "Entrada", "Entrar com email", "Criar conta", "Recuperar acesso" e "As tuas viagens", com os estados deles e respostas ou dados de exemplo. Está também o ecrã "Nova viagem", com a foto de capa da galeria ou da câmara, e o "Viagem, dia a dia", com o menu e o "Apagar viagem". As viagens ainda só ficam em memória.
 
 **Por fazer:**
 
 - Ver num telemóvel os ecrãs de entrar, criar conta e recuperar o acesso, e sentir a vibração quando há um erro. Ver também se, com a conta Google do telemóvel, a palavra-passe se guarda e se preenche: no emulador só se experimentou com um serviço de teste.
-- Num telemóvel, em "Nova viagem": sentir a vibração ao criar e ao errar, e ver a capa com fotos reais e com a câmara. O aspeto e a galeria já se viram lá, no escuro, com uma imagem de teste.
+- Ver "Viagem, dia a dia" num telemóvel: com fotos reais, a capa a crescer ao abrir e ao voltar (também com o gesto), e a vibração ao apagar. No emulador só se viu com imagens de teste.
 - Experimentar "Nova viagem" num Android 7 a 9: as datas dependem do "core library desugaring", e a câmara pede autorização para pôr a foto na galeria (`PhotoPicker.android.kt`).
-- Fazer "Juntar fotos" com o que já está em `photos/`: o `rememberPhotoPicker` aceita várias fotos com o `maxPhotos`, o `PhotoStore` copia-as e guarda-as, e o `takenAt` dá o dia de cada uma.
-- Ao fazer "Apagar viagem" e "Editar viagem", apagar também o ficheiro da capa que sai, com o `PhotoStore.delete`.
-- Dar o aspeto final e dados aos restantes ecrãs, um a um, a partir do design. Em `AppNavigation.kt`, os que usam `PlaceholderScreen` ainda só têm título e botões, e a viagem aberta é sempre a de exemplo.
+- Fazer "Juntar fotos" com o que já está em `photos/`: o `rememberPhotoPicker` aceita várias fotos com o `maxPhotos`, o `PhotoStore` copia-as e guarda-as, e o `takenAt` dá o dia de cada uma. Substitui o `SampleAddPhotosScreen`, que põe todas no dia que estava à vista.
+- Ao fazer "Editar viagem", apagar também o ficheiro da capa que sai, com o `PhotoStore.delete`, e decidir o que acontece aos dias que ficam fora das datas novas: por agora, o que têm deixava de se ver.
+- Fazer os separadores "Fotos" e "Despesas" no `TripScreen.kt`, que só têm o botão de juntar.
+- Dar o aspeto final e dados aos restantes ecrãs, um a um, a partir do design. Em `AppNavigation.kt`, os que usam `PlaceholderScreen` ainda só têm título e botões.
 - Pôr a foto da entrada em `composeResources/drawable/` e usá-la no `WelcomeScreen.kt` e no `SignInScreen.kt`, onde está uma cor lisa à espera dela. A licença tem de dar para um repositório público.
-- Tirar o `SampleTrips.kt` quando houver dados: leva as viagens de exemplo, a fila de botões que serve para ver cada estado no telemóvel, o sítio onde ficam as viagens criadas e o `ForgetLostCovers`, que com dados a sério apagava as capas antes de as viagens carregarem. Os dados entram pelo `TripStore.kt`.
+- Tirar o `SampleTrips.kt` quando houver dados: leva as viagens de exemplo, a fila de botões que serve para ver cada estado no telemóvel, o sítio onde ficam as viagens criadas e o `ForgetLostPhotos`, que com dados a sério apagava as fotos antes de as viagens carregarem. Os dados entram pelo `TripStore.kt`.
 - Ligar o Firebase (login e Firestore). O login entra pelo `AccessService.kt`, e com ele sai o `SampleAccess.kt`. Na consola, pôr o mínimo da palavra-passe em 8 caracteres, como na app: por omissão aceita 6. O `README.md` diz que o projeto antigo já não está ativo: confirmar na consola e, se for verdade, criar um novo. O `google-services.json` vai ficar no repositório público, por isso são as regras de acesso do Firestore que protegem os dados.
 - Criar a pasta `iosApp/`, num Mac com o Xcode. O `shared/` já tem o ponto de entrada (`MainViewController.kt`). Está parado, porque o Luís não tem Mac: até lá, o código do iOS é só o mínimo para compilar, e as fotos não funcionam (`Photos.ios.kt`). Só aí se fazem o ícone do iOS e o das notificações, que `docs/design.md` descreve.
 

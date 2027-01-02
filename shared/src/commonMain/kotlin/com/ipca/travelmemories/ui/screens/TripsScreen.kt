@@ -2,7 +2,7 @@
  * Ecrã "As tuas viagens", com os estados dele.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.ui.screens
 
@@ -104,6 +104,7 @@ import com.ipca.travelmemories.ui.dateRange
 import com.ipca.travelmemories.ui.joinedNames
 import com.ipca.travelmemories.ui.monthAndYear
 import com.ipca.travelmemories.ui.rememberToday
+import com.ipca.travelmemories.ui.sharedCover
 import com.ipca.travelmemories.ui.theme.LocalAppGradient
 import com.ipca.travelmemories.ui.theme.LocalAppStateColors
 import kotlinx.datetime.LocalDate
@@ -392,7 +393,12 @@ private fun HighlightCard(trip: Trip, offline: Boolean, cards: TripCards) {
             .clickable { cards.onOpen(trip.id) }
             .semantics(mergeDescendants = true) { role = Role.Button },
     ) {
-        TripCover(shape = HighlightShape, height = height, photo = trip.cover) {
+        TripCover(
+            shape = HighlightShape,
+            height = height,
+            modifier = Modifier.sharedCover(trip.id, HighlightShape),
+            photo = trip.cover,
+        ) {
             // Etiqueta e desenho em cima, texto em baixo. Se não couberem, é o cartão que cresce.
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(min = height),
@@ -553,7 +559,10 @@ private fun TripItem(trip: Trip, height: Dp, shape: Shape, cards: TripCards) {
         TripCover(
             shape = shape,
             height = height,
-            modifier = Modifier.clip(shape).indication(interactions, LocalIndication.current),
+            modifier = Modifier
+                .sharedCover(trip.id, shape)
+                .clip(shape)
+                .indication(interactions, LocalIndication.current),
             photo = trip.cover,
         ) {}
         Column(Modifier.padding(horizontal = 4.dp)) {

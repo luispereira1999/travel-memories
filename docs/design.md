@@ -113,6 +113,19 @@ Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo fica
 - **Botão "Criar viagem":** na cor principal. O coral fica no botão que abre o ecrã.
 - **Ao criar:** volta a "As tuas viagens", onde a viagem nova aparece no sítio dela.
 
+### Viagem, dia a dia
+
+- **Dia em que abre:** hoje. Se a viagem não está a decorrer, o primeiro dia.
+- **Cidade do dia:** "Hoje em Roma" só quando a viagem tem uma cidade. Com várias, a app não sabe em qual se esteve, e fica "Hoje".
+- **Linha dos dias:** o dia escolhido é uma bolacha, em coral se for hoje e na cor principal nos outros. Hoje mantém o contorno coral quando se está a ver outro dia. O escolhido fica sempre inteiro à vista.
+- **Dias que ainda não chegaram:** também dá para juntar, por exemplo um hotel já pago.
+- **Dia vazio:** "O que não queres esquecer de hoje?" ou, nos outros dias, "O que não queres esquecer deste dia?".
+- **Fotos do dia:** uma ocupa a largura toda e duas ficam lado a lado. Com mais de três, a terceira diz quantas faltam, por exemplo "+2".
+- **Despesas do dia:** um total por moeda, sem converter, com a da viagem primeiro. Tocar abre o separador "Despesas".
+- **Apagar viagem:** o título é "Apagar a viagem “Itália”?", com aspas, porque "a Itália" não serve para todos os destinos. Só se diz o que a viagem tem, e a capa conta como foto.
+- **Horas e bateria:** têm um véu da cor do fundo por trás, para se lerem sobre qualquer capa.
+- **Letra grande:** os separadores perdem o desenho e, na barra de baixo, o desenho passa para cima do texto.
+
 ## Movimento
 
 Mostra de onde as coisas vêm e para onde vão. Nunca faz esperar: a pessoa pode tocar a meio. O ressalto do Material 3 Expressive fica só para coisas pequenas, nunca para ecrãs inteiros.

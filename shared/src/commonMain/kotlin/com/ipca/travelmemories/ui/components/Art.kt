@@ -3,7 +3,7 @@
  * Vêm em coordenadas de um ecrã de 412 de largura e multiplicam-se pela escala da tela.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.ui.components
 
@@ -122,6 +122,25 @@ fun NewTripArt(color: Color, modifier: Modifier = Modifier) {
         }
         drawDashedRoute(color, s, strokeWidth = 3f, gap = 10f, route = route)
         drawPlane(painter, color, x = 292f, y = 12f, width = 52f, scale = s)
+    }
+}
+
+/** Altura do desenho de um dia vazio, do topo do cartão até ao ponto mais baixo da rota. */
+private const val EMPTY_DAY_HEIGHT = 130f
+
+/** Rota e avião do cartão de um dia ainda vazio. */
+@Composable
+fun EmptyDayArt(color: Color, modifier: Modifier = Modifier) {
+    val painter = painterResource(Res.drawable.ic_plane)
+    Canvas(modifier.aspectRatio(380f / EMPTY_DAY_HEIGHT)) {
+        val s = size.width / 380f
+        val route = Path().apply {
+            moveTo(-6f * s, 112f * s)
+            cubicTo(60f * s, 124f * s, 150f * s, 112f * s, 214f * s, 76f * s)
+            cubicTo(242f * s, 60f * s, 262f * s, 52f * s, 284f * s, 46f * s)
+        }
+        drawDashedRoute(color, s, strokeWidth = 3f, gap = 10f, route = route)
+        drawPlane(painter, color, x = 290f, y = 20f, width = 58f, scale = s)
     }
 }
 

@@ -2,20 +2,23 @@
  * Liga cada rota ao seu ecrã.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 // O "subclassesOfSealed" ainda é experimental, mas é a forma recomendada na documentação do Navigation 3.
 @file:OptIn(ExperimentalSerializationApi::class)
 
 package com.ipca.travelmemories.navigation
 
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -25,8 +28,6 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import com.ipca.travelmemories.access.AccessForm
 import com.ipca.travelmemories.access.AccessViewModel
 import com.ipca.travelmemories.resources.Res
-import com.ipca.travelmemories.resources.add_photos_save
-import com.ipca.travelmemories.resources.add_photos_title
 import com.ipca.travelmemories.resources.diary_save
 import com.ipca.travelmemories.resources.diary_title
 import com.ipca.travelmemories.resources.expense_save
@@ -34,19 +35,22 @@ import com.ipca.travelmemories.resources.expense_title
 import com.ipca.travelmemories.resources.photo_title
 import com.ipca.travelmemories.resources.profile_sign_out
 import com.ipca.travelmemories.resources.profile_title
+import com.ipca.travelmemories.resources.trip_edit
+import com.ipca.travelmemories.ui.LocalCoverTransition
 import com.ipca.travelmemories.ui.components.ButtonKind
 import com.ipca.travelmemories.ui.components.HeaderExit
-import com.ipca.travelmemories.ui.screens.ForgetLostCovers
+import com.ipca.travelmemories.ui.screens.ForgetLostPhotos
 import com.ipca.travelmemories.ui.screens.NewTripScreen
 import com.ipca.travelmemories.ui.screens.PlaceholderScreen
 import com.ipca.travelmemories.ui.screens.RecoverScreen
 import com.ipca.travelmemories.ui.screens.RecoverSentScreen
 import com.ipca.travelmemories.ui.screens.SampleAccess
+import com.ipca.travelmemories.ui.screens.SampleAddPhotosScreen
+import com.ipca.travelmemories.ui.screens.SampleTripScreen
 import com.ipca.travelmemories.ui.screens.SampleTripStore
 import com.ipca.travelmemories.ui.screens.SampleTripsScreen
 import com.ipca.travelmemories.ui.screens.SignInScreen
 import com.ipca.travelmemories.ui.screens.SignUpScreen
-import com.ipca.travelmemories.ui.screens.TripScreen
 import com.ipca.travelmemories.ui.screens.WelcomeScreen
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
@@ -60,17 +64,28 @@ private val savedStateConfiguration = SavedStateConfiguration {
     }
 }
 
-// Provisório: enquanto não há dados, todas as fotos abertas são esta.
-private const val SAMPLE_PHOTO_ID = "exemplo"
-
 @Composable
 fun AppNavigation() {
     val backStack = rememberNavBackStack(savedStateConfiguration, AppRoute.Welcome)
     val navigator = remember(backStack) { Navigator(backStack) }
     // A viagem acabada de criar, até a lista a mostrar.
     var newTripId by remember { mutableStateOf<String?>(null) }
-    ForgetLostCovers()
+    ForgetLostPhotos()
 
+    SharedTransitionLayout {
+        CompositionLocalProvider(LocalCoverTransition provides this) {
+            Screens(backStack, navigator, newTripId) { newTripId = it }
+        }
+    }
+}
+
+@Composable
+private fun Screens(
+    backStack: NavBackStack<NavKey>,
+    navigator: Navigator,
+    newTripId: String?,
+    onNewTrip: (String?) -> Unit,
+) {
     NavDisplay(
         backStack = backStack,
         // Cada ecrã guarda o seu estado e o seu ViewModel enquanto está na pilha. Ao sair dela, limpam-se
@@ -82,7 +97,7 @@ fun AppNavigation() {
         onBack = navigator::back,
         transitionSpec = appTransitionSpec(),
         popTransitionSpec = appPopTransitionSpec(),
-        entryProvider = { key -> NavEntry(key) { Screen(key as AppRoute, navigator, newTripId) { newTripId = it } } },
+        entryProvider = { key -> NavEntry(key) { Screen(key as AppRoute, navigator, newTripId, onNewTrip) } },
     )
 }
 
@@ -147,21 +162,23 @@ private fun Screen(route: AppRoute, navigator: Navigator, newTripId: String?, on
             },
         )
 
-        is AppRoute.Trip -> TripScreen(
+        is AppRoute.Trip -> SampleTripScreen(
+            tripId = route.tripId,
             onBack = navigator::back,
-            onAddPhotos = { navigator.open(AppRoute.AddPhotos(route.tripId)) },
-            onOpenPhoto = { navigator.open(AppRoute.Photo(route.tripId, SAMPLE_PHOTO_ID)) },
-            onWriteDiary = { navigator.open(AppRoute.DiaryEntry(route.tripId)) },
-            onAddExpense = { navigator.open(AppRoute.NewExpense(route.tripId)) },
+            onEdit = { navigator.open(AppRoute.EditTrip(route.tripId)) },
+            onAddPhotos = { navigator.open(AppRoute.AddPhotos(route.tripId, it)) },
+            onWriteDiary = { navigator.open(AppRoute.DiaryEntry(route.tripId, it)) },
+            onAddExpense = { navigator.open(AppRoute.NewExpense(route.tripId, it)) },
+            onOpenPhoto = { navigator.open(AppRoute.Photo(route.tripId, it)) },
         )
 
-        is AppRoute.AddPhotos -> PlaceholderScreen(
-            title = Res.string.add_photos_title,
+        is AppRoute.EditTrip -> PlaceholderScreen(
+            title = Res.string.trip_edit,
             exit = HeaderExit.Cancel,
             onExit = navigator::back,
-            action = Res.string.add_photos_save,
-            onAction = navigator::back,
         )
+
+        is AppRoute.AddPhotos -> SampleAddPhotosScreen(route.tripId, route.date, onDone = navigator::back)
 
         is AppRoute.Photo -> PlaceholderScreen(
             title = Res.string.photo_title,
