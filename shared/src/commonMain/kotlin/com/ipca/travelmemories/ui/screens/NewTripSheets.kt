@@ -1,5 +1,5 @@
 /**
- * Painéis do ecrã "Nova viagem": datas, moeda e sair sem guardar.
+ * Painéis de "Nova viagem" e "Editar viagem": datas, moeda e sair sem guardar.
  *
  * @author Luís Pereira
  * @updatedAt 02-01-2027

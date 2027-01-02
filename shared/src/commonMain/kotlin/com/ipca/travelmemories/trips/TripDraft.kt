@@ -1,8 +1,8 @@
 /**
- * Regras do formulário "Nova viagem". As mensagens estão no docs/design.md.
+ * Regras do formulário de "Nova viagem" e "Editar viagem". As mensagens estão no docs/design.md.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.trips
 
@@ -34,6 +34,9 @@ data class TripDraft(
     val isUntouched: Boolean
         get() = destination.isBlank() && cities.isEmpty() && pendingCity.isBlank() &&
             start == null && end == null && chosenCurrency == null && cover == null
+
+    /** Se guardar mudava alguma coisa na viagem que se está a editar. */
+    fun changes(trip: Trip): Boolean = toTrip(trip.id, trip.currency) != trip
 
     /** A viagem pronta a guardar, ou nada se faltar alguma coisa. */
     fun toTrip(id: String, suggestedCurrency: String): Trip? {

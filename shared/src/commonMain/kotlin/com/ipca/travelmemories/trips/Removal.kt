@@ -47,6 +47,21 @@ class Removal(private val store: TripStore, private val photos: PhotoStore) : Vi
         }
     }
 
+    /** As datas da viagem mudaram: o que se removeu volta ao dia para onde passou o resto do dia dele. */
+    fun tripChanged(from: Trip, to: Trip) {
+        pending = pending?.let { removed ->
+            if (removed.tripId != to.id) return
+            when (removed) {
+                is RemovedPhoto -> removed.copy(date = movedPhotoDay(removed.photo, removed.date, from, to))
+                is RemovedExpense -> removed.copy(date = movedDay(removed.date, from, to))
+                is RemovedText -> removed.copy(
+                    date = movedDay(removed.date, from, to),
+                    draft = removed.draft?.let { it.copy(date = movedDay(it.date, from, to)) },
+                )
+            }
+        }
+    }
+
     fun undo() {
         val removed = pending ?: return
         // Se a viagem foi apagada entretanto, a cópia de uma foto já não serve para nada.

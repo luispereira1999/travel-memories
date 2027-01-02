@@ -2,7 +2,7 @@
  * A foto de capa enquanto se preenche uma viagem. A cópia continua mesmo que se rode o telemóvel.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.photos
 
@@ -26,9 +26,17 @@ enum class CoverNotice {
     val isError: Boolean get() = this != NotInGallery
 }
 
-class CoverModel(private val photos: PhotoStore, restored: Photo?) : ViewModel() {
+class CoverModel(
+    private val photos: PhotoStore,
+    restored: Photo?,
+    /**
+     * A capa que a viagem já tem, ao editar. Não se apaga aqui, porque a pessoa ainda pode sair sem guardar: ver
+     * o "updateTrip". Se o ficheiro faltar neste telemóvel, continua a ser a capa.
+     */
+    private val saved: Photo? = null,
+) : ViewModel() {
     /** A temporária pode ter desaparecido entretanto: o sistema limpa essa pasta quando precisa de espaço. */
-    var photo by mutableStateOf(restored?.takeIf { photos.pathOf(it) != null })
+    var photo by mutableStateOf(restored?.takeIf { it.isSaved || photos.pathOf(it) != null })
         private set
 
     var preparing by mutableStateOf(false)
@@ -36,6 +44,8 @@ class CoverModel(private val photos: PhotoStore, restored: Photo?) : ViewModel()
 
     var notice by mutableStateOf<CoverNotice?>(null)
         private set
+
+    private val Photo.isSaved: Boolean get() = fileName == saved?.fileName
 
     private var latest = 0
     private var finished = false
@@ -58,7 +68,7 @@ class CoverModel(private val photos: PhotoStore, restored: Photo?) : ViewModel()
                 if (imported == null) {
                     notice = CoverNotice.PhotoUnusable
                 } else {
-                    photo?.let(photos::delete)
+                    discard()
                     photo = imported.photo
                     notice = CoverNotice.NotInGallery.takeIf { !imported.inGallery }
                 }
@@ -77,14 +87,18 @@ class CoverModel(private val photos: PhotoStore, restored: Photo?) : ViewModel()
         latest++
         preparing = false
         notice = null
-        photo?.let(photos::delete)
+        discard()
         photo = null
+    }
+
+    private fun discard() {
+        photo?.takeUnless { it.isSaved }?.let(photos::delete)
     }
 
     /** Guarda a capa com a viagem. Devolve falso, com o aviso à vista, se a cópia tiver desaparecido. */
     fun keep(): Boolean {
         val current = photo
-        if (current != null && !photos.keep(current)) {
+        if (current != null && !current.isSaved && !photos.keep(current)) {
             photo = null
             notice = CoverNotice.PhotoUnusable
             return false
@@ -93,9 +107,9 @@ class CoverModel(private val photos: PhotoStore, restored: Photo?) : ViewModel()
         return true
     }
 
-    /** Ao sair do ecrã sem criar a viagem, a cópia não fica esquecida. */
+    /** Ao sair do ecrã sem guardar a viagem, a cópia nova não fica esquecida. */
     override fun onCleared() {
-        if (!finished) photo?.let(photos::delete)
+        if (!finished) discard()
         finished = true
     }
 }

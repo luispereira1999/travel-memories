@@ -42,9 +42,11 @@ import com.ipca.travelmemories.trips.TripDay
 import com.ipca.travelmemories.trips.TripFocus
 import com.ipca.travelmemories.trips.TripPhoto
 import com.ipca.travelmemories.trips.TripStore
+import com.ipca.travelmemories.trips.contentsLeftOut
 import com.ipca.travelmemories.trips.deleteTrip
 import com.ipca.travelmemories.trips.photosInOrder
 import com.ipca.travelmemories.trips.tripPhotos
+import com.ipca.travelmemories.trips.updateTrip
 import com.ipca.travelmemories.ui.components.undoMillis
 import com.ipca.travelmemories.ui.readToday
 import com.ipca.travelmemories.ui.rememberToday
@@ -214,6 +216,28 @@ fun SampleTripScreen(
                 null -> Unit
             }
             removal.undo()
+        },
+    )
+}
+
+@Composable
+fun SampleEditTripScreen(tripId: String, removal: Removal, onBack: () -> Unit) {
+    val photos = rememberPhotoStore()
+    // Lê-se só ao abrir: o que se guarda não muda o ecrã enquanto ele fecha.
+    val trip = remember { SampleTripStore.trips.value.firstOrNull { it.id == tripId } }
+    // Por exemplo, se o sistema fechou a app e as viagens se perderam.
+    LaunchedEffect(trip == null) { if (trip == null) onBack() }
+    if (trip == null) return
+    TripFormScreen(
+        trip = trip,
+        leftOut = { edited ->
+            contentsLeftOut(trip, edited, SampleTripStore.days.value[tripId].orEmpty(), SampleTripStore.draftDays(tripId))
+        },
+        onLeave = onBack,
+        onSave = { edited ->
+            updateTrip(edited, SampleTripStore, photos)
+            removal.tripChanged(trip, edited)
+            onBack()
         },
     )
 }

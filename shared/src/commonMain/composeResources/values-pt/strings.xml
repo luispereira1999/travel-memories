@@ -185,6 +185,14 @@
     <string name="trip_add_spent">Despesa</string>
     <string name="trip_edit">Editar viagem</string>
     <string name="trip_edit_body">Destino, datas, moeda e capa</string>
+    <string name="edit_trip_body">As fotos e os textos ficam como estão.</string>
+    <string name="edit_trip_save">Guardar alterações</string>
+    <string name="edit_trip_leave">As alterações a esta viagem perdem-se.</string>
+    <string name="days_out_title">Há dias que ficam de fora</string>
+    <string name="days_out_nearest">Nada se apaga. O que têm passa para o dia mais próximo da viagem:</string>
+    <string name="days_out_postponed">Nada se apaga. O que têm passa para as datas novas, no mesmo dia da viagem:</string>
+    <string name="days_out_move">Guardar e mudar de dia</string>
+    <string name="days_out_change">Escolher outras datas</string>
     <string name="trip_delete">Apagar viagem</string>
     <string name="trip_delete_body">Com as fotos, os textos e as despesas</string>
     <string name="action_close">Fechar</string>

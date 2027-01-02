@@ -14,7 +14,7 @@ Estão no link do `CLAUDE.md`, com uma página por zona da app. Cada ecrã é o 
 | | Recuperar acesso | `Recuperar` | email enviado: `Recuperar-enviado` |
 | | Perfil | `Perfil` | apagar conta: `Apagar-conta` |
 | Viagens | As tuas viagens | `Viagens` | sem nenhuma a decorrer: `Viagens-proximas`; mais viagens por fazer: `Viagens-varias-proximas`; vazio: `Sem-viagens`; `A-carregar`; `Sem-internet` |
-| | Nova viagem | `Nova-viagem` | acabada de abrir: `Nova-viagem-vazia`; erros nos campos: `Nova-viagem-erro`; juntar cidade: `Nova-viagem-cidade`; datas: `Nova-viagem-datas`; moeda: `Nova-viagem-moeda`; com foto: `Nova-viagem-capa`; sair: `Nova-viagem-sair`; editar: `Editar-viagem` |
+| | Nova viagem | `Nova-viagem` | acabada de abrir: `Nova-viagem-vazia`; erros nos campos: `Nova-viagem-erro`; juntar cidade: `Nova-viagem-cidade`; datas: `Nova-viagem-datas`; moeda: `Nova-viagem-moeda`; com foto: `Nova-viagem-capa`; sair: `Nova-viagem-sair`; editar: `Editar-viagem`; datas que deixam dias de fora: `Editar-viagem-dias` |
 | Dentro da viagem | Viagem, dia a dia | `Viagem` | dia vazio: `Viagem-dia-vazio`; menu: `Menu-viagem`; `Apagar-viagem` |
 | | Escrever no diário | `Diario` | acabado de abrir: `Diario-vazio`; guardar sem texto: `Diario-erro`; dia que já tem texto: `Diario-dia-com-texto`; editar: `Editar-texto`; removido, com "Anular": `Texto-removido` |
 | | Despesas | `Despesas` | ainda sem despesas: `Despesas-vazia`; várias moedas: `Despesas-moedas` |
@@ -113,6 +113,18 @@ Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo fica
 - **Sair:** só pergunta se houver alguma coisa preenchida. O gesto de voltar faz o mesmo que o X.
 - **Botão "Criar viagem":** na cor principal. O coral fica no botão que abre o ecrã.
 - **Ao criar:** volta a "As tuas viagens", onde a viagem nova aparece no sítio dela.
+
+### Editar viagem
+
+É o formulário de "Nova viagem" já preenchido, com as mesmas mensagens. Só muda isto:
+
+- **Dias fora das datas novas:** nada se apaga. Se tiverem fotos, texto, rascunho ou despesas, ao guardar pergunta-se antes, com o que lá está e duas opções: "Guardar e mudar de dia" e "Escolher outras datas".
+- **Para onde vão:** para o dia mais próximo. Se as datas novas não têm nenhum dia em comum com as antigas, mantêm o número: o dia 3 continua no dia 3 ou, se já não existir, no último. Uma foto tirada noutro dia da viagem volta a esse dia.
+- **Dois textos no mesmo dia:** ficam os dois, um por baixo do outro, também nos rascunhos.
+- **Capa:** a antiga só se apaga depois de guardar.
+- **Moeda:** não muda com o destino, porque trocar "Japão" por "Tóquio" passava a viagem para outra moeda.
+- **Sair:** só pergunta se alguma coisa mudou.
+- **Ao guardar:** volta à viagem.
 
 ### Viagem, dia a dia
 
@@ -223,6 +235,8 @@ Mostra de onde as coisas vêm e para onde vão. Nunca faz esperar: a pessoa pode
 | Guardar viagem, fotos, despesa ou texto | `Confirm` |
 | Remover | `ContextClick` |
 | Erro ao carregar no botão | `Reject` |
+
+Só se sente com a vibração ao toque ligada nas definições do telemóvel. A app respeita essa escolha e não a contorna.
 
 Em mais lado nenhum: se tudo vibra, deixa de dizer alguma coisa.
 

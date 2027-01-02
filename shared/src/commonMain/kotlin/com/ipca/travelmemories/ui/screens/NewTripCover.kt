@@ -1,5 +1,5 @@
 /**
- * Capa do formulário "Nova viagem": escolher, tirar ou retirar a foto.
+ * Capa do formulário de uma viagem, nova ou a editar: escolher, tirar ou retirar a foto.
  *
  * @author Luís Pereira
  * @updatedAt 02-01-2027

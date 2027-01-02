@@ -2,7 +2,7 @@
  * Testes das regras das viagens: formulário, ordem da lista, países e moedas.
  *
  * @author Luís Pereira
- * @updatedAt 01-01-2027
+ * @updatedAt 02-01-2027
  */
 package com.ipca.travelmemories.trips
 
@@ -67,6 +67,22 @@ class TripRulesTest {
     fun theCoverGoesIntoTheTrip() {
         assertEquals(Photo("capa.jpg"), filled.copy(cover = Photo("capa.jpg")).toTrip("1", "EUR")?.cover)
         assertNull(filled.toTrip("1", "EUR")?.cover)
+    }
+
+    @Test
+    fun editingOnlyCountsWhatReallyChanges() {
+        val trip = filled.copy(cities = listOf("Tóquio"), cover = Photo("capa.jpg")).toTrip("1", "JPY")!!
+        val same = TripDraft("Japão ", trip.cities, "", trip.start, trip.end, trip.currency, trip.cover)
+        assertFalse(same.changes(trip))
+        assertFalse(same.copy(pendingCity = "toquio").changes(trip))
+        listOf(
+            same.copy(destination = ""),
+            same.copy(cities = emptyList()),
+            same.copy(pendingCity = "Quioto"),
+            same.copy(end = trip.start),
+            same.copy(chosenCurrency = "EUR"),
+            same.copy(cover = null),
+        ).forEach { assertTrue(it.changes(trip)) }
     }
 
     private fun trip(id: String, from: LocalDate, to: LocalDate) = Trip(id, id, emptyList(), from, to, "EUR")

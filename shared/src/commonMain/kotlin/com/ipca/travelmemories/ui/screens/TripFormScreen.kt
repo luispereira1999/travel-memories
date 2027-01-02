@@ -1,5 +1,5 @@
 /**
- * Ecrã "Nova viagem", com os erros dos campos. Os painéis estão no NewTripSheets.kt.
+ * Ecrãs "Nova viagem" e "Editar viagem", com os erros dos campos. Os painéis estão no NewTripSheets.kt.
  *
  * @author Luís Pereira
  * @updatedAt 02-01-2027
@@ -91,10 +91,14 @@ import com.ipca.travelmemories.resources.currency_chosen
 import com.ipca.travelmemories.resources.currency_from_destination
 import com.ipca.travelmemories.resources.currency_from_phone
 import com.ipca.travelmemories.resources.currency_option_destination
+import com.ipca.travelmemories.resources.edit_trip_body
+import com.ipca.travelmemories.resources.edit_trip_leave
+import com.ipca.travelmemories.resources.edit_trip_save
 import com.ipca.travelmemories.resources.ic_check
 import com.ipca.travelmemories.resources.ic_chevron
 import com.ipca.travelmemories.resources.ic_close
 import com.ipca.travelmemories.resources.ic_plus
+import com.ipca.travelmemories.resources.leave_body
 import com.ipca.travelmemories.resources.new_trip_add_city
 import com.ipca.travelmemories.resources.new_trip_body
 import com.ipca.travelmemories.resources.new_trip_choose
@@ -112,10 +116,13 @@ import com.ipca.travelmemories.resources.new_trip_start
 import com.ipca.travelmemories.resources.new_trip_title
 import com.ipca.travelmemories.resources.photo_preparing
 import com.ipca.travelmemories.resources.trip_days
+import com.ipca.travelmemories.resources.trip_edit
 import com.ipca.travelmemories.trips.Trip
+import com.ipca.travelmemories.trips.TripContents
 import com.ipca.travelmemories.trips.TripDraft
 import com.ipca.travelmemories.trips.TripIssue
 import com.ipca.travelmemories.trips.World
+import com.ipca.travelmemories.trips.isPostponed
 import com.ipca.travelmemories.trips.loadWorld
 import com.ipca.travelmemories.trips.tripDays
 import com.ipca.travelmemories.trips.withCity
@@ -144,7 +151,7 @@ private val EndDateShape = RoundedCornerShape(topStart = 8.dp, topEnd = 24.dp, b
 
 private const val MAX_NAME_LENGTH = 60
 
-private enum class NewTripSheet { Dates, Currency, Leave }
+private enum class TripFormSheet { Dates, Currency, Leave, DaysLeftOut }
 
 private val CitiesSaver = listSaver<List<String>, String>(save = { it }, restore = { it })
 private val DateSaver = listSaver<LocalDate?, Long>(
@@ -159,28 +166,36 @@ private val CoverSaver = listSaver<Photo?, String>(
 
 @OptIn(ExperimentalUuidApi::class)
 @Composable
-fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
-    val destination = rememberTextFieldState()
-    var cities by rememberSaveable(stateSaver = CitiesSaver) { mutableStateOf(emptyList()) }
+fun TripFormScreen(
+    onLeave: () -> Unit,
+    onSave: (Trip) -> Unit,
+    /** A viagem a editar. Nula numa nova. */
+    trip: Trip? = null,
+    /** O que a viagem tem em dias que ficam fora das datas novas. */
+    leftOut: (Trip) -> TripContents? = { null },
+) {
+    val destination = rememberTextFieldState(trip?.destination.orEmpty())
+    var cities by rememberSaveable(stateSaver = CitiesSaver) { mutableStateOf(trip?.cities.orEmpty()) }
     var addingCity by rememberSaveable { mutableStateOf(false) }
     val city = rememberTextFieldState()
-    var start by rememberSaveable(stateSaver = DateSaver) { mutableStateOf(null) }
-    var end by rememberSaveable(stateSaver = DateSaver) { mutableStateOf(null) }
-    var chosenCurrency by rememberSaveable { mutableStateOf<String?>(null) }
-    var savedCover by rememberSaveable(stateSaver = CoverSaver) { mutableStateOf(null) }
+    var start by rememberSaveable(stateSaver = DateSaver) { mutableStateOf(trip?.start) }
+    var end by rememberSaveable(stateSaver = DateSaver) { mutableStateOf(trip?.end) }
+    // Ao editar, a moeda não segue o destino: trocar "Japão" por "Tóquio" passava a viagem para outra sem se dar por isso.
+    var chosenCurrency by rememberSaveable { mutableStateOf(trip?.currency) }
+    var savedCover by rememberSaveable(stateSaver = CoverSaver) { mutableStateOf(trip?.cover) }
     val photos = rememberPhotoStore()
-    val cover = viewModel { CoverModel(photos, savedCover) }
+    val cover = viewModel { CoverModel(photos, savedCover, saved = trip?.cover) }
     LaunchedEffect(cover.photo) { savedCover = cover.photo }
     val picker = rememberPhotoPicker(
         onPicked = { sources -> sources.firstOrNull()?.let(cover::choose) },
         onFailed = cover::pickerFailed,
     )
-    var openSheet by rememberSaveable { mutableStateOf<NewTripSheet?>(null) }
-    /** Os erros só aparecem depois de se carregar em "Criar viagem". */
+    var openSheet by rememberSaveable { mutableStateOf<TripFormSheet?>(null) }
+    /** Os erros só aparecem depois de se carregar no botão. */
     var tried by rememberSaveable { mutableStateOf(false) }
     var rejections by remember { mutableIntStateOf(0) }
-    var created by remember { mutableStateOf(false) }
-    /** Carregou-se em "Criar viagem" com a foto ainda a ser preparada. */
+    var saved by remember { mutableStateOf(false) }
+    /** Carregou-se no botão com a foto ainda a ser preparada. */
     var waitingForPhoto by remember { mutableStateOf(false) }
 
     val today = rememberToday()
@@ -196,7 +211,8 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
         chosenCurrency = chosenCurrency,
         cover = cover.photo,
     )
-    val untouched = draft.isUntouched && !cover.preparing
+    val untouched = !cover.preparing && if (trip == null) draft.isUntouched else !draft.changes(trip)
+    val followsDestination = chosenCurrency == null || (trip != null && chosenCurrency == suggestedCurrency)
     val issues = if (tried) draft.issues else emptyList()
 
     val focusManager = LocalFocusManager.current
@@ -206,25 +222,26 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
     val coverInView = remember { BringIntoViewRequester() }
 
     fun leave() {
-        // Quem quer sair, ou ainda muda alguma coisa, já não quer a viagem criada quando a foto acabar.
+        // Quem quer sair, ou ainda muda alguma coisa, já não quer a viagem guardada quando a foto acabar.
         waitingForPhoto = false
         focusManager.clearFocus()
-        if (untouched) onLeave() else openSheet = NewTripSheet.Leave
+        if (untouched) onLeave() else openSheet = TripFormSheet.Leave
     }
 
-    fun open(sheet: NewTripSheet) {
+    fun open(sheet: TripFormSheet) {
         waitingForPhoto = false
         focusManager.clearFocus()
         openSheet = sheet
     }
 
-    fun create() {
-        // Ao criar, o ecrã ainda se vê enquanto fecha: um segundo toque não cria outra viagem.
-        if (created || suggestedCurrency == null) return
+    fun save(moveDays: Boolean = false) {
+        // Ao guardar, o ecrã ainda se vê enquanto fecha: um segundo toque não cria outra viagem.
+        val currency = trip?.currency ?: suggestedCurrency
+        if (saved || currency == null) return
         focusManager.clearFocus()
-        val trip = draft.toTrip(Uuid.random().toString(), suggestedCurrency)
+        val result = draft.toTrip(trip?.id ?: Uuid.random().toString(), currency)
         tried = true
-        if (trip == null) {
+        if (result == null) {
             rejections++
             return
         }
@@ -232,13 +249,17 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
             waitingForPhoto = true
             return
         }
+        if (!moveDays && leftOut(result)?.isEmpty == false) {
+            openSheet = TripFormSheet.DaysLeftOut
+            return
+        }
         if (!cover.keep()) {
             rejections++
             return
         }
-        created = true
+        saved = true
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-        onCreate(trip)
+        onSave(result)
     }
 
     LaunchedEffect(rejections) {
@@ -255,11 +276,11 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
         if (!waitingForPhoto || cover.preparing) return@LaunchedEffect
         waitingForPhoto = false
         // Se a foto falhou, fica-se aqui, para a viagem não aparecer sem ela e sem explicação.
-        if (cover.notice?.isError == true) rejections++ else create()
+        if (cover.notice?.isError == true) rejections++ else save()
     }
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = !untouched && !created,
+        isBackEnabled = !untouched && !saved,
         onBackCompleted = ::leave,
     )
 
@@ -273,8 +294,8 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
             ScreenHeader(
                 exit = HeaderExit.Cancel,
                 onExit = ::leave,
-                title = stringResource(Res.string.new_trip_title),
-                body = stringResource(Res.string.new_trip_body),
+                title = stringResource(if (trip == null) Res.string.new_trip_title else Res.string.trip_edit),
+                body = stringResource(if (trip == null) Res.string.new_trip_body else Res.string.edit_trip_body),
             )
             NewTripCover(cover, picker, Modifier.bringIntoViewRequester(coverInView))
             AppTextField(
@@ -318,7 +339,7 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
                 end = end,
                 today = today,
                 wrong = TripIssue.DatesEmpty in issues,
-                onOpen = { open(NewTripSheet.Dates) },
+                onOpen = { open(TripFormSheet.Dates) },
                 modifier = Modifier.bringIntoViewRequester(datesInView),
             )
             CurrencyRow(
@@ -326,17 +347,23 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
                 name = world?.currencyName(chosenCurrency ?: world.suggestedFor(country?.currency)),
                 detail = stringResource(
                     when {
-                        chosenCurrency != null -> Res.string.currency_chosen
+                        !followsDestination -> Res.string.currency_chosen
                         country?.currency != null -> Res.string.currency_from_destination
                         else -> Res.string.currency_from_phone
                     },
                 ),
-                onClick = { open(NewTripSheet.Currency) },
+                onClick = { open(TripFormSheet.Currency) },
             )
         }
         AppButton(
-            text = stringResource(if (waitingForPhoto) Res.string.photo_preparing else Res.string.new_trip_save),
-            onClick = ::create,
+            text = stringResource(
+                when {
+                    waitingForPhoto -> Res.string.photo_preparing
+                    trip == null -> Res.string.new_trip_save
+                    else -> Res.string.edit_trip_save
+                },
+            ),
+            onClick = { save() },
             busy = waitingForPhoto,
             modifier = Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
@@ -346,7 +373,7 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
     }
 
     when (openSheet) {
-        NewTripSheet.Dates -> DatesSheet(
+        TripFormSheet.Dates -> DatesSheet(
             start = start,
             end = end,
             today = today,
@@ -357,19 +384,40 @@ fun NewTripScreen(onLeave: () -> Unit, onCreate: (Trip) -> Unit) {
             onDismiss = { openSheet = null },
         )
 
-        NewTripSheet.Currency -> if (world != null && suggestedCurrency != null) {
+        TripFormSheet.Currency -> if (world != null && suggestedCurrency != null) {
             CurrencySheet(
                 world = world,
                 suggested = suggestedCurrency,
                 suggestedDetail = Res.string.currency_option_destination.takeIf { country?.currency != null },
                 current = chosenCurrency ?: suggestedCurrency,
-                // Escolher a sugerida é voltar a seguir o destino.
-                onChoose = { code -> chosenCurrency = code.takeIf { it != suggestedCurrency } },
+                // Numa viagem nova, escolher a sugerida é voltar a seguir o destino.
+                onChoose = { code -> chosenCurrency = code.takeIf { trip != null || it != suggestedCurrency } },
                 onDismiss = { openSheet = null },
             )
         }
 
-        NewTripSheet.Leave -> LeaveSheet(onLeave = onLeave, onStay = { openSheet = null })
+        TripFormSheet.Leave -> LeaveSheet(
+            onLeave = onLeave,
+            onStay = { openSheet = null },
+            body = stringResource(if (trip == null) Res.string.leave_body else Res.string.edit_trip_leave),
+        )
+
+        TripFormSheet.DaysLeftOut -> {
+            val result = trip?.let { draft.toTrip(it.id, it.currency) }
+            val contents = result?.let(leftOut)
+            if (contents != null) {
+                DaysLeftOutSheet(
+                    contents = contents,
+                    postponed = isPostponed(trip, result),
+                    onMove = {
+                        openSheet = null
+                        save(moveDays = true)
+                    },
+                    onChangeDates = { openSheet = TripFormSheet.Dates },
+                    onDismiss = { openSheet = null },
+                )
+            }
+        }
 
         null -> {}
     }

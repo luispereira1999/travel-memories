@@ -24,6 +24,15 @@ interface TripStore {
 
     fun add(trip: Trip)
 
+    /**
+     * Muda uma viagem, pelo "id". O que estava em dias que ficam fora das datas novas passa para outros: ver
+     * [movedDays]. O ficheiro da capa antiga fica: ver [updateTrip].
+     */
+    fun update(trip: Trip)
+
+    /** Os dias que têm um rascunho do diário. */
+    fun draftDays(tripId: String): Set<LocalDate>
+
     /** Junta as fotos aos dias que a viagem já tem, por ordem de hora. */
     fun addPhotos(tripId: String, photos: Map<LocalDate, List<Photo>>)
 
@@ -104,6 +113,13 @@ fun deleteTrip(tripId: String, store: TripStore, photos: PhotoStore) {
     copies.forEach(photos::delete)
 }
 
+/** Guarda as alterações a uma viagem e só depois apaga a capa que saiu, para nunca ficar uma viagem sem o ficheiro dela. */
+fun updateTrip(trip: Trip, store: TripStore, photos: PhotoStore) {
+    val before = store.trips.value.firstOrNull { it.id == trip.id } ?: return
+    store.update(trip)
+    before.cover?.takeIf { it.fileName != trip.cover?.fileName }?.let(photos::delete)
+}
+
 /** Provisório: sai quando houver Firestore. */
 class MemoryTripStore(
     trips: List<Trip> = emptyList(),
@@ -116,6 +132,35 @@ class MemoryTripStore(
     override val days = savedDays.asStateFlow()
 
     override fun add(trip: Trip) = savedTrips.update { it + trip }
+
+    override fun update(trip: Trip) {
+        val before = savedTrips.value.firstOrNull { it.id == trip.id } ?: return
+        moveDrafts(before, trip)
+        updateDays(trip.id) { movedDays(it, before, trip) }
+        savedTrips.update { all -> all.map { if (it.id == trip.id) trip else it } }
+    }
+
+    override fun draftDays(tripId: String): Set<LocalDate> = drafts.keys.filter { it.first == tripId }.map { it.second }.toSet()
+
+    /**
+     * Um rascunho substitui o texto do dia ao guardar. Por isso, quando dois dias se juntam, leva também o texto
+     * guardado do outro: sem isso, guardá-lo apagava-o.
+     */
+    private fun moveDrafts(from: Trip, to: Trip) {
+        val written = savedDays.value[from.id].orEmpty().filter { it.text.isNotBlank() }.map { it.date }
+        (draftDays(from.id) + written)
+            // O texto do dia que fica vem primeiro, como em "movedDays".
+            .sortedWith(compareBy({ it !in to.start..to.end }, { it }))
+            .groupBy { movedDay(it, from, to) }
+            .forEach { (target, dates) ->
+                val kept = dates.associateWith { drafts.remove(from.id to it) }
+                val first = kept.values.firstNotNullOfOrNull { it } ?: return@forEach
+                drafts[from.id to target] = TextDraft(
+                    text = dates.map { kept[it]?.text ?: textOf(from.id, it) }.reduce(::joinTexts),
+                    date = if (dates.size > 1) target else movedDay(first.date, from, to),
+                )
+            }
+    }
 
     override fun addPhotos(tripId: String, photos: Map<LocalDate, List<Photo>>) = updateDays(tripId) { days ->
         photos.entries.fold(days) { all, (date, added) -> all.withPhotos(date) { (it + added).byTime() } }
@@ -241,12 +286,6 @@ private fun List<TripDay>.withExpenses(date: LocalDate, change: (List<Expense>) 
 
 private fun List<TripDay>.withText(date: LocalDate, change: (String) -> String): List<TripDay> =
     withDay(date) { it.copy(text = change(it.text)) }.filterNot { it.isEmpty }
-
-/** Muda um dia, que se cria se ainda não existir. */
-private fun List<TripDay>.withDay(date: LocalDate, change: (TripDay) -> TripDay): List<TripDay> {
-    val day = firstOrNull { it.date == date } ?: TripDay(date)
-    return filterNot { it.date == date } + change(day)
-}
 
 private fun <T> List<T>.insert(index: Int, item: T): List<T> {
     val at = index.coerceAtMost(size)

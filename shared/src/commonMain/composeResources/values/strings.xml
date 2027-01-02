@@ -186,6 +186,14 @@
     <string name="trip_add_spent">Expense</string>
     <string name="trip_edit">Edit trip</string>
     <string name="trip_edit_body">Destination, dates, currency and cover</string>
+    <string name="edit_trip_body">Your photos and texts stay as they are.</string>
+    <string name="edit_trip_save">Save changes</string>
+    <string name="edit_trip_leave">You will lose the changes to this trip.</string>
+    <string name="days_out_title">Some days are left out</string>
+    <string name="days_out_nearest">Nothing is deleted. What they have moves to the nearest day of the trip:</string>
+    <string name="days_out_postponed">Nothing is deleted. What they have moves to the new dates, on the same day of the trip:</string>
+    <string name="days_out_move">Save and move</string>
+    <string name="days_out_change">Choose other dates</string>
     <string name="trip_delete">Delete trip</string>
     <string name="trip_delete_body">With its photos, texts and expenses</string>
     <string name="action_close">Close</string>

@@ -32,7 +32,6 @@ import com.ipca.travelmemories.photos.rememberPhotoStore
 import com.ipca.travelmemories.resources.Res
 import com.ipca.travelmemories.resources.profile_sign_out
 import com.ipca.travelmemories.resources.profile_title
-import com.ipca.travelmemories.resources.trip_edit
 import com.ipca.travelmemories.trips.Removal
 import com.ipca.travelmemories.trips.TripFocus
 import com.ipca.travelmemories.trips.dayAfterAdding
@@ -40,7 +39,6 @@ import com.ipca.travelmemories.ui.LocalCoverTransition
 import com.ipca.travelmemories.ui.components.ButtonKind
 import com.ipca.travelmemories.ui.components.HeaderExit
 import com.ipca.travelmemories.ui.screens.ForgetLostPhotos
-import com.ipca.travelmemories.ui.screens.NewTripScreen
 import com.ipca.travelmemories.ui.screens.PhotosOnlyHereSheet
 import com.ipca.travelmemories.ui.screens.PlaceholderScreen
 import com.ipca.travelmemories.ui.screens.RecoverScreen
@@ -48,6 +46,7 @@ import com.ipca.travelmemories.ui.screens.RecoverSentScreen
 import com.ipca.travelmemories.ui.screens.SampleAccess
 import com.ipca.travelmemories.ui.screens.SampleAddPhotosScreen
 import com.ipca.travelmemories.ui.screens.SampleDiaryScreen
+import com.ipca.travelmemories.ui.screens.SampleEditTripScreen
 import com.ipca.travelmemories.ui.screens.SampleExpenseScreen
 import com.ipca.travelmemories.ui.screens.SamplePhotoScreen
 import com.ipca.travelmemories.ui.screens.SampleTripScreen
@@ -55,6 +54,7 @@ import com.ipca.travelmemories.ui.screens.SampleTripStore
 import com.ipca.travelmemories.ui.screens.SampleTripsScreen
 import com.ipca.travelmemories.ui.screens.SignInScreen
 import com.ipca.travelmemories.ui.screens.SignUpScreen
+import com.ipca.travelmemories.ui.screens.TripFormScreen
 import com.ipca.travelmemories.ui.screens.WelcomeScreen
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -189,9 +189,9 @@ private fun Screen(
             onNewTripShown = { news.tripId = null },
         )
 
-        AppRoute.NewTrip -> NewTripScreen(
+        AppRoute.NewTrip -> TripFormScreen(
             onLeave = navigator::back,
-            onCreate = { trip ->
+            onSave = { trip ->
                 SampleTripStore.add(trip)
                 news.tripId = trip.id
                 navigator.back()
@@ -213,11 +213,7 @@ private fun Screen(
             onPutBack = { news.focus = it },
         )
 
-        is AppRoute.EditTrip -> PlaceholderScreen(
-            title = Res.string.trip_edit,
-            exit = HeaderExit.Cancel,
-            onExit = navigator::back,
-        )
+        is AppRoute.EditTrip -> SampleEditTripScreen(route.tripId, removal, onBack = navigator::back)
 
         is AppRoute.AddPhotos -> SampleAddPhotosScreen(
             tripId = route.tripId,

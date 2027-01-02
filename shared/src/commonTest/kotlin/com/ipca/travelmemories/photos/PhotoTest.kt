@@ -146,6 +146,31 @@ class CoverModelTest {
         assertEquals(CoverNotice.NotInGallery, model.notice)
     }
 
+    private fun editing(restored: Photo? = Photo("antiga")) = CoverModel(store, restored, saved = Photo("antiga"))
+
+    @Test
+    fun theSavedCoverIsNeverDeletedHere() {
+        store.kept += "antiga"
+        val edited = editing()
+        edited.choose(PhotoSource("nova", fromCamera = false))
+        store.finish("nova")
+        assertEquals("nova", edited.photo?.fileName)
+        edited.remove()
+        assertNull(edited.photo)
+        assertEquals(setOf("antiga"), store.kept)
+        assertTrue(store.drafts.isEmpty())
+        androidx.lifecycle.ViewModelStore().apply { put("capa", editing()) }.clear()
+        assertEquals(setOf("antiga"), store.kept)
+    }
+
+    @Test
+    fun aSavedCoverMissingFromThePhoneStaysInTheTrip() {
+        val edited = editing()
+        assertEquals("antiga", edited.photo?.fileName)
+        assertTrue(edited.keep())
+        assertNull(edited.notice)
+    }
+
     @Test
     fun withoutAPhotoTheTripIsCreatedAllTheSame() = assertTrue(model.keep())
 }

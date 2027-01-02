@@ -1,5 +1,5 @@
 /**
- * Painéis de uma viagem: o menu e a pergunta antes de a apagar.
+ * Painéis de uma viagem: o menu, a pergunta antes de a apagar e a dos dias que ficam fora das datas novas.
  *
  * @author Luís Pereira
  * @updatedAt 02-01-2027
@@ -33,6 +33,11 @@ import androidx.compose.ui.unit.dp
 import com.ipca.travelmemories.resources.Res
 import com.ipca.travelmemories.resources.action_cancel
 import com.ipca.travelmemories.resources.action_close
+import com.ipca.travelmemories.resources.days_out_change
+import com.ipca.travelmemories.resources.days_out_move
+import com.ipca.travelmemories.resources.days_out_nearest
+import com.ipca.travelmemories.resources.days_out_postponed
+import com.ipca.travelmemories.resources.days_out_title
 import com.ipca.travelmemories.resources.delete_trip_body
 import com.ipca.travelmemories.resources.delete_trip_gallery
 import com.ipca.travelmemories.resources.delete_trip_loses
@@ -158,23 +163,9 @@ internal fun DeleteTripSheet(
     ) { close ->
         if (!contents.isEmpty) {
             Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ContentsLines(contents, colors.error)
                 if (contents.photos > 0) {
-                    LossLine(Res.drawable.ic_gallery, pluralStringResource(Res.plurals.trip_photos, contents.photos, contents.photos))
-                }
-                if (contents.diaryDays > 0) {
-                    LossLine(
-                        icon = Res.drawable.ic_pencil,
-                        text = pluralStringResource(Res.plurals.trip_diary_days, contents.diaryDays, contents.diaryDays),
-                    )
-                }
-                if (contents.spent.isNotEmpty()) {
-                    LossLine(
-                        icon = Res.drawable.ic_receipt,
-                        text = stringResource(Res.string.delete_trip_spent, joinedNames(contents.spent.map(::moneyText))),
-                    )
-                }
-                if (contents.photos > 0) {
-                    LossLine(Res.drawable.ic_check, stringResource(Res.string.delete_trip_gallery), colors.primary)
+                    ContentLine(Res.drawable.ic_check, stringResource(Res.string.delete_trip_gallery), colors.primary)
                 }
             }
         }
@@ -195,8 +186,63 @@ internal fun DeleteTripSheet(
     }
 }
 
+/** Antes de guardar datas que deixam de fora dias com alguma coisa. */
 @Composable
-private fun LossLine(icon: DrawableResource, text: String, iconColor: Color = MaterialTheme.colorScheme.error) {
+internal fun DaysLeftOutSheet(
+    contents: TripContents,
+    /** As datas novas não têm nenhum dia em comum com as antigas. */
+    postponed: Boolean,
+    onMove: () -> Unit,
+    onChangeDates: () -> Unit,
+    onDismiss: () -> Unit,
+) = AppSheet(
+    title = stringResource(Res.string.days_out_title),
+    body = stringResource(if (postponed) Res.string.days_out_postponed else Res.string.days_out_nearest),
+    onDismiss = onDismiss,
+    modifier = Modifier.verticalScroll(rememberScrollState()),
+) {
+    Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ContentsLines(contents, MaterialTheme.colorScheme.primary)
+    }
+    Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        AppButton(stringResource(Res.string.days_out_move), onClick = onMove, modifier = Modifier.fillMaxWidth())
+        AppButton(
+            text = stringResource(Res.string.days_out_change),
+            onClick = onChangeDates,
+            modifier = Modifier.fillMaxWidth(),
+            kind = ButtonKind.Secondary,
+        )
+    }
+}
+
+/** Uma linha por cada coisa que há. */
+@Composable
+private fun ContentsLines(contents: TripContents, iconColor: Color) {
+    if (contents.photos > 0) {
+        ContentLine(
+            icon = Res.drawable.ic_gallery,
+            text = pluralStringResource(Res.plurals.trip_photos, contents.photos, contents.photos),
+            iconColor = iconColor,
+        )
+    }
+    if (contents.diaryDays > 0) {
+        ContentLine(
+            icon = Res.drawable.ic_pencil,
+            text = pluralStringResource(Res.plurals.trip_diary_days, contents.diaryDays, contents.diaryDays),
+            iconColor = iconColor,
+        )
+    }
+    if (contents.spent.isNotEmpty()) {
+        ContentLine(
+            icon = Res.drawable.ic_receipt,
+            text = stringResource(Res.string.delete_trip_spent, joinedNames(contents.spent.map(::moneyText))),
+            iconColor = iconColor,
+        )
+    }
+}
+
+@Composable
+private fun ContentLine(icon: DrawableResource, text: String, iconColor: Color) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(icon), contentDescription = null, Modifier.size(22.dp), tint = iconColor)
         Text(text, style = MaterialTheme.typography.bodyMedium)
