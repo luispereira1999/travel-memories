@@ -23,7 +23,6 @@
     <string name="trip_add_photos">Add photos</string>
     <string name="trip_add_expense">New expense</string>
     <string name="add_photos_title">Add photos</string>
-    <string name="photo_title">Photo</string>
     <string name="diary_title">How was the day?</string>
     <string name="diary_save">Save</string>
     <string name="expense_title">New expense</string>
@@ -296,4 +295,16 @@
     <string name="photos_here_body">If you lose it or switch phones, your texts and expenses come back, but the photos do not.</string>
     <string name="photos_here_ok">Got it</string>
     <string name="date_yesterday">Yesterday</string>
+    <string name="photo_position">%1$d of %2$d</string>
+    <string name="photo_description">Photo %1$d of %2$d</string>
+    <string name="photo_at">at %1$s</string>
+    <string name="photo_at_one">at %1$s</string>
+    <string name="photo_date_at">%1$s, %2$s · day %3$d</string>
+    <string name="photo_caption">Caption</string>
+    <string name="photo_caption_body">What do you want to remember about this photo?</string>
+    <string name="photo_change_day">Change day</string>
+    <string name="photo_remove">Remove</string>
+    <string name="photo_removed">Photo removed from the trip</string>
+    <string name="photo_removed_body">Your gallery stays the same.</string>
+    <string name="action_undo">Undo</string>
 </resources>

@@ -73,6 +73,8 @@ import com.ipca.travelmemories.resources.ic_gallery
 import com.ipca.travelmemories.resources.ic_more
 import com.ipca.travelmemories.resources.ic_pencil
 import com.ipca.travelmemories.resources.ic_receipt
+import com.ipca.travelmemories.resources.photo_removed
+import com.ipca.travelmemories.resources.photo_removed_body
 import com.ipca.travelmemories.resources.placeholder_body
 import com.ipca.travelmemories.resources.trip_add_expense
 import com.ipca.travelmemories.resources.trip_add_photo
@@ -95,6 +97,7 @@ import com.ipca.travelmemories.ui.components.ButtonKind
 import com.ipca.travelmemories.ui.components.RoundIconButton
 import com.ipca.travelmemories.ui.components.ScreenTitle
 import com.ipca.travelmemories.ui.components.TripCover
+import com.ipca.travelmemories.ui.components.UndoBar
 import com.ipca.travelmemories.ui.components.isLowWindow
 import com.ipca.travelmemories.ui.dateRange
 import com.ipca.travelmemories.ui.joinedNames
@@ -147,10 +150,14 @@ fun TripScreen(
     /** Um dia que acabou de receber fotos e que não era o que estava à vista. */
     dayToShow: LocalDate? = null,
     onDayShown: () -> Unit = {},
+    /** Acabou de se remover uma foto, e ainda dá para anular. */
+    photoRemoved: Boolean = false,
+    onUndoRemove: () -> Unit = {},
 ) {
     var section by rememberSaveable { mutableStateOf(TripSection.Days) }
     var selectedEpochDay by rememberSaveable { mutableStateOf(openingDay(trip, today).toEpochDays()) }
-    val selected = LocalDate.fromEpochDays(selectedEpochDay).coerceIn(trip.start, trip.end)
+    // O dia novo conta logo no primeiro instante, para a foto que se fecha encontrar o lugar dela.
+    val selected = (dayToShow ?: LocalDate.fromEpochDays(selectedEpochDay)).coerceIn(trip.start, trip.end)
     LaunchedEffect(dayToShow) {
         if (dayToShow == null) return@LaunchedEffect
         selectedEpochDay = dayToShow.toEpochDays()
@@ -215,18 +222,24 @@ fun TripScreen(
             }
         }
         StatusBarVeil()
-        if (section == TripSection.Days) {
-            AddBar(
-                date = selected,
-                actions = actions,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .onSizeChanged { barHeight = it.height }
-                    .aboveSharedCover()
-                    .sideMargins()
-                    .navigationBarsPadding()
-                    .padding(bottom = 16.dp),
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .onSizeChanged { barHeight = it.height }
+                .aboveSharedCover()
+                .sideMargins()
+                .navigationBarsPadding()
+                .padding(bottom = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            UndoBar(
+                visible = photoRemoved,
+                title = stringResource(Res.string.photo_removed),
+                body = stringResource(Res.string.photo_removed_body),
+                onUndo = onUndoRemove,
+                modifier = Modifier.padding(bottom = 12.dp),
             )
+            if (section == TripSection.Days) AddBar(selected, actions, Modifier)
         }
     }
 
@@ -280,7 +293,7 @@ private fun CoverButtons(onBack: () -> Unit, onMore: () -> Unit) {
 
 /** As horas e a bateria têm de se ler por cima de qualquer foto, e do texto quando se desliza. */
 @Composable
-private fun StatusBarVeil() {
+internal fun StatusBarVeil() {
     val background = MaterialTheme.colorScheme.background
     Spacer(
         Modifier
@@ -345,7 +358,7 @@ private fun SectionTabs(selected: TripSection, onSelect: (TripSection) -> Unit, 
 
 /** Com a letra do sistema muito grande, encolhe para a palavra não se partir. */
 @Composable
-private fun OneLineLabel(label: StringResource) {
+internal fun OneLineLabel(label: StringResource) {
     val style = MaterialTheme.typography.labelMedium
     Text(
         text = stringResource(label),

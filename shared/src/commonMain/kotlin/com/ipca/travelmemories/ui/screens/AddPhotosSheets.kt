@@ -16,9 +16,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -33,16 +30,12 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.ipca.travelmemories.photos.AddPhotosModel
 import com.ipca.travelmemories.photos.NewPhoto
 import com.ipca.travelmemories.photos.rememberPhotoStore
 import com.ipca.travelmemories.resources.Res
-import com.ipca.travelmemories.resources.add_photos_caption
 import com.ipca.travelmemories.resources.add_photos_done
 import com.ipca.travelmemories.resources.add_photos_edit_title
 import com.ipca.travelmemories.resources.add_photos_leave
@@ -59,7 +52,6 @@ import com.ipca.travelmemories.resources.photos_here_title
 import com.ipca.travelmemories.trips.Trip
 import com.ipca.travelmemories.ui.components.AppButton
 import com.ipca.travelmemories.ui.components.AppSheet
-import com.ipca.travelmemories.ui.components.AppTextField
 import com.ipca.travelmemories.ui.components.ButtonKind
 import com.ipca.travelmemories.ui.components.isLowWindow
 import com.ipca.travelmemories.ui.relativeDate
@@ -67,8 +59,6 @@ import com.ipca.travelmemories.ui.theme.LocalAppStateColors
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-
-private const val MAX_CAPTION_LENGTH = 120
 
 private val PreviewShape = RoundedCornerShape(30.dp)
 
@@ -84,7 +74,6 @@ internal fun EditPhotoSheet(
     onDismiss: () -> Unit,
 ) {
     val photos = rememberPhotoStore()
-    val focusManager = LocalFocusManager.current
     val caption = rememberTextFieldState(photo.photo.caption)
     val save by rememberUpdatedState(onCaption)
     LaunchedEffect(caption) { snapshotFlow { caption.text.toString() }.collect { save(it) } }
@@ -106,17 +95,7 @@ internal fun EditPhotoSheet(
             contentScale = ContentScale.Crop,
         )
         DaysRow(trip, photo.day, today, onSelect = onDay)
-        AppTextField(
-            state = caption,
-            label = stringResource(Res.string.add_photos_caption),
-            modifier = Modifier.padding(horizontal = 20.dp),
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Sentences,
-                imeAction = ImeAction.Done,
-            ),
-            onKeyboardAction = { focusManager.clearFocus() },
-            inputTransformation = InputTransformation.maxLengthTrim(MAX_CAPTION_LENGTH),
-        )
+        CaptionField(caption, Modifier.padding(horizontal = 20.dp))
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             AppButton(stringResource(Res.string.add_photos_done), onClick = close, modifier = Modifier.fillMaxWidth())
             AppButton(

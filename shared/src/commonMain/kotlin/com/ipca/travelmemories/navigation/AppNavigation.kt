@@ -28,12 +28,13 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.ipca.travelmemories.access.AccessForm
 import com.ipca.travelmemories.access.AccessViewModel
+import com.ipca.travelmemories.photos.PhotoRemoval
+import com.ipca.travelmemories.photos.rememberPhotoStore
 import com.ipca.travelmemories.resources.Res
 import com.ipca.travelmemories.resources.diary_save
 import com.ipca.travelmemories.resources.diary_title
 import com.ipca.travelmemories.resources.expense_save
 import com.ipca.travelmemories.resources.expense_title
-import com.ipca.travelmemories.resources.photo_title
 import com.ipca.travelmemories.resources.profile_sign_out
 import com.ipca.travelmemories.resources.profile_title
 import com.ipca.travelmemories.resources.trip_edit
@@ -49,6 +50,7 @@ import com.ipca.travelmemories.ui.screens.RecoverScreen
 import com.ipca.travelmemories.ui.screens.RecoverSentScreen
 import com.ipca.travelmemories.ui.screens.SampleAccess
 import com.ipca.travelmemories.ui.screens.SampleAddPhotosScreen
+import com.ipca.travelmemories.ui.screens.SamplePhotoScreen
 import com.ipca.travelmemories.ui.screens.SampleTripScreen
 import com.ipca.travelmemories.ui.screens.SampleTripStore
 import com.ipca.travelmemories.ui.screens.SampleTripsScreen
@@ -74,10 +76,12 @@ fun AppNavigation() {
     val navigator = remember(backStack) { Navigator(backStack) }
     // A viagem acabada de criar, até a lista a mostrar.
     var newTripId by remember { mutableStateOf<String?>(null) }
-    // O dia que recebeu fotos, até a viagem o mostrar.
+    // O dia que recebeu fotos, ou o da última foto vista, até a viagem o mostrar.
     var dayToShow by remember { mutableStateOf<LocalDate?>(null) }
     var photosNotice by rememberSaveable { mutableStateOf(PhotosNotice.NotYet) }
     ForgetLostPhotos()
+    val photoStore = rememberPhotoStore()
+    val removal = viewModel { PhotoRemoval(SampleTripStore, photoStore) }
 
     val news = News(
         tripId = newTripId,
@@ -88,7 +92,7 @@ fun AppNavigation() {
     )
     SharedTransitionLayout {
         CompositionLocalProvider(LocalCoverTransition provides this) {
-            Screens(backStack, navigator, news)
+            Screens(backStack, navigator, news, removal)
         }
     }
     if (photosNotice == PhotosNotice.Open) PhotosOnlyHereSheet(onDismiss = { photosNotice = PhotosNotice.Seen })
@@ -111,6 +115,7 @@ private fun Screens(
     backStack: NavBackStack<NavKey>,
     navigator: Navigator,
     news: News,
+    removal: PhotoRemoval,
 ) {
     NavDisplay(
         backStack = backStack,
@@ -123,12 +128,12 @@ private fun Screens(
         onBack = navigator::back,
         transitionSpec = appTransitionSpec(),
         popTransitionSpec = appPopTransitionSpec(),
-        entryProvider = { key -> NavEntry(key) { Screen(key as AppRoute, navigator, news) } },
+        entryProvider = { key -> NavEntry(key) { Screen(key as AppRoute, navigator, news, removal) } },
     )
 }
 
 @Composable
-private fun Screen(route: AppRoute, navigator: Navigator, news: News) {
+private fun Screen(route: AppRoute, navigator: Navigator, news: News, removal: PhotoRemoval) {
     when (route) {
         AppRoute.Welcome -> WelcomeScreen(
             onContinueWithGoogle = { navigator.restartAt(AppRoute.Trips) },
@@ -198,6 +203,8 @@ private fun Screen(route: AppRoute, navigator: Navigator, news: News) {
             onOpenPhoto = { navigator.open(AppRoute.Photo(route.tripId, it)) },
             dayToShow = news.day,
             onDayShown = { news.onDay(null) },
+            removal = removal,
+            onPutBack = news.onDay,
         )
 
         is AppRoute.EditTrip -> PlaceholderScreen(
@@ -217,10 +224,12 @@ private fun Screen(route: AppRoute, navigator: Navigator, news: News) {
             },
         )
 
-        is AppRoute.Photo -> PlaceholderScreen(
-            title = Res.string.photo_title,
-            exit = HeaderExit.Back,
-            onExit = navigator::back,
+        is AppRoute.Photo -> SamplePhotoScreen(
+            tripId = route.tripId,
+            photoId = route.photoId,
+            removal = removal,
+            onBack = navigator::back,
+            onShown = news.onDay,
         )
 
         is AppRoute.DiaryEntry -> PlaceholderScreen(

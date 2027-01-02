@@ -8,6 +8,7 @@ package com.ipca.travelmemories.trips
 
 import com.ipca.travelmemories.photos.Photo
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 /** Um valor numa moeda, na unidade mais pequena dela, para as somas darem sempre certo. */
 data class Money(
@@ -25,6 +26,16 @@ data class TripDay(
 ) {
     val isEmpty: Boolean get() = photos.isEmpty() && text.isBlank() && expenses.isEmpty()
 }
+
+/** Uma foto e o dia da viagem em que está, que pode não ser o da data dela. */
+data class TripPhoto(val photo: Photo, val date: LocalDate) {
+    /** Só quando é desse dia: numa foto mudada para outro, a hora já não diz nada. */
+    val time: LocalTime? get() = photo.takenAt?.takeIf { it.date == date }?.time
+}
+
+/** As fotos da viagem toda, com os dias do mais recente para o mais antigo. */
+fun photosInOrder(days: List<TripDay>): List<TripPhoto> =
+    days.sortedByDescending { it.date }.flatMap { day -> day.photos.map { TripPhoto(it, day.date) } }
 
 /** Um total por moeda, sem converter. A da viagem vem primeiro e as outras pela ordem em que aparecem. */
 fun totals(expenses: List<Money>, tripCurrency: String): List<Money> =

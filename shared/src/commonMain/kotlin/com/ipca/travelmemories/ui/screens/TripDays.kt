@@ -93,6 +93,7 @@ import com.ipca.travelmemories.ui.components.MOSAIC_MAX
 import com.ipca.travelmemories.ui.components.PhotoMosaic
 import com.ipca.travelmemories.ui.components.PhotoTile
 import com.ipca.travelmemories.ui.fullDate
+import com.ipca.travelmemories.ui.sharedPhoto
 import com.ipca.travelmemories.ui.theme.LocalAppStateColors
 import com.ipca.travelmemories.ui.theme.PhotoVeil
 import com.ipca.travelmemories.ui.theme.VEIL_AT_TEXT
@@ -409,7 +410,7 @@ private fun DayPhotos(photos: List<Photo>, onOpen: (String) -> Unit) {
             photo = photos[index],
             label = stringResource(Res.string.trip_open_photo, index + 1, photos.size),
             shape = shape,
-            modifier = modifier,
+            modifier = modifier.sharedPhoto(photos[index].fileName, shape),
             onClick = { onOpen(photos[index].fileName) },
         ) {
             if (hidden > 0) HiddenPhotos(hidden)

@@ -22,7 +22,6 @@
     <string name="trip_add_photos">Juntar fotos</string>
     <string name="trip_add_expense">Nova despesa</string>
     <string name="add_photos_title">Juntar fotos</string>
-    <string name="photo_title">Foto</string>
     <string name="diary_title">Como foi o dia?</string>
     <string name="diary_save">Guardar</string>
     <string name="expense_title">Nova despesa</string>
@@ -295,4 +294,16 @@
     <string name="photos_here_body">Se o perderes ou trocares, os textos e as despesas voltam, mas as fotos não.</string>
     <string name="photos_here_ok">Percebi</string>
     <string name="date_yesterday">Ontem</string>
+    <string name="photo_position">%1$d de %2$d</string>
+    <string name="photo_description">Foto %1$d de %2$d</string>
+    <string name="photo_at">às %1$s</string>
+    <string name="photo_at_one">à %1$s</string>
+    <string name="photo_date_at">%1$s, %2$s · dia %3$d</string>
+    <string name="photo_caption">Legenda</string>
+    <string name="photo_caption_body">O que queres lembrar desta foto?</string>
+    <string name="photo_change_day">Mudar dia</string>
+    <string name="photo_remove">Remover</string>
+    <string name="photo_removed">Foto removida da viagem</string>
+    <string name="photo_removed_body">A tua galeria não muda.</string>
+    <string name="action_undo">Anular</string>
 </resources>

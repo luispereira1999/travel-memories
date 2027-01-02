@@ -21,7 +21,7 @@ Estão no link do `CLAUDE.md`, com uma página por zona da app. Cada ecrã é o 
 | | Nova despesa | `Nova-despesa` | editar: `Editar-despesa` |
 | Fotos | Juntar fotos | `Fotos` | acabado de abrir: `Fotos-vazia`; `Fotos-a-preparar`; dia e legenda de uma foto: `Fotos-foto`; um dia para várias: `Fotos-dia`; falta o dia ao guardar: `Fotos-sem-dia`; fotos que falharam: `Fotos-falha`; sair: `Fotos-sair`; aviso depois de guardar: `Aviso-copia` |
 | | Fotos da viagem | `Fotos-viagem` | removida, com "Anular": `Foto-removida`; telemóvel novo: `Fotos-em-falta` |
-| | Ver foto | `Foto` | |
+| | Ver foto | `Foto` | sem legenda: `Foto-sem-legenda`; foto deitada: `Foto-deitada`; escrever a legenda: `Foto-legenda`; mudar o dia: `Foto-dia`; removida, com "Anular" no dia a dia: `Viagem-foto-removida` |
 | Ícone e arranque | Ícone | `Icone`, só um | |
 | | Arranque | `Arranque` | |
 
@@ -139,6 +139,16 @@ Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo fica
 - **Foto tirada que não chegou à galeria:** a nota por cima do botão passa a dizê-lo, e ao sair avisa-se que se perde.
 - **Sair:** só pergunta se houver fotos.
 - **Ao guardar:** volta à viagem, no dia que estava à vista. Se esse não recebeu fotos, no primeiro que recebeu.
+
+### Ver foto
+
+- **Ordem:** as fotos da viagem toda, com os dias do mais recente para o mais antigo e, em cada dia, pela hora.
+- **Foto:** enche o espaço se perder até um quinto. Se perder mais, como uma deitada ou uma captura de ecrã, vê-se inteira sobre a cor dos blocos a carregar.
+- **Texto:** a legenda é o título. Sem ela, é a data. A hora só aparece se for do dia em que a foto está.
+- **Mudar dia:** o dia em que se toca fica logo, e a foto continua à vista. A legenda guarda-se ao fechar o painel, seja como for.
+- **Remover:** volta à viagem, e o "Anular" fica por cima da barra de baixo. Remover outra foto acaba com o "Anular" da primeira.
+- **Ao voltar:** a viagem fica no dia da última foto vista. Uma foto que não cabe na grelha do dia desvanece em vez de encolher.
+- **Telemóvel deitado:** a foto fica à esquerda, e o texto e os botões à direita.
 
 ## Movimento
 

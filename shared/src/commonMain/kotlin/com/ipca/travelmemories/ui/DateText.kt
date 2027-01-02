@@ -22,12 +22,15 @@ import com.ipca.travelmemories.resources.date_yesterday
 import com.ipca.travelmemories.resources.list_and
 import com.ipca.travelmemories.resources.months_long
 import com.ipca.travelmemories.resources.months_short
+import com.ipca.travelmemories.resources.photo_at
+import com.ipca.travelmemories.resources.photo_at_one
 import com.ipca.travelmemories.resources.trip_today
 import com.ipca.travelmemories.resources.weekdays_long
 import com.ipca.travelmemories.resources.weekdays_narrow
 import com.ipca.travelmemories.resources.weekdays_short
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
@@ -85,6 +88,13 @@ fun relativeDate(date: LocalDate, today: LocalDate): String {
     }
     val month = stringArrayResource(Res.array.months_long).getOrElse(date.month.number - 1) { "" }
     return stringResource(Res.string.date_full, stringResource(word), date.day, month)
+}
+
+/** "às 08:42", e "à 01:10" quando é uma hora. */
+@Composable
+fun timeText(time: LocalTime): String {
+    val clock = "${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}"
+    return stringResource(if (time.hour == 1) Res.string.photo_at_one else Res.string.photo_at, clock)
 }
 
 /** "T", de terça. */

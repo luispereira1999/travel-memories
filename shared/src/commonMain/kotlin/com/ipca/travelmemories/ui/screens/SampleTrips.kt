@@ -28,14 +28,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.ipca.travelmemories.photos.PhotoRemoval
 import com.ipca.travelmemories.photos.rememberPhotoStore
 import com.ipca.travelmemories.trips.MemoryTripStore
 import com.ipca.travelmemories.trips.Money
 import com.ipca.travelmemories.trips.Trip
 import com.ipca.travelmemories.trips.TripDay
+import com.ipca.travelmemories.trips.TripPhoto
 import com.ipca.travelmemories.trips.TripStore
 import com.ipca.travelmemories.trips.deleteTrip
+import com.ipca.travelmemories.trips.photosInOrder
 import com.ipca.travelmemories.trips.tripPhotos
+import com.ipca.travelmemories.ui.components.undoMillis
 import com.ipca.travelmemories.ui.readToday
 import com.ipca.travelmemories.ui.rememberToday
 import kotlinx.coroutines.Dispatchers
@@ -143,6 +147,9 @@ fun SampleTripScreen(
     /** O dia para onde passar, e o que fazer depois de lá estar. */
     dayToShow: LocalDate?,
     onDayShown: () -> Unit,
+    removal: PhotoRemoval,
+    /** Recebe o dia da foto que voltou. */
+    onPutBack: (LocalDate) -> Unit,
 ) {
     val trips by SampleTripStore.trips.collectAsState()
     val days by SampleTripStore.days.collectAsState()
@@ -168,6 +175,54 @@ fun SampleTripScreen(
         ),
         dayToShow = dayToShow,
         onDayShown = onDayShown,
+        photoRemoved = removal.pending?.tripId == tripId,
+        onUndoRemove = {
+            removal.pending?.let { onPutBack(it.date) }
+            removal.undo()
+        },
+    )
+}
+
+@Composable
+fun SamplePhotoScreen(
+    tripId: String,
+    photoId: String,
+    removal: PhotoRemoval,
+    onBack: () -> Unit,
+    onShown: (LocalDate) -> Unit,
+) {
+    val trips by SampleTripStore.trips.collectAsState()
+    val days by SampleTripStore.days.collectAsState()
+    val undoMillis = undoMillis()
+    // Ao sair, o que está à vista não muda: a foto removida continua lá enquanto o ecrã fecha.
+    var last by remember { mutableStateOf<List<TripPhoto>?>(null) }
+    val trip = trips.firstOrNull { it.id == tripId }
+    val photos = last ?: photosInOrder(days[tripId].orEmpty())
+    val exists = trip != null && photos.any { it.photo.fileName == photoId }
+    var opened by rememberSaveable { mutableStateOf(false) }
+    val isLost = trip == null || photos.isEmpty() || (!opened && !exists)
+    // Por exemplo, se o sistema fechou a app e as viagens se perderam.
+    LaunchedEffect(isLost) { if (isLost) onBack() else opened = true }
+    if (isLost) return
+
+    fun leave(removing: String? = null) {
+        // Um segundo toque enquanto o ecrã fecha saía também da viagem.
+        if (last != null) return
+        last = photos
+        if (removing != null) removal.remove(tripId, removing, undoMillis)
+        onBack()
+    }
+    PhotoScreen(
+        trip = trip,
+        photos = photos,
+        initialPhoto = photoId,
+        actions = PhotoActions(
+            onBack = { leave() },
+            onShown = onShown,
+            onCaption = { fileName, caption -> SampleTripStore.setCaption(tripId, fileName, caption) },
+            onDay = { fileName, date -> SampleTripStore.movePhoto(tripId, fileName, date) },
+            onRemove = { leave(removing = it) },
+        ),
     )
 }
 

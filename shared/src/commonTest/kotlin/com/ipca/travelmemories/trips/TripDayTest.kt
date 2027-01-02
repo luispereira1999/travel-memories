@@ -12,6 +12,7 @@ import com.ipca.travelmemories.photos.PhotoSource
 import com.ipca.travelmemories.photos.PhotoStore
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -88,6 +89,59 @@ class TripDayTest {
         store.addPhotos("a", mapOf(start to listOf(Photo("sem hora.jpg"), noon)))
         store.addPhotos("a", mapOf(start to listOf(morning)))
         assertEquals(listOf("manhã.jpg", "meio-dia.jpg", "sem hora.jpg"), store.days.value.getValue("a").single().photos.map { it.fileName })
+    }
+
+    @Test
+    fun tripPhotosGoFromTheNewestDayToTheOldest() {
+        val days = listOf(TripDay(start, listOf(Photo("1.jpg"), Photo("2.jpg"))), TripDay(end, listOf(Photo("3.jpg"))))
+        assertEquals(listOf("3.jpg", "1.jpg", "2.jpg"), photosInOrder(days).map { it.photo.fileName })
+    }
+
+    @Test
+    fun theTimeShowsOnlyInTheDayThePhotoWasTaken() {
+        val photo = Photo("1.jpg", LocalDateTime(2027, 4, 3, 8, 42))
+        assertEquals(LocalTime(8, 42), TripPhoto(photo, start).time)
+        assertNull(TripPhoto(photo, second).time)
+        assertNull(TripPhoto(Photo("2.jpg"), start).time)
+    }
+
+    @Test
+    fun theCaptionIsSavedWithoutSpacesAround() {
+        val store = MemoryTripStore(listOf(trip), mapOf("a" to listOf(TripDay(start, listOf(Photo("1.jpg"), Photo("2.jpg"))))))
+        store.setCaption("a", "1.jpg", " Coliseu ")
+        assertEquals(listOf("Coliseu", ""), store.days.value.getValue("a").single().photos.map { it.caption })
+    }
+
+    @Test
+    fun aMovedPhotoTakesItsPlaceByTimeAndEmptyDaysGoAway() {
+        val morning = Photo("manhã.jpg", LocalDateTime(2027, 4, 3, 8, 30))
+        val noon = Photo("meio-dia.jpg", LocalDateTime(2027, 4, 3, 12, 0))
+        val store = MemoryTripStore(listOf(trip), mapOf("a" to listOf(TripDay(start, listOf(noon)), TripDay(end, listOf(morning)))))
+        store.movePhoto("a", "manhã.jpg", start)
+        assertEquals(listOf(TripDay(start, listOf(morning, noon))), store.days.value.getValue("a"))
+        store.movePhoto("a", "manhã.jpg", start)
+        store.movePhoto("a", "desconhecida.jpg", end)
+        assertEquals(listOf(TripDay(start, listOf(morning, noon))), store.days.value.getValue("a"))
+    }
+
+    @Test
+    fun aRemovedPhotoGoesBackToTheSamePlace() {
+        val photos = listOf(Photo("1.jpg"), Photo("2.jpg"), Photo("3.jpg"))
+        val store = MemoryTripStore(listOf(trip), mapOf("a" to listOf(TripDay(start, photos))))
+        val removed = checkNotNull(store.removePhoto("a", "2.jpg"))
+        assertEquals(listOf(photos[0], photos[2]), store.days.value.getValue("a").single().photos)
+        assertTrue(store.putBack(removed))
+        assertEquals(photos, store.days.value.getValue("a").single().photos)
+        assertNull(store.removePhoto("a", "desconhecida.jpg"))
+    }
+
+    @Test
+    fun aPhotoDoesNotGoBackToADeletedTrip() {
+        val store = MemoryTripStore(listOf(trip), mapOf("a" to listOf(TripDay(start, listOf(Photo("1.jpg"))))))
+        val removed = checkNotNull(store.removePhoto("a", "1.jpg"))
+        store.remove("a")
+        assertFalse(store.putBack(removed))
+        assertTrue(store.days.value.isEmpty())
     }
 
     @Test
