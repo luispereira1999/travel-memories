@@ -1,5 +1,5 @@
 /**
- * Testes dos dias de uma viagem: onde abre, totais, e apagar sem deixar fotos esquecidas.
+ * Testes dos dias de uma viagem: onde abre, e apagar sem deixar fotos esquecidas.
  *
  * @author Luís Pereira
  * @updatedAt 02-01-2027
@@ -24,6 +24,7 @@ class TripDayTest {
     private val second = LocalDate(2027, 4, 4)
     private val end = LocalDate(2027, 4, 6)
     private val trip = Trip("a", "Itália", listOf("Roma"), start, end, "EUR", cover = Photo("capa.jpg"))
+    private val taxi = Expense("1", Money(100, "EUR"), ExpenseCategory.Transport)
 
     @Test
     fun opensTodayOnlyWhileTheTripIsUnderWay() {
@@ -47,25 +48,18 @@ class TripDayTest {
     }
 
     @Test
-    fun totalsKeepCurrenciesApartWithTheTripOneFirst() {
-        val expenses = listOf(Money(500, "GBP"), Money(1450, "EUR"), Money(900, "JPY"), Money(3200, "EUR"))
-        assertEquals(listOf(Money(4650, "EUR"), Money(500, "GBP"), Money(900, "JPY")), totals(expenses, "EUR"))
-        assertEquals(emptyList(), totals(emptyList(), "EUR"))
-    }
-
-    @Test
     fun aDayWithOnlySpacesIsEmpty() {
         assertTrue(TripDay(start, text = "  ").isEmpty)
         assertFalse(TripDay(start, text = "Sol").isEmpty)
         assertFalse(TripDay(start, photos = listOf(Photo("1.jpg"))).isEmpty)
-        assertFalse(TripDay(start, expenses = listOf(Money(1, "EUR"))).isEmpty)
+        assertFalse(TripDay(start, expenses = listOf(taxi)).isEmpty)
     }
 
     @Test
     fun contentsCountTheCoverAndOnlyWrittenDays() {
         val days = listOf(
             TripDay(start, listOf(Photo("1.jpg"), Photo("2.jpg")), "Sol"),
-            TripDay(second, expenses = listOf(Money(100, "EUR"))),
+            TripDay(second, expenses = listOf(taxi)),
         )
         assertEquals(TripContents(3, 1, listOf(Money(100, "EUR"))), tripContents(trip, days))
         assertTrue(tripContents(trip.copy(cover = null), emptyList()).isEmpty)

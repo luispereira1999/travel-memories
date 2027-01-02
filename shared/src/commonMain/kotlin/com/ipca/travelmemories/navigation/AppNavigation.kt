@@ -33,6 +33,7 @@ import com.ipca.travelmemories.photos.rememberPhotoStore
 import com.ipca.travelmemories.resources.Res
 import com.ipca.travelmemories.resources.diary_save
 import com.ipca.travelmemories.resources.diary_title
+import com.ipca.travelmemories.resources.expense_edit
 import com.ipca.travelmemories.resources.expense_save
 import com.ipca.travelmemories.resources.expense_title
 import com.ipca.travelmemories.resources.profile_sign_out
@@ -201,6 +202,7 @@ private fun Screen(route: AppRoute, navigator: Navigator, news: News, removal: P
             onWriteDiary = { navigator.open(AppRoute.DiaryEntry(route.tripId, it)) },
             onAddExpense = { navigator.open(AppRoute.NewExpense(route.tripId, it)) },
             onOpenPhoto = { navigator.open(AppRoute.Photo(route.tripId, it)) },
+            onOpenExpense = { navigator.open(AppRoute.EditExpense(route.tripId, it)) },
             focus = news.focus,
             onFocusShown = { news.onFocus(null) },
             removal = removal,
@@ -246,6 +248,12 @@ private fun Screen(route: AppRoute, navigator: Navigator, news: News, removal: P
             onExit = navigator::back,
             action = Res.string.expense_save,
             onAction = navigator::back,
+        )
+
+        is AppRoute.EditExpense -> PlaceholderScreen(
+            title = Res.string.expense_edit,
+            exit = HeaderExit.Cancel,
+            onExit = navigator::back,
         )
 
         AppRoute.Profile -> PlaceholderScreen(

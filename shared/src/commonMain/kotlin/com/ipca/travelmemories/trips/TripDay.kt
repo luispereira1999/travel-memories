@@ -22,7 +22,7 @@ data class TripDay(
     val photos: List<Photo> = emptyList(),
     /** O texto do diário. Vazio quando não se escreveu nada. */
     val text: String = "",
-    val expenses: List<Money> = emptyList(),
+    val expenses: List<Expense> = emptyList(),
 ) {
     val isEmpty: Boolean get() = photos.isEmpty() && text.isBlank() && expenses.isEmpty()
 }
@@ -36,13 +36,6 @@ data class TripPhoto(val photo: Photo, val date: LocalDate) {
 /** As fotos da viagem toda, com os dias do mais recente para o mais antigo. */
 fun photosInOrder(days: List<TripDay>): List<TripPhoto> =
     days.sortedByDescending { it.date }.flatMap { day -> day.photos.map { TripPhoto(it, day.date) } }
-
-/** Um total por moeda, sem converter. A da viagem vem primeiro e as outras pela ordem em que aparecem. */
-fun totals(expenses: List<Money>, tripCurrency: String): List<Money> =
-    expenses
-        .groupBy { it.currency }
-        .map { (currency, amounts) -> Money(amounts.sumOf { it.units }, currency) }
-        .sortedByDescending { it.currency == tripCurrency }
 
 /** O dia em que a viagem abre: hoje, se ela estiver a decorrer. Senão, o primeiro. */
 fun openingDay(trip: Trip, today: LocalDate): LocalDate =

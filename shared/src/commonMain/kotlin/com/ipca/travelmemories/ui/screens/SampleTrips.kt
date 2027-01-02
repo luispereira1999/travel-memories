@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ipca.travelmemories.photos.PhotoRemoval
 import com.ipca.travelmemories.photos.rememberPhotoStore
+import com.ipca.travelmemories.trips.Expense
+import com.ipca.travelmemories.trips.ExpenseCategory
 import com.ipca.travelmemories.trips.MemoryTripStore
 import com.ipca.travelmemories.trips.Money
 import com.ipca.travelmemories.trips.Trip
@@ -102,20 +104,42 @@ private val Italy = italy(readToday())
 private val Japan = japan(readToday())
 private val SampleIds = (SampleManyPast + Italy + Japan).map { it.id }.toSet()
 
-/** Dias com texto, com despesas em duas moedas, vazios e um hotel já pago num dia que ainda não chegou. */
+private fun expense(id: Int, units: Long, category: ExpenseCategory, description: String = "", currency: String = "EUR") =
+    Expense("exemplo-$id", Money(units, currency), category, description)
+
+/** Dias com texto, com despesas em duas moedas e uma sem descrição, vazios e um hotel já pago num dia que ainda não chegou. */
 private val ItalyDays = listOf(
     TripDay(
         date = Italy.start,
         text = "Aterrámos ao fim da tarde e fomos logo jantar perto do hotel.",
-        expenses = listOf(Money(12000, "EUR"), Money(2350, "EUR"), Money(1899, "GBP")),
+        expenses = listOf(
+            expense(1, 1899, ExpenseCategory.Food, "Pequeno-almoço no aeroporto de Londres", "GBP"),
+            expense(2, 8350, ExpenseCategory.Transport, "Comboio e táxi até ao hotel"),
+            expense(3, 12000, ExpenseCategory.Accommodation, "Hotel em Roma"),
+            expense(4, 2350, ExpenseCategory.Food),
+        ),
     ),
     TripDay(Italy.start.plus(1, DateTimeUnit.DAY), text = "Dia de andar a pé, sem planos."),
     TripDay(
+        date = Italy.start.plus(2, DateTimeUnit.DAY),
+        expenses = listOf(
+            expense(5, 2400, ExpenseCategory.Gifts, "Postais e um íman"),
+            expense(6, 3820, ExpenseCategory.Food, "Jantar junto ao Tibre"),
+        ),
+    ),
+    TripDay(
         date = Italy.start.plus(3, DateTimeUnit.DAY),
         text = "Chegámos ao Coliseu antes das filas. À tarde perdemo-nos em Trastevere e acabámos a comer pizza.",
-        expenses = listOf(Money(1450, "EUR"), Money(1400, "EUR"), Money(1800, "EUR")),
+        expenses = listOf(
+            expense(7, 1800, ExpenseCategory.Art, "Entrada no Coliseu"),
+            expense(8, 1400, ExpenseCategory.Transport, "Bilhetes de metro"),
+            expense(9, 1450, ExpenseCategory.Food, "Pizza em Trastevere"),
+        ),
     ),
-    TripDay(Italy.start.plus(5, DateTimeUnit.DAY), expenses = listOf(Money(16000, "EUR"))),
+    TripDay(
+        date = Italy.start.plus(5, DateTimeUnit.DAY),
+        expenses = listOf(expense(10, 16000, ExpenseCategory.Accommodation, "Hotel em Nápoles")),
+    ),
 )
 
 /** As viagens de exemplo e as criadas na app. Perdem-se ao fechá-la. */
@@ -145,6 +169,7 @@ fun SampleTripScreen(
     onWriteDiary: (LocalDate) -> Unit,
     onAddExpense: (LocalDate) -> Unit,
     onOpenPhoto: (String) -> Unit,
+    onOpenExpense: (String) -> Unit,
     /** O que mostrar ao voltar, e o que fazer depois de estar à vista. */
     focus: TripFocus?,
     onFocusShown: () -> Unit,
@@ -173,6 +198,7 @@ fun SampleTripScreen(
             onWriteDiary = onWriteDiary,
             onAddExpense = onAddExpense,
             onOpenPhoto = onOpenPhoto,
+            onOpenExpense = onOpenExpense,
         ),
         focus = focus,
         onFocusShown = onFocusShown,

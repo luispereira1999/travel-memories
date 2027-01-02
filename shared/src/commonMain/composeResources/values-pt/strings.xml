@@ -309,4 +309,24 @@
     <string name="photo_removed">Foto removida da viagem</string>
     <string name="photo_removed_body">A tua galeria não muda.</string>
     <string name="action_undo">Anular</string>
+    <string name="expense_edit">Editar despesa</string>
+    <string name="expenses_so_far">Gastaste até agora</string>
+    <string name="expenses_before">Já gastaste</string>
+    <string name="expenses_after">Gastaste nesta viagem</string>
+    <string name="expenses_also">Mais %1$s</string>
+    <string name="expenses_average">Em média, %1$s por dia</string>
+    <string name="expenses_none">Ainda sem despesas</string>
+    <string name="expenses_none_body">Junta a primeira. Os totais aparecem aqui, por categoria.</string>
+    <string name="group_activities">Atividades</string>
+    <string name="group_other">Outras</string>
+    <string name="category_food">Alimentação</string>
+    <string name="category_accommodation">Alojamento</string>
+    <string name="category_transport">Transporte</string>
+    <string name="category_art">Arte</string>
+    <string name="category_leisure">Lazer</string>
+    <string name="category_sport">Desporto</string>
+    <string name="category_education">Educação</string>
+    <string name="category_health">Saúde</string>
+    <string name="category_gifts">Presentes</string>
+    <string name="category_other">Outro</string>
 </resources>

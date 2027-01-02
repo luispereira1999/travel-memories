@@ -1,6 +1,6 @@
 /**
- * Ecrã de uma viagem: cabeçalho e separadores. Os dias estão no TripDays.kt, as fotos no TripPhotos.kt e os
- * painéis no TripSheets.kt.
+ * Ecrã de uma viagem: cabeçalho e separadores. Os dias estão no TripDays.kt, as fotos no TripPhotos.kt, as
+ * despesas no TripExpenses.kt e os painéis no TripSheets.kt.
  *
  * @author Luís Pereira
  * @updatedAt 02-01-2027
@@ -77,7 +77,6 @@ import com.ipca.travelmemories.resources.ic_pencil
 import com.ipca.travelmemories.resources.ic_receipt
 import com.ipca.travelmemories.resources.photo_removed
 import com.ipca.travelmemories.resources.photo_removed_body
-import com.ipca.travelmemories.resources.placeholder_body
 import com.ipca.travelmemories.resources.trip_add_expense
 import com.ipca.travelmemories.resources.trip_add_photo
 import com.ipca.travelmemories.resources.trip_add_photos
@@ -95,8 +94,6 @@ import com.ipca.travelmemories.trips.TripFocus
 import com.ipca.travelmemories.trips.openingDay
 import com.ipca.travelmemories.trips.tripContents
 import com.ipca.travelmemories.ui.aboveSharedCover
-import com.ipca.travelmemories.ui.components.AppButton
-import com.ipca.travelmemories.ui.components.ButtonKind
 import com.ipca.travelmemories.ui.components.FloatingCreateButton
 import com.ipca.travelmemories.ui.components.RoundIconButton
 import com.ipca.travelmemories.ui.components.ScreenTitle
@@ -142,6 +139,8 @@ class TripActions(
     val onAddExpense: (LocalDate) -> Unit,
     /** Recebe o nome do ficheiro da foto. */
     val onOpenPhoto: (String) -> Unit,
+    /** Recebe o "id" da despesa. */
+    val onOpenExpense: (String) -> Unit,
 )
 
 @Composable
@@ -170,6 +169,7 @@ fun TripScreen(
     var openSheet by rememberSaveable { mutableStateOf<TripSheet?>(null) }
     val daysScroll = rememberScrollState()
     val photosList = rememberLazyListState()
+    val expensesList = rememberLazyListState()
     // Guarda-se para a lista das fotos ter logo a altura certa e não mudar de sítio ao voltar a ela.
     var barHeight by rememberSaveable { mutableIntStateOf(0) }
     val haptics = LocalHapticFeedback.current
@@ -237,18 +237,15 @@ fun TripScreen(
                     header = smallHeader,
                 )
 
-                TripSection.Expenses -> Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(WindowInsets.statusBars.asPaddingValues())
-                        .sideMargins()
-                        .padding(top = 8.dp, bottom = bottomSpace),
-                    verticalArrangement = Arrangement.spacedBy(18.dp),
-                ) {
-                    smallHeader()
-                    ExpensesPlaceholder { actions.onAddExpense(selected) }
-                }
+                TripSection.Expenses -> TripExpensesPage(
+                    trip = trip,
+                    days = days,
+                    today = today,
+                    list = expensesList,
+                    bottomSpace = bottomSpace,
+                    onOpenExpense = actions.onOpenExpense,
+                    header = smallHeader,
+                )
             }
         }
         StatusBarVeil()
@@ -263,10 +260,17 @@ fun TripScreen(
                 .padding(bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (section == TripSection.Photos) {
-                FloatingCreateButton(
+            when (section) {
+                TripSection.Days -> Unit
+                TripSection.Photos -> FloatingCreateButton(
                     text = stringResource(Res.string.trip_add_photos),
                     onClick = { actions.onAddPhotos(selected) },
+                    modifier = Modifier.align(Alignment.End),
+                )
+
+                TripSection.Expenses -> FloatingCreateButton(
+                    text = stringResource(Res.string.trip_add_expense),
+                    onClick = { actions.onAddExpense(selected) },
                     modifier = Modifier.align(Alignment.End),
                 )
             }
@@ -275,8 +279,8 @@ fun TripScreen(
                 title = stringResource(Res.string.photo_removed),
                 body = stringResource(Res.string.photo_removed_body),
                 onUndo = onUndoRemove,
-                // O botão das fotos fica por cima e a barra dos dias por baixo.
-                modifier = if (section == TripSection.Photos) Modifier.padding(top = 12.dp) else Modifier.padding(bottom = 12.dp),
+                // O botão coral fica por cima e a barra dos dias por baixo.
+                modifier = if (section == TripSection.Days) Modifier.padding(bottom = 12.dp) else Modifier.padding(top = 12.dp),
             )
             if (section == TripSection.Days) AddBar(selected, actions, Modifier)
         }
@@ -485,19 +489,5 @@ private fun AddButton(
                 OneLineLabel(label)
             }
         }
-    }
-}
-
-/** Provisório: o separador "Despesas" ainda só tem o botão de juntar. */
-@Composable
-private fun ExpensesPlaceholder(onAdd: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(
-            text = stringResource(Res.string.placeholder_body),
-            modifier = Modifier.padding(horizontal = 6.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        AppButton(stringResource(Res.string.trip_add_expense), onAdd, Modifier.fillMaxWidth(), ButtonKind.Create)
     }
 }

@@ -33,5 +33,6 @@ sealed interface AppRoute : NavKey {
     @Serializable data class AddPhotos(val tripId: String, val date: LocalDate) : AppRoute
     @Serializable data class DiaryEntry(val tripId: String, val date: LocalDate) : AppRoute
     @Serializable data class NewExpense(val tripId: String, val date: LocalDate) : AppRoute
+    @Serializable data class EditExpense(val tripId: String, val expenseId: String) : AppRoute
     @Serializable data class Photo(val tripId: String, val photoId: String) : AppRoute
 }

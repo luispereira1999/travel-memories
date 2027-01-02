@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -568,17 +569,37 @@ internal fun DayTitle(
     count: Int,
     today: LocalDate,
     arrangement: Arrangement.Horizontal = Arrangement.spacedBy(8.dp),
+) = DayTitle(
+    day = day,
+    detail = pluralStringResource(Res.plurals.trip_photos, count, count),
+    today = today,
+    arrangement = arrangement,
+)
+
+/** O dia e, ao lado, o que se sabe dele. Se não couberem na mesma linha, passa para baixo. */
+@Composable
+internal fun DayTitle(
+    day: LocalDate,
+    detail: String,
+    today: LocalDate,
+    arrangement: Arrangement.Horizontal,
+    detailStyle: TextStyle = MaterialTheme.typography.bodySmall,
 ) {
     FlowRow(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp).semantics(mergeDescendants = true) { heading() },
         horizontalArrangement = arrangement,
     ) {
-        Text(relativeDate(day, today), Modifier.alignByBaseline(), style = MaterialTheme.typography.titleLarge)
         Text(
-            text = pluralStringResource(Res.plurals.trip_photos, count, count),
+            text = relativeDate(day, today),
+            // O "SpaceBetween" não garante espaço nenhum quando os dois cabem à justa.
+            modifier = Modifier.alignByBaseline().padding(end = if (arrangement == Arrangement.SpaceBetween) 12.dp else 0.dp),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Text(
+            text = detail,
             modifier = Modifier.alignByBaseline(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
+            style = detailStyle,
         )
     }
 }

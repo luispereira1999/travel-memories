@@ -17,7 +17,7 @@ Estão no link do `CLAUDE.md`, com uma página por zona da app. Cada ecrã é o 
 | | Nova viagem | `Nova-viagem` | acabada de abrir: `Nova-viagem-vazia`; erros nos campos: `Nova-viagem-erro`; juntar cidade: `Nova-viagem-cidade`; datas: `Nova-viagem-datas`; moeda: `Nova-viagem-moeda`; com foto: `Nova-viagem-capa`; sair: `Nova-viagem-sair`; editar: `Editar-viagem` |
 | Dentro da viagem | Viagem, dia a dia | `Viagem` | dia vazio: `Viagem-dia-vazio`; menu: `Menu-viagem`; `Apagar-viagem` |
 | | Escrever no diário | `Diario` | editar: `Editar-texto` |
-| | Despesas | `Despesas` | |
+| | Despesas | `Despesas` | ainda sem despesas: `Despesas-vazia`; várias moedas: `Despesas-moedas` |
 | | Nova despesa | `Nova-despesa` | editar: `Editar-despesa` |
 | Fotos | Juntar fotos | `Fotos` | acabado de abrir: `Fotos-vazia`; `Fotos-a-preparar`; dia e legenda de uma foto: `Fotos-foto`; um dia para várias: `Fotos-dia`; falta o dia ao guardar: `Fotos-sem-dia`; fotos que falharam: `Fotos-falha`; sair: `Fotos-sair`; aviso depois de guardar: `Aviso-copia` |
 | | Fotos da viagem | `Fotos-viagem` | ainda sem fotos: `Fotos-viagem-vazia`; removida, com "Anular": `Foto-removida`; telemóvel novo: `Fotos-em-falta` |
@@ -46,6 +46,7 @@ Dez cores não se distinguem entre si, sobretudo para quem é daltónico. Por is
 | Outras | Saúde, Presentes, Outro | `#5E7370` | `#8FA5A1` |
 
 - Ícone sobre a cor: `#FFFFFF` no claro, `#06201E` no escuro.
+- Cada grupo tem também uma forma: pentágono no Alojamento, bolacha na Alimentação, quatro pontas no Transporte, quadrado redondo nas Atividades e círculo nas Outras.
 - A barra mantém sempre a ordem da tabela, com um espaço entre partes. O nome e o valor de cada grupo estão sempre à vista, e as partes a zero não aparecem.
 - O coral fica só para criar e para o que é de agora: o dia de hoje e a viagem a decorrer.
 
@@ -148,6 +149,17 @@ Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo fica
 - **Juntar fotos:** uma foto tirada na hora, numa viagem que não está a decorrer, vai para o dia escolhido em "Dias". Ao guardar, a lista vai para o dia que recebeu fotos.
 - **Ao voltar de "Ver foto":** a lista só se mexe se a última foto vista não estiver à vista.
 - **Anular:** a barra fica por baixo do botão "Juntar fotos", e a lista vai até à foto que voltou.
+
+### Despesas
+
+- **Total:** tudo o que se gastou, também o que já está pago para dias que não chegaram. Diz "Gastaste até agora", "Já gastaste" antes da viagem e "Gastaste nesta viagem" depois dela.
+- **Média:** só com os dias que já chegaram, para um hotel pago para amanhã não a fazer subir. Não aparece antes da viagem nem no primeiro dia.
+- **Várias moedas:** não se convertem. O valor grande, a média e a barra são da moeda da viagem ou, sem despesas nela, da primeira que houver. As outras aparecem por baixo do total, em cada grupo e em cada dia.
+- **Grupos:** em duas colunas ou, se um nome e o valor não couberem, numa só.
+- **Lista:** os dias do mais recente para o mais antigo, com a data por extenso, como nas fotos. Em cada dia, a última despesa que se juntou fica em cima.
+- **Sem descrição:** o nome da categoria passa a título.
+- **Nova despesa:** abre no dia escolhido em "Dias".
+- **Letra grande:** o valor de cada despesa passa para baixo do nome.
 
 ### Ver foto
 

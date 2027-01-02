@@ -310,4 +310,24 @@
     <string name="photo_removed">Photo removed from the trip</string>
     <string name="photo_removed_body">Your gallery stays the same.</string>
     <string name="action_undo">Undo</string>
+    <string name="expense_edit">Edit expense</string>
+    <string name="expenses_so_far">Spent so far</string>
+    <string name="expenses_before">Already spent</string>
+    <string name="expenses_after">Spent on this trip</string>
+    <string name="expenses_also">Plus %1$s</string>
+    <string name="expenses_average">%1$s a day on average</string>
+    <string name="expenses_none">No expenses yet</string>
+    <string name="expenses_none_body">Add the first one. Totals show up here, by category.</string>
+    <string name="group_activities">Activities</string>
+    <string name="group_other">Other</string>
+    <string name="category_food">Food</string>
+    <string name="category_accommodation">Lodging</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_art">Art</string>
+    <string name="category_leisure">Leisure</string>
+    <string name="category_sport">Sport</string>
+    <string name="category_education">Education</string>
+    <string name="category_health">Health</string>
+    <string name="category_gifts">Gifts</string>
+    <string name="category_other">Other</string>
 </resources>
