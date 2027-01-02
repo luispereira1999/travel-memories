@@ -101,4 +101,15 @@ class RemovalTest {
         assertNull(removal.pending)
         assertEquals(setOf("2.jpg"), files.kept)
     }
+
+    @Test
+    fun removingATextEndsTheWaitOfAPhoto() = runTest(dispatcher) {
+        store.saveText("a", day, day, "Sol")
+        removal.removePhoto("a", "1.jpg")
+        removal.removeText("a", day)
+        assertEquals(setOf("2.jpg"), files.kept)
+        removal.undo()
+        assertEquals("Sol", store.days.value.getValue("a").single().text)
+        assertNull(removal.pending)
+    }
 }

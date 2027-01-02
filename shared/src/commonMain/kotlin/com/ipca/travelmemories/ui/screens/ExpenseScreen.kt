@@ -90,7 +90,6 @@ import com.ipca.travelmemories.resources.expense_amount_whole
 import com.ipca.travelmemories.resources.expense_category
 import com.ipca.travelmemories.resources.expense_category_empty
 import com.ipca.travelmemories.resources.expense_currency
-import com.ipca.travelmemories.resources.expense_day
 import com.ipca.travelmemories.resources.expense_description
 import com.ipca.travelmemories.resources.expense_edit
 import com.ipca.travelmemories.resources.expense_leave
@@ -99,7 +98,6 @@ import com.ipca.travelmemories.resources.expense_remove
 import com.ipca.travelmemories.resources.expense_save
 import com.ipca.travelmemories.resources.expense_save_edit
 import com.ipca.travelmemories.resources.expense_title
-import com.ipca.travelmemories.resources.ic_calendar
 import com.ipca.travelmemories.resources.ic_trash
 import com.ipca.travelmemories.trips.Expense
 import com.ipca.travelmemories.trips.ExpenseCategory
@@ -112,6 +110,7 @@ import com.ipca.travelmemories.trips.decimalSeparator
 import com.ipca.travelmemories.trips.typedAmount
 import com.ipca.travelmemories.ui.components.AppButton
 import com.ipca.travelmemories.ui.components.AppTextField
+import com.ipca.travelmemories.ui.components.DateButton
 import com.ipca.travelmemories.ui.components.ErrorText
 import com.ipca.travelmemories.ui.components.ExitButton
 import com.ipca.travelmemories.ui.components.ExpenseIcon
@@ -296,7 +295,7 @@ fun ExpenseScreen(
                 onKeyboardAction = { focusManager.clearFocus() },
                 inputTransformation = InputTransformation.maxLengthTrim(MAX_DESCRIPTION_LENGTH),
             )
-            DayButton(relativeDate(date, today), onClick = { open(ExpenseSheet.Day) })
+            DateButton(relativeDate(date, today), onClick = { open(ExpenseSheet.Day) })
         }
         AppButton(
             text = stringResource(if (expense == null) Res.string.expense_save else Res.string.expense_save_edit),
@@ -498,28 +497,5 @@ private fun PlainCategoryIcon(category: ExpenseCategory) {
     val colors = MaterialTheme.colorScheme
     Box(Modifier.size(54.dp).background(colors.secondaryContainer, RoundedCornerShape(20.dp)), Alignment.Center) {
         Icon(painterResource(category.icon), contentDescription = null, Modifier.size(24.dp), colors.onSecondaryContainer)
-    }
-}
-
-@Composable
-private fun DayButton(text: String, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val label = stringResource(Res.string.expense_day, text)
-    Button(
-        onClick = onClick,
-        modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = label },
-        shape = MaterialTheme.shapes.small,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = colors.primaryContainer,
-            contentColor = colors.onPrimaryContainer,
-        ),
-        contentPadding = PaddingValues(start = 14.dp, end = 18.dp, top = 8.dp, bottom = 8.dp),
-    ) {
-        Icon(painterResource(Res.drawable.ic_calendar), contentDescription = null, Modifier.size(20.dp))
-        Text(
-            text = text,
-            modifier = Modifier.padding(start = 8.dp).clearAndSetSemantics {},
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp),
-        )
     }
 }

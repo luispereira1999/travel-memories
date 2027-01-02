@@ -6,6 +6,11 @@
  */
 package com.ipca.travelmemories.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,6 +36,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -44,6 +51,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,11 +63,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -64,6 +78,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.ipca.travelmemories.photos.Photo
 import com.ipca.travelmemories.resources.Res
@@ -111,6 +127,12 @@ private const val DAY_MAX_SCALE = 1.5f
 
 /** Quantos dias anteriores se veem ao abrir. */
 private const val DAYS_BEFORE = 3
+
+/** O texto novo a aparecer. */
+private const val TEXT_MILLIS = 250
+
+/** Quanto de um texto novo tem de ficar à vista. */
+private val TextShown = 160.dp
 
 private val DayGap = 5.dp
 private val PhotosHeight = 190.dp
@@ -283,6 +305,11 @@ internal fun DayContent(
     onOpenPhoto: (String) -> Unit,
     onEditText: () -> Unit,
     onOpenExpenses: () -> Unit,
+    /** O texto acabou de se guardar ou de voltar: aparece aos poucos e fica à vista. */
+    showText: Boolean,
+    onTextShown: () -> Unit,
+    /** O que a barra de baixo tapa. */
+    bottomSpace: Dp,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -303,22 +330,45 @@ internal fun DayContent(
             )
         }
         if (day.photos.isNotEmpty()) DayPhotos(day.photos, onOpenPhoto)
-        if (day.text.isNotBlank()) {
-            Text(
-                text = day.text,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable(
-                        onClickLabel = stringResource(Res.string.trip_edit_text),
-                        role = Role.Button,
-                        onClick = onEditText,
-                    )
-                    .heightIn(min = 48.dp)
-                    .padding(horizontal = 6.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
+        // Mudar de dia troca o texto logo. Só aparece aos poucos o que é novo.
+        key(day.date) { if (day.text.isNotBlank()) DayText(day.text, onEditText, showText, onTextShown, bottomSpace) }
+    }
+}
+
+@Composable
+private fun DayText(text: String, onEdit: () -> Unit, isNew: Boolean, onShown: () -> Unit, bottomSpace: Dp) {
+    val inView = remember { BringIntoViewRequester() }
+    val visible = remember { MutableTransitionState(!isNew) }
+    visible.targetState = true
+    val density = LocalDensity.current
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    LaunchedEffect(isNew) {
+        if (!isNew) return@LaunchedEffect
+        snapshotFlow { visible.isIdle && size.height > 0 }.first { it }
+        // Basta o princípio de um texto comprido, acima da barra de baixo.
+        val height = with(density) { minOf(size.height.toFloat(), TextShown.toPx()) + bottomSpace.toPx() }
+        inView.bringIntoView(Rect(0f, 0f, size.width.toFloat(), height))
+        onShown()
+    }
+    AnimatedVisibility(
+        visibleState = visible,
+        modifier = Modifier.bringIntoViewRequester(inView).onSizeChanged { size = it },
+        enter = fadeIn(tween(TEXT_MILLIS)) + expandVertically(tween(TEXT_MILLIS), expandFrom = Alignment.Top),
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(
+                    onClickLabel = stringResource(Res.string.trip_edit_text),
+                    role = Role.Button,
+                    onClick = onEdit,
+                )
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.bodyLarge,
+        )
     }
 }
 

@@ -45,6 +45,21 @@ interface TripStore {
     /** Tira a despesa da viagem e diz onde estava, para dar para anular. */
     fun removeExpense(tripId: String, expenseId: String): RemovedExpense?
 
+    /**
+     * Guarda o texto do diário que se abriu no dia [from]. Se passou para outro dia que já tem texto, fica
+     * por baixo dele. O rascunho deixa de ser preciso.
+     */
+    fun saveText(tripId: String, from: LocalDate, to: LocalDate, text: String)
+
+    /** Tira o texto de um dia, com o rascunho dele, e devolve-os, para dar para anular. */
+    fun removeText(tripId: String, date: LocalDate): RemovedText?
+
+    /** O que ficou por guardar no texto de um dia. */
+    fun textDraft(tripId: String, day: LocalDate): TextDraft?
+
+    /** Nulo apaga o rascunho. */
+    fun keepTextDraft(tripId: String, day: LocalDate, draft: TextDraft?)
+
     /** Põe outra vez onde estava o que se removeu. Devolve falso se a viagem já não existir. */
     fun putBack(removed: Removed): Boolean
 
@@ -52,27 +67,33 @@ interface TripStore {
     fun remove(tripId: String)
 }
 
-/** O que se tirou de um dia e o lugar que tinha. */
+/** O que se tirou de um dia. */
 sealed interface Removed {
     val tripId: String
     val date: LocalDate
-
-    /** Posição no dia. Uma despesa ou uma foto sem hora não teriam outra maneira de voltar ao mesmo lugar. */
-    val index: Int
 }
 
 data class RemovedPhoto(
     override val tripId: String,
     override val date: LocalDate,
     val photo: Photo,
-    override val index: Int,
+    /** Posição no dia. Sem hora, a foto não teria outra maneira de voltar ao mesmo lugar. */
+    val index: Int,
 ) : Removed
 
 data class RemovedExpense(
     override val tripId: String,
     override val date: LocalDate,
     val expense: Expense,
-    override val index: Int,
+    /** Posição no dia. */
+    val index: Int,
+) : Removed
+
+data class RemovedText(
+    override val tripId: String,
+    override val date: LocalDate,
+    val text: String,
+    val draft: TextDraft?,
 ) : Removed
 
 /** Apaga a viagem com tudo o que é dela, para não ficarem fotos esquecidas no telemóvel. */
@@ -90,6 +111,7 @@ class MemoryTripStore(
 ) : TripStore {
     private val savedTrips = MutableStateFlow(trips)
     private val savedDays = MutableStateFlow(days)
+    private val drafts = mutableMapOf<Pair<String, LocalDate>, TextDraft>()
     override val trips = savedTrips.asStateFlow()
     override val days = savedDays.asStateFlow()
 
@@ -139,14 +161,57 @@ class MemoryTripStore(
         return RemovedExpense(tripId, day.date, day.expenses[index], index)
     }
 
+    override fun saveText(tripId: String, from: LocalDate, to: LocalDate, text: String) {
+        drafts -= tripId to from
+        if (from == to) {
+            updateDays(tripId) { days -> days.withText(to) { text.trim() } }
+            return
+        }
+        updateDays(tripId) { days -> days.withText(from) { "" }.withText(to) { joinTexts(it, text) } }
+        // O rascunho que houver no outro dia substitui o texto dele ao guardar: sem isto, apagava o que chegou.
+        drafts[tripId to to]?.let { drafts[tripId to to] = it.copy(text = joinTexts(it.text, text)) }
+    }
+
+    override fun removeText(tripId: String, date: LocalDate): RemovedText? {
+        val text = textOf(tripId, date)
+        if (text.isBlank()) return null
+        updateDays(tripId) { days -> days.withText(date) { "" } }
+        return RemovedText(tripId, date, text, drafts.remove(tripId to date))
+    }
+
+    override fun textDraft(tripId: String, day: LocalDate): TextDraft? = drafts[tripId to day]
+
+    override fun keepTextDraft(tripId: String, day: LocalDate, draft: TextDraft?) {
+        if (draft == null) drafts -= tripId to day else drafts[tripId to day] = draft
+    }
+
+    private fun textOf(tripId: String, date: LocalDate) =
+        savedDays.value[tripId].orEmpty().firstOrNull { it.date == date }?.text.orEmpty()
+
+    /** Entretanto pode ter-se escrito outro texto nesse dia, guardado ou não, e por isso juntam-se. */
+    private fun putTextBack(removed: RemovedText) {
+        val key = removed.tripId to removed.date
+        val written = textOf(removed.tripId, removed.date)
+        val draft = drafts[key]
+        updateDays(removed.tripId) { days -> days.withText(removed.date) { joinTexts(removed.text, it) } }
+        if (draft == null && removed.draft == null) return
+        drafts[key] = TextDraft(
+            text = joinTexts(removed.draft?.text ?: removed.text, draft?.text ?: written),
+            date = draft?.date ?: removed.draft?.date ?: removed.date,
+        )
+    }
+
     override fun putBack(removed: Removed): Boolean {
         if (savedTrips.value.none { it.id == removed.tripId }) return false
-        updateDays(removed.tripId) { days ->
-            when (removed) {
-                // Entretanto podem ter entrado outras, e por isso ordena-se outra vez.
-                is RemovedPhoto -> days.withPhotos(removed.date) { it.insert(removed.index, removed.photo).byTime() }
-                is RemovedExpense -> days.withExpenses(removed.date) { it.insert(removed.index, removed.expense) }
+        when (removed) {
+            // Entretanto podem ter entrado outras, e por isso ordena-se outra vez.
+            is RemovedPhoto -> updateDays(removed.tripId) { days ->
+                days.withPhotos(removed.date) { it.insert(removed.index, removed.photo).byTime() }
             }
+            is RemovedExpense -> updateDays(removed.tripId) { days ->
+                days.withExpenses(removed.date) { it.insert(removed.index, removed.expense) }
+            }
+            is RemovedText -> putTextBack(removed)
         }
         return true
     }
@@ -157,6 +222,7 @@ class MemoryTripStore(
     override fun remove(tripId: String) {
         savedTrips.update { trips -> trips.filterNot { it.id == tripId } }
         savedDays.update { it - tripId }
+        drafts.keys.removeAll { it.first == tripId }
     }
 }
 
@@ -172,6 +238,9 @@ private fun List<TripDay>.withPhotos(date: LocalDate, change: (List<Photo>) -> L
 
 private fun List<TripDay>.withExpenses(date: LocalDate, change: (List<Expense>) -> List<Expense>): List<TripDay> =
     withDay(date) { it.copy(expenses = change(it.expenses)) }
+
+private fun List<TripDay>.withText(date: LocalDate, change: (String) -> String): List<TripDay> =
+    withDay(date) { it.copy(text = change(it.text)) }.filterNot { it.isEmpty }
 
 /** Muda um dia, que se cria se ainda não existir. */
 private fun List<TripDay>.withDay(date: LocalDate, change: (TripDay) -> TripDay): List<TripDay> {

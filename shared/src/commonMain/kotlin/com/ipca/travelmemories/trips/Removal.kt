@@ -1,5 +1,5 @@
 /**
- * Remover uma foto ou uma despesa com tempo para anular: sai logo da viagem, e a cópia da foto só se apaga depois.
+ * Remover uma foto, uma despesa ou um texto com tempo para anular: sai logo da viagem, e a cópia da foto só se apaga depois.
  *
  * @author Luís Pereira
  * @updatedAt 02-01-2027
@@ -15,6 +15,7 @@ import com.ipca.travelmemories.photos.PhotoStore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /** Quanto tempo fica o "Anular". O sistema pode pedir mais, para quem precisa de mais tempo para ler. */
 const val UNDO_MILLIS = 8_000L
@@ -31,6 +32,9 @@ class Removal(private val store: TripStore, private val photos: PhotoStore) : Vi
 
     fun removeExpense(tripId: String, expenseId: String, undoMillis: Long = UNDO_MILLIS) =
         hold(store.removeExpense(tripId, expenseId), undoMillis)
+
+    fun removeText(tripId: String, date: LocalDate, undoMillis: Long = UNDO_MILLIS) =
+        hold(store.removeText(tripId, date), undoMillis)
 
     /** Remover outra coisa antes do tempo acaba com o "Anular" da primeira. */
     private fun hold(removed: Removed?, undoMillis: Long) {

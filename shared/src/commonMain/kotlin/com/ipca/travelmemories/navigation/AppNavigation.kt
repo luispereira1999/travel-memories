@@ -30,8 +30,6 @@ import com.ipca.travelmemories.access.AccessForm
 import com.ipca.travelmemories.access.AccessViewModel
 import com.ipca.travelmemories.photos.rememberPhotoStore
 import com.ipca.travelmemories.resources.Res
-import com.ipca.travelmemories.resources.diary_save
-import com.ipca.travelmemories.resources.diary_title
 import com.ipca.travelmemories.resources.profile_sign_out
 import com.ipca.travelmemories.resources.profile_title
 import com.ipca.travelmemories.resources.trip_edit
@@ -49,6 +47,7 @@ import com.ipca.travelmemories.ui.screens.RecoverScreen
 import com.ipca.travelmemories.ui.screens.RecoverSentScreen
 import com.ipca.travelmemories.ui.screens.SampleAccess
 import com.ipca.travelmemories.ui.screens.SampleAddPhotosScreen
+import com.ipca.travelmemories.ui.screens.SampleDiaryScreen
 import com.ipca.travelmemories.ui.screens.SampleExpenseScreen
 import com.ipca.travelmemories.ui.screens.SamplePhotoScreen
 import com.ipca.travelmemories.ui.screens.SampleTripScreen
@@ -74,25 +73,21 @@ private val savedStateConfiguration = SavedStateConfiguration {
 fun AppNavigation() {
     val backStack = rememberNavBackStack(savedStateConfiguration, AppRoute.Welcome)
     val navigator = remember(backStack) { Navigator(backStack) }
-    // A viagem acabada de criar, até a lista a mostrar.
-    var newTripId by remember { mutableStateOf<String?>(null) }
-    // O dia que recebeu fotos, a última foto vista ou a despesa guardada, até a viagem o mostrar.
-    var focus by remember { mutableStateOf<TripFocus?>(null) }
     var photosNotice by rememberSaveable { mutableStateOf(PhotosNotice.NotYet) }
     ForgetLostPhotos()
     val photoStore = rememberPhotoStore()
     val removal = viewModel { Removal(SampleTripStore, photoStore) }
 
-    val news = News(
-        tripId = newTripId,
-        onTrip = { newTripId = it },
-        focus = focus,
-        onFocus = { focus = it },
-        onPhotosSaved = { if (photosNotice == PhotosNotice.NotYet) photosNotice = PhotosNotice.Open },
-    )
+    val news = remember { News() }
     SharedTransitionLayout {
         CompositionLocalProvider(LocalCoverTransition provides this) {
-            Screens(backStack, navigator, news, removal)
+            Screens(
+                backStack = backStack,
+                navigator = navigator,
+                news = news,
+                removal = removal,
+                onPhotosSaved = { if (photosNotice == PhotosNotice.NotYet) photosNotice = PhotosNotice.Open },
+            )
         }
     }
     if (photosNotice == PhotosNotice.Open) PhotosOnlyHereSheet(onDismiss = { photosNotice = PhotosNotice.Seen })
@@ -101,14 +96,17 @@ fun AppNavigation() {
 /** O aviso de que as fotos estão só neste telemóvel. Por agora volta a cada arranque: falta onde guardar que já se viu. */
 private enum class PhotosNotice { NotYet, Open, Seen }
 
-/** O que um ecrã acabou de guardar e o anterior ainda tem de mostrar. */
-private class News(
-    val tripId: String?,
-    val onTrip: (String?) -> Unit,
-    val focus: TripFocus?,
-    val onFocus: (TripFocus?) -> Unit,
-    val onPhotosSaved: () -> Unit,
-)
+/**
+ * O que um ecrã acabou de guardar e o anterior ainda tem de mostrar. Lê-se dentro de cada ecrã, porque um que já
+ * está aberto não recebe valores novos da navegação: ao anular, não se ia até ao que voltou.
+ */
+private class News {
+    /** A viagem acabada de criar, até a lista a mostrar. */
+    var tripId by mutableStateOf<String?>(null)
+
+    /** O dia que recebeu fotos, a última foto vista, a despesa ou o texto guardado, até a viagem o mostrar. */
+    var focus by mutableStateOf<TripFocus?>(null)
+}
 
 @Composable
 private fun Screens(
@@ -116,6 +114,7 @@ private fun Screens(
     navigator: Navigator,
     news: News,
     removal: Removal,
+    onPhotosSaved: () -> Unit,
 ) {
     NavDisplay(
         backStack = backStack,
@@ -128,12 +127,18 @@ private fun Screens(
         onBack = navigator::back,
         transitionSpec = appTransitionSpec(),
         popTransitionSpec = appPopTransitionSpec(),
-        entryProvider = { key -> NavEntry(key) { Screen(key as AppRoute, navigator, news, removal) } },
+        entryProvider = { key -> NavEntry(key) { Screen(key as AppRoute, navigator, news, removal, onPhotosSaved) } },
     )
 }
 
 @Composable
-private fun Screen(route: AppRoute, navigator: Navigator, news: News, removal: Removal) {
+private fun Screen(
+    route: AppRoute,
+    navigator: Navigator,
+    news: News,
+    removal: Removal,
+    onPhotosSaved: () -> Unit,
+) {
     when (route) {
         AppRoute.Welcome -> WelcomeScreen(
             onContinueWithGoogle = { navigator.restartAt(AppRoute.Trips) },
@@ -181,14 +186,14 @@ private fun Screen(route: AppRoute, navigator: Navigator, news: News, removal: R
             onCreateTrip = { navigator.open(AppRoute.NewTrip) },
             onOpenTrip = { tripId -> navigator.open(AppRoute.Trip(tripId)) },
             newTripId = news.tripId,
-            onNewTripShown = { news.onTrip(null) },
+            onNewTripShown = { news.tripId = null },
         )
 
         AppRoute.NewTrip -> NewTripScreen(
             onLeave = navigator::back,
             onCreate = { trip ->
                 SampleTripStore.add(trip)
-                news.onTrip(trip.id)
+                news.tripId = trip.id
                 navigator.back()
             },
         )
@@ -203,9 +208,9 @@ private fun Screen(route: AppRoute, navigator: Navigator, news: News, removal: R
             onOpenPhoto = { navigator.open(AppRoute.Photo(route.tripId, it)) },
             onOpenExpense = { navigator.open(AppRoute.EditExpense(route.tripId, it)) },
             focus = news.focus,
-            onFocusShown = { news.onFocus(null) },
+            onFocusShown = { news.focus = null },
             removal = removal,
-            onPutBack = news.onFocus,
+            onPutBack = { news.focus = it },
         )
 
         is AppRoute.EditTrip -> PlaceholderScreen(
@@ -219,8 +224,8 @@ private fun Screen(route: AppRoute, navigator: Navigator, news: News, removal: R
             date = route.date,
             onLeave = navigator::back,
             onSaved = { days ->
-                news.onFocus(TripFocus(dayAfterAdding(route.date, days)))
-                news.onPhotosSaved()
+                news.focus = TripFocus(dayAfterAdding(route.date, days))
+                onPhotosSaved()
                 navigator.back()
             },
         )
@@ -230,15 +235,19 @@ private fun Screen(route: AppRoute, navigator: Navigator, news: News, removal: R
             photoId = route.photoId,
             removal = removal,
             onBack = navigator::back,
-            onShown = news.onFocus,
+            onShown = { news.focus = it },
         )
 
-        is AppRoute.DiaryEntry -> PlaceholderScreen(
-            title = Res.string.diary_title,
-            exit = HeaderExit.Cancel,
-            onExit = navigator::back,
-            action = Res.string.diary_save,
-            onAction = navigator::back,
+        is AppRoute.DiaryEntry -> SampleDiaryScreen(
+            tripId = route.tripId,
+            date = route.date,
+            removal = removal,
+            onBack = navigator::back,
+            onAddPhotos = { navigator.open(AppRoute.AddPhotos(route.tripId, it)) },
+            onSaved = {
+                news.focus = it
+                navigator.back()
+            },
         )
 
         is AppRoute.NewExpense -> ExpenseFrame(route.tripId, route.date, null, navigator, news, removal)
@@ -270,7 +279,7 @@ private fun ExpenseFrame(
     removal = removal,
     onBack = navigator::back,
     onSaved = {
-        news.onFocus(it)
+        news.focus = it
         navigator.back()
     },
 )

@@ -342,10 +342,20 @@
     <string name="expense_category">What was it for?</string>
     <string name="expense_category_empty">Choose a category.</string>
     <string name="expense_description">Description (optional)</string>
-    <string name="expense_day">Day: %1$s. Change</string>
+    <string name="day_change">Day: %1$s. Change</string>
     <string name="expense_leave">You will lose what you filled in for this expense.</string>
     <string name="expense_leave_edit">You will lose the changes to this expense.</string>
     <string name="expense_remove">Remove expense</string>
     <string name="expense_removed">Expense removed</string>
     <string name="expense_removed_body">%1$s · %2$s</string>
+    <string name="diary_edit">Edit text</string>
+    <string name="diary_empty">Write something. One sentence is enough.</string>
+    <string name="diary_day_taken">This day already has text. Yours goes below it.</string>
+    <string name="diary_photos">Photos from this day</string>
+    <string name="diary_photo">Photo %1$d of %2$d</string>
+    <string name="diary_add_photos">Add photos to this day</string>
+    <string name="diary_draft">Draft saved, even offline</string>
+    <string name="diary_restore">Restore the saved text</string>
+    <string name="diary_remove">Remove text</string>
+    <string name="diary_removed">Text removed</string>
 </resources>

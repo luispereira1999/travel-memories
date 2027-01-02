@@ -41,8 +41,13 @@ fun photosInOrder(days: List<TripDay>): List<TripPhoto> =
 fun openingDay(trip: Trip, today: LocalDate): LocalDate =
     if (today in trip.start..trip.end) today else trip.start
 
-/** O que a viagem mostra ao voltar a ela: um dia e, se for o caso, uma foto dele, pelo nome do ficheiro, ou uma despesa. */
-data class TripFocus(val date: LocalDate, val fileName: String? = null, val expenseId: String? = null)
+/** O que a viagem mostra ao voltar a ela: um dia e, se for o caso, uma foto dele, pelo nome do ficheiro, uma despesa ou o texto. */
+data class TripFocus(
+    val date: LocalDate,
+    val fileName: String? = null,
+    val expenseId: String? = null,
+    val isText: Boolean = false,
+)
 
 /** O dia a mostrar depois de juntar fotos: o que se via, se recebeu alguma, ou o primeiro que as recebeu. */
 fun dayAfterAdding(shown: LocalDate, changed: Set<LocalDate>): LocalDate = if (shown in changed) shown else changed.minOrNull() ?: shown

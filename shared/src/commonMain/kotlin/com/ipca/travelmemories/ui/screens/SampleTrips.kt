@@ -36,6 +36,7 @@ import com.ipca.travelmemories.trips.Money
 import com.ipca.travelmemories.trips.Removal
 import com.ipca.travelmemories.trips.RemovedExpense
 import com.ipca.travelmemories.trips.RemovedPhoto
+import com.ipca.travelmemories.trips.RemovedText
 import com.ipca.travelmemories.trips.Trip
 import com.ipca.travelmemories.trips.TripDay
 import com.ipca.travelmemories.trips.TripFocus
@@ -176,7 +177,7 @@ fun SampleTripScreen(
     focus: TripFocus?,
     onFocusShown: () -> Unit,
     removal: Removal,
-    /** Recebe a foto ou a despesa que voltou e o dia dela. */
+    /** Recebe a foto, a despesa ou o texto que voltou e o dia dela. */
     onPutBack: (TripFocus) -> Unit,
 ) {
     val trips by SampleTripStore.trips.collectAsState()
@@ -209,6 +210,7 @@ fun SampleTripScreen(
             when (val removed = removal.pending) {
                 is RemovedPhoto -> onPutBack(TripFocus(removed.date, fileName = removed.photo.fileName))
                 is RemovedExpense -> onPutBack(TripFocus(removed.date, expenseId = removed.expense.id))
+                is RemovedText -> onPutBack(TripFocus(removed.date, isText = true))
                 null -> Unit
             }
             removal.undo()
@@ -299,6 +301,46 @@ fun SampleExpenseScreen(
             if (expenseId != null) removal.removeExpense(tripId, expenseId, undoMillis)
             onBack()
         },
+    )
+}
+
+@Composable
+fun SampleDiaryScreen(
+    tripId: String,
+    date: LocalDate,
+    removal: Removal,
+    onBack: () -> Unit,
+    onAddPhotos: (LocalDate) -> Unit,
+    onSaved: (TripFocus) -> Unit,
+) {
+    val undoMillis = undoMillis()
+    val days by SampleTripStore.days.collectAsState()
+    // Lê-se só ao abrir: o que se guarda ou remove não muda o ecrã enquanto ele fecha.
+    val trip = remember { SampleTripStore.trips.value.firstOrNull { it.id == tripId } }
+    val opened = remember { days[tripId].orEmpty() }
+    // Por exemplo, se o sistema fechou a app e as viagens se perderam.
+    LaunchedEffect(trip == null) { if (trip == null) onBack() }
+    if (trip == null) return
+    DiaryScreen(
+        trip = trip,
+        day = date,
+        saved = opened.firstOrNull { it.date == date }?.text.orEmpty(),
+        draft = remember { SampleTripStore.textDraft(tripId, date) },
+        daysWithText = remember { opened.filter { it.text.isNotBlank() }.map { it.date }.toSet() },
+        photosOf = { day -> days[tripId].orEmpty().firstOrNull { it.date == day }?.photos.orEmpty() },
+        actions = DiaryActions(
+            onLeave = onBack,
+            onDraft = { SampleTripStore.keepTextDraft(tripId, date, it) },
+            onSave = { chosen, text ->
+                SampleTripStore.saveText(tripId, date, chosen, text)
+                onSaved(TripFocus(chosen, isText = true))
+            },
+            onRemove = {
+                removal.removeText(tripId, date, undoMillis)
+                onBack()
+            },
+            onAddPhotos = onAddPhotos,
+        ),
     )
 }
 

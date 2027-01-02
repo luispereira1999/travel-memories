@@ -68,6 +68,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ipca.travelmemories.resources.Res
+import com.ipca.travelmemories.resources.diary_removed
 import com.ipca.travelmemories.resources.action_back
 import com.ipca.travelmemories.resources.ic_back
 import com.ipca.travelmemories.resources.ic_calendar
@@ -94,6 +95,7 @@ import com.ipca.travelmemories.resources.trip_section_photos
 import com.ipca.travelmemories.trips.Removed
 import com.ipca.travelmemories.trips.RemovedExpense
 import com.ipca.travelmemories.trips.RemovedPhoto
+import com.ipca.travelmemories.trips.RemovedText
 import com.ipca.travelmemories.trips.Trip
 import com.ipca.travelmemories.trips.TripDay
 import com.ipca.travelmemories.trips.TripFocus
@@ -109,6 +111,7 @@ import com.ipca.travelmemories.ui.components.UndoBar
 import com.ipca.travelmemories.ui.components.label
 import com.ipca.travelmemories.ui.components.isLowWindow
 import com.ipca.travelmemories.ui.dateRange
+import com.ipca.travelmemories.ui.fullDate
 import com.ipca.travelmemories.ui.joinedNames
 import com.ipca.travelmemories.ui.rememberToday
 import com.ipca.travelmemories.ui.sharedCover
@@ -158,7 +161,7 @@ fun TripScreen(
     days: List<TripDay>,
     actions: TripActions,
     today: LocalDate = rememberToday(),
-    /** O dia que acabou de receber fotos, a última foto vista ou a despesa que se guardou. */
+    /** O dia que acabou de receber fotos, a última foto vista, a despesa ou o texto que se guardou. */
     focus: TripFocus? = null,
     onFocusShown: () -> Unit = {},
     /** O que se acabou de remover, enquanto dá para anular. */
@@ -174,6 +177,9 @@ fun TripScreen(
         selectedEpochDay = focus.date.toEpochDays()
         onFocusShown()
     }
+    // Um texto acabado de guardar ou que voltou, até estar à vista.
+    var textToShow by remember { mutableStateOf(focus?.isText == true) }
+    if (focus?.isText == true) textToShow = true
     var openSheet by rememberSaveable { mutableStateOf<TripSheet?>(null) }
     val daysScroll = rememberScrollState()
     val photosList = rememberLazyListState()
@@ -226,6 +232,9 @@ fun TripScreen(
                                 today = today,
                                 onOpenPhoto = actions.onOpenPhoto,
                                 onEditText = { actions.onWriteDiary(selected) },
+                                showText = textToShow,
+                                onTextShown = { textToShow = false },
+                                bottomSpace = bottomSpace,
                                 onOpenExpenses = { section = TripSection.Expenses },
                                 modifier = Modifier.sideMargins(),
                             )
@@ -334,6 +343,7 @@ private fun removedText(removed: Removed?): Pair<String, String> = when (removed
             stringResource(Res.string.expense_removed_body, name, moneyText(expense.amount))
     }
 
+    is RemovedText -> stringResource(Res.string.diary_removed) to fullDate(removed.date)
     is RemovedPhoto, null -> stringResource(Res.string.photo_removed) to stringResource(Res.string.photo_removed_body)
 }
 

@@ -341,10 +341,20 @@
     <string name="expense_category">Em quê?</string>
     <string name="expense_category_empty">Escolhe uma categoria.</string>
     <string name="expense_description">Descrição (opcional)</string>
-    <string name="expense_day">Dia: %1$s. Mudar</string>
+    <string name="day_change">Dia: %1$s. Mudar</string>
     <string name="expense_leave">O que preencheste nesta despesa perde-se.</string>
     <string name="expense_leave_edit">As alterações a esta despesa perdem-se.</string>
     <string name="expense_remove">Remover despesa</string>
     <string name="expense_removed">Despesa removida</string>
     <string name="expense_removed_body">%1$s · %2$s</string>
+    <string name="diary_edit">Editar texto</string>
+    <string name="diary_empty">Escreve alguma coisa. Uma frase chega.</string>
+    <string name="diary_day_taken">Este dia já tem texto. O teu fica por baixo.</string>
+    <string name="diary_photos">Fotos deste dia</string>
+    <string name="diary_photo">Foto %1$d de %2$d</string>
+    <string name="diary_add_photos">Juntar fotos a este dia</string>
+    <string name="diary_draft">Rascunho guardado, mesmo sem internet</string>
+    <string name="diary_restore">Repor o texto guardado</string>
+    <string name="diary_remove">Remover texto</string>
+    <string name="diary_removed">Texto removido</string>
 </resources>

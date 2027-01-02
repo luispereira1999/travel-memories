@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -100,7 +101,8 @@ fun PhotoTile(
     photo: Photo,
     label: String,
     shape: Shape,
-    onClick: () -> Unit,
+    /** Nulo quando a foto só serve para ver. */
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     /** O que o toque faz, quando não é abrir a foto. */
     clickLabel: String? = null,
@@ -113,7 +115,10 @@ fun PhotoTile(
             .clip(shape)
             // Enquanto a foto não carrega, e se faltar neste telemóvel.
             .background(LocalAppStateColors.current.skeleton)
-            .clickable(onClickLabel = clickLabel, role = Role.Button, onClick = onClick)
+            .then(
+                if (onClick == null) Modifier.semantics { role = Role.Image }
+                else Modifier.clickable(onClickLabel = clickLabel, role = Role.Button, onClick = onClick),
+            )
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {

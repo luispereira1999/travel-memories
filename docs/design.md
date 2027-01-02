@@ -16,7 +16,7 @@ Estão no link do `CLAUDE.md`, com uma página por zona da app. Cada ecrã é o 
 | Viagens | As tuas viagens | `Viagens` | sem nenhuma a decorrer: `Viagens-proximas`; mais viagens por fazer: `Viagens-varias-proximas`; vazio: `Sem-viagens`; `A-carregar`; `Sem-internet` |
 | | Nova viagem | `Nova-viagem` | acabada de abrir: `Nova-viagem-vazia`; erros nos campos: `Nova-viagem-erro`; juntar cidade: `Nova-viagem-cidade`; datas: `Nova-viagem-datas`; moeda: `Nova-viagem-moeda`; com foto: `Nova-viagem-capa`; sair: `Nova-viagem-sair`; editar: `Editar-viagem` |
 | Dentro da viagem | Viagem, dia a dia | `Viagem` | dia vazio: `Viagem-dia-vazio`; menu: `Menu-viagem`; `Apagar-viagem` |
-| | Escrever no diário | `Diario` | editar: `Editar-texto` |
+| | Escrever no diário | `Diario` | acabado de abrir: `Diario-vazio`; guardar sem texto: `Diario-erro`; dia que já tem texto: `Diario-dia-com-texto`; editar: `Editar-texto`; removido, com "Anular": `Texto-removido` |
 | | Despesas | `Despesas` | ainda sem despesas: `Despesas-vazia`; várias moedas: `Despesas-moedas` |
 | | Nova despesa | `Nova-despesa` | acabada de abrir: `Nova-despesa-vazia`; erros: `Nova-despesa-erro`; moeda: `Nova-despesa-moeda`; dia: `Nova-despesa-dia`; sair: `Nova-despesa-sair`; editar: `Editar-despesa`; removida, com "Anular": `Despesa-removida` |
 | Fotos | Juntar fotos | `Fotos` | acabado de abrir: `Fotos-vazia`; `Fotos-a-preparar`; dia e legenda de uma foto: `Fotos-foto`; um dia para várias: `Fotos-dia`; falta o dia ao guardar: `Fotos-sem-dia`; fotos que falharam: `Fotos-falha`; sair: `Fotos-sair`; aviso depois de guardar: `Aviso-copia` |
@@ -169,8 +169,20 @@ Uma mensagem de campo fica por baixo dele. As que não são de nenhum campo fica
 - **Dia:** qualquer um da viagem, também os que ainda não chegaram.
 - **Mensagens:** "Escreve o valor, por exemplo 14,50.", "Escolhe uma categoria." e, ao mudar para uma moeda com menos casas decimais, "Esta moeda não tem cêntimos. Escreve um valor inteiro." ou "Esta moeda só tem 2 casas decimais."
 - **Ao guardar:** volta à viagem, e a lista vai até à despesa se ela não estiver à vista. Ao editar, mantém o lugar que tinha, a não ser que mude de dia.
-- **Remover:** só ao editar, no caixote do lixo. Volta à viagem, com "Despesa removida" e o "Anular". Só há um "Anular" de cada vez, seja de uma foto ou de uma despesa.
+- **Remover:** só ao editar, no caixote do lixo. Volta à viagem, com "Despesa removida" e o "Anular". Só há um "Anular" de cada vez, seja de uma foto, de uma despesa ou de um texto.
 - **Sair:** só pergunta se alguma coisa mudou.
+
+### Escrever no diário
+
+- **Um texto por dia:** se o dia já tem texto, o botão "Texto" abre-o para editar.
+- **Ao abrir:** um texto novo abre com o teclado. Ao editar, o teclado fica fechado.
+- **Campo:** enche a altura livre e cresce com o texto. Quem desliza é o ecrã, e o "Guardar" fica sempre à vista.
+- **Sair:** nunca pergunta. O que não se guardou fica em rascunho no dia em que se abriu, e a viagem mostra o texto antigo até se guardar. O aviso do rascunho só aparece com alterações por guardar e, ao editar, traz "Repor o texto guardado".
+- **Mudar para um dia que já tem texto:** o novo fica por baixo do que lá está, e o ecrã avisa antes de se guardar.
+- **Guardar vazio:** num texto novo, "Escreve alguma coisa. Uma frase chega." Ao editar, é o mesmo que remover.
+- **Fotos deste dia:** as do dia escolhido, só para ver. O "+" abre "Juntar fotos" e volta ao texto.
+- **Ao guardar:** a viagem abre no dia do texto e mostra-o.
+- **Anular:** repõe o texto e o rascunho. Se entretanto se escreveu outro nesse dia, ficam os dois.
 
 ### Ver foto
 
